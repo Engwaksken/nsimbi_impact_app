@@ -69,6 +69,7 @@ Blocked,,,,startup/models.dart
 Boda boda,,,,staff/models.dart
 Books,Bbuku,Vitabu,android app: books,client/client_home.dart
 Branch,,,,eso/add_startup_screen.dart
+Build your credit score,Zimba Credit Score yo,Jenga Historia Yako ya Mikopo,android app: build_your_credit_score,ui/start_screens.dart
 Bus,,,,staff/models.dart
 Business,,,,client/profile_screen.dart client/profile_tab.dart
 Business Information,Amawulire g’Obusuubuzi,Taarifa za Biashara,android app: business_information,client/profile_tab.dart
@@ -97,6 +98,7 @@ Choose photo,,,,client/photo_field.dart
 "Choose sale, stock bought or expense.",,,,client/models.dart
 Choose the type of loan.,,,,startup/models.dart
 Cleared,,,,client/loans_screens.dart
+Click Here,Nyiga Wano,Bonyeza Hapa,android app: click_here,ui/start_screens.dart
 Client,,,,staff/models.dart staff/trips_screen.dart
 Client or startup (optional),,,,staff/plan_edit_screen.dart
 Client visit,,,,staff/models.dart
@@ -156,7 +158,7 @@ Email (optional),,,,client/profile_screen.dart
 Email address copied,,,,client/help_tab.dart
 Email Address:,Email:,Barua Pepe:,android app: s_line,client/help_tab.dart
 "Email, phone number or username","Email, essimu oba erinnya ly’okukozesa","Barua pepe, namba ya simu au jina la mtumiaji",android app: login_identifier_hint,ui/login_screen.dart
-Empowering Women in Business,Okuyamba Abakazi mu Busuubuzi,Kuwawezesha Wanawake Katika Biashara,android app: app_tagline,ui/login_screen.dart
+Empowering Women in Business,Okuyamba Abakazi mu Busuubuzi,Kuwawezesha Wanawake Katika Biashara,android app: app_tagline,ui/login_screen.dart ui/start_screens.dart
 Enter a phone number.,,,,startup/models.dart
 "Enter a valid email address, or leave it empty.",,,,client/models.dart
 Enter a valid email address.,,,,startup/models.dart
@@ -190,16 +192,18 @@ Final Due Date,Olunaku lw’Okusembayo Okusasula,Tarehe ya Mwisho ya Kulipa,andr
 "First pay by mobile money, bank or at the office. Then record it here with a photo of the slip or payment message.",,,,client/pay_screen.dart
 Fix,,,,staff/trips_screen.dart
 Fix and send trip,,,,staff/trip_form_screen.dart
+Flexible repayment options,Enkola z’okusasula ezigenda n’embeera yo,Chaguzi Rahisi za Malipo,android app: flexible_repayment_options,ui/start_screens.dart
 "For example a board resolution or letter of authority signed by the directors, or the company form / business registration showing the founder as director, partner or owner.",,,,startup/models.dart
 "For more information, feel free to talk to us",,,,client/help_tab.dart
-FOUNDER / CEO,,,,eso/add_startup_screen.dart
 Founder / CEO,,,,startup/startup_contact_screen.dart
+FOUNDER / CEO,,,,eso/add_startup_screen.dart
 Founder / CEO NIN,,,,eso/add_startup_screen.dart
 From the mobile money message or bank slip,,,,client/pay_screen.dart
 Full name,Amannya Amujjuvu,Jina Kamili,android app: full_name,eso/add_startup_screen.dart
 Fully Paid,Esasuddwa Yonna,Imelipwa Kikamilifu,android app: fully_paid,client/loans_screens.dart
 Gender,Ekikula,Jinsia,android app: c_gender,client/profile_tab.dart
 Get a Bigger Loan,Yongera ku Limit Yo,Ongeza Kiwango Chako,android app: increase_your_limit,client/loans_screens.dart
+GET STARTED,,,,ui/start_screens.dart
 Go back,,,,client/offer_screen.dart
 Go back and refresh to see whether your answer was received.,,,,client/offer_screen.dart
 "Hello, {name}",,,,eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
@@ -225,7 +229,7 @@ Language,,,,ui/language_menu.dart
 Last application not approved,,,,staff/models.dart
 Last loan paid in full,,,,staff/models.dart
 Later,,,,client/books_screen.dart client/client_home.dart
-Loading...,Kikyatikkirwa...,Inapakia...,android app: loading,client/client_home.dart
+Loading...,Kikyatikkirwa...,Inapakia...,android app: loading,client/client_home.dart ui/start_screens.dart
 Loan #{id},,,,client/loans_screens.dart startup/startup_home.dart
 Loan Amount,,,,client/loans_screens.dart
 LOAN AMOUNT,,,,client/loans_screens.dart
@@ -242,8 +246,8 @@ Loan period,Ebbanga lya Loan,Muda wa Mkopo,android app: loan_period,client/offer
 Loan status,,,,client/profile_tab.dart
 Loan status:,,,,client/loans_screens.dart
 Loan Summary,,,,client/loans_screens.dart client/profile_tab.dart
-Loans,Loan,Mikopo,android app: loans,client/client_home.dart
 LOANS,Loan,Mikopo,android app: loans,startup/startup_home.dart
+Loans,Loan,Mikopo,android app: loans,client/client_home.dart
 Local Purchase Order (LPO),,,,startup/models.dart
 Location / village,,,,client/profile_screen.dart client/profile_tab.dart
 Log a trip,,,,staff/staff_home.dart staff/trip_form_screen.dart
@@ -381,6 +385,7 @@ Proof you may borrow for this business,,,,startup/models.dart
 Purpose (optional),,,,staff/trip_form_screen.dart
 Quantity (optional),,,,client/books_screen.dart
 Quick Actions,Ebikolebwa Amangu,Vitendo Haraka,android app: quick_actions,client/client_home.dart
+Quick and secure loan processing,Okukola ku loan amangu era mu bukuumi,Usindikaji wa Mkopo Haraka na Salama,android app: quick_and_secure_loan_processing,ui/start_screens.dart
 RAISE YOUR SCORE,,,,client/credit_screen.dart
 RECENT ENTRIES,,,,client/books_screen.dart
 Record sales & expenses by voice,,,,client/client_home.dart
@@ -493,6 +498,7 @@ Time of the trip,,,,staff/trip_form_screen.dart
 "To change these or your bank details, contact the Nsimbi office.",,,,startup/startup_contact_screen.dart
 "To change these, contact your loan officer or the Nsimbi office.",,,,client/profile_screen.dart
 "To change your name, NIN, business or bank details, contact your loan officer or the Nsimbi office.",,,,client/profile_tab.dart
+To continue...,Okugenda mu maaso...,Ili kuendelea...,android app: to_continue,ui/start_screens.dart
 Today,Leero,Leo,android app: books_today,client/books_screen.dart
 TODAY'S PLAN,,,,staff/trip_form_screen.dart
 Total,,,,client/loans_screens.dart
@@ -533,14 +539,18 @@ We're here to help you,,,,client/help_tab.dart
 Week,Wiiki,Wiki,android app: reports_week,client/books_screen.dart
 Week of {week},,,,staff/plan_edit_screen.dart
 Weekly plan,,,,staff/plan_screen.dart
-"Welcome, {name}",,,,client/client_home.dart
+Welcome to Nsimbi Impact,,,,ui/start_screens.dart
+Welcome!,Tukwaniriza!,Karibu!,android app: welcome_to,ui/start_screens.dart
+"Welcome, {name}",,,,client/client_home.dart ui/start_screens.dart
 What,,,,client/books_screen.dart
 "What did you sell, buy or spend?",,,,client/books_screen.dart
 "What does the business do, and what would financing help it achieve?",,,,eso/add_startup_screen.dart
 "What it makes or sells, who buys from it, and what the financing will help it do",,,,eso/add_startup_screen.dart
 What will the financing be used for?,,,,startup/startup_apply_screen.dart
+What you can do,,,,ui/start_screens.dart
 WHERE DID YOU GO?,,,,staff/trip_form_screen.dart
 Where the business is located,,,,eso/add_startup_screen.dart startup/startup_contact_screen.dart
+Where we empower women to realize their dreams with business loans that fuel your journey to success. Let's embark on this path together!,Wano tuyamba abakazi okutuukiriza ebirooto byabwe nga tubawa loan z’obusuubuzi ezibayamba okukula.,Tunawawezesha wanawake kufanikisha ndoto zao kupitia mikopo ya biashara.,android app: welcome_note,ui/start_screens.dart
 Where you will go and who you will see,,,,staff/staff_home.dart
 Which loan?,,,,client/apply_screen.dart
 Who and what happened,,,,staff/trip_form_screen.dart

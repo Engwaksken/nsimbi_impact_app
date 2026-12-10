@@ -10,6 +10,7 @@ import 'startup/startup_home.dart';
 import 'theme.dart';
 import 'ui/info_screen.dart';
 import 'ui/login_screen.dart';
+import 'ui/start_screens.dart';
 
 class NsimbiApp extends StatefulWidget {
   const NsimbiApp({super.key, required this.services});
@@ -65,16 +66,21 @@ class AudienceRouter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = ServicesScope.of(context).auth;
+    final services = ServicesScope.of(context);
+    final auth = services.auth;
+    final firstRun = services.firstRun;
     return ListenableBuilder(
-      listenable: auth,
+      listenable: Listenable.merge([auth, firstRun]),
       builder: (context, _) {
         final user = auth.user;
         final Widget screen = switch (auth.status) {
-          AuthStatus.starting => const Scaffold(body: Center(child: CircularProgressIndicator())),
+          AuthStatus.starting => const SplashScreen(),
+          AuthStatus.signedOut when firstRun.introSeen == null => const SplashScreen(),
+          AuthStatus.signedOut when firstRun.introSeen == false => const IntroScreen(),
           AuthStatus.signedOut => const LoginScreen(),
           AuthStatus.signedIn => switch (user!.audience) {
               Audience.staff => StaffHome(key: ValueKey('staff-${user.id}'), user: user),
+              Audience.client when auth.welcomePending => WelcomeScreen(user: user),
               Audience.client => ClientHome(key: ValueKey('client-${user.id}'), user: user),
               Audience.startup => StartupHome(key: ValueKey('startup-${user.id}'), user: user),
               Audience.eso => EsoHome(key: ValueKey('eso-${user.id}'), user: user),

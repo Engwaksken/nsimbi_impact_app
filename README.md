@@ -46,6 +46,15 @@ officer can open the phone's dialer with the number filled in (Android; the
 app never calls by itself), or log a trip with the client and place filled in.
 Needs a connection.
 
+## Starting the app
+
+As in the existing Android app: a splash with the logo while the saved
+sign-in is checked (at least 1.2 seconds), the welcome picture with
+**GET STARTED** on the first run only, then sign-in. A member who signs in
+sees the welcome screen ("What you can do", **Click Here**) before the home;
+opening the app with a saved sign-in goes straight to the home. The old
+app's "no internet" stop on the splash is left out: officers work offline.
+
 ## Client features
 
 The screens follow the existing Android app's design (blue header with the

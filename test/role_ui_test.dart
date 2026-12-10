@@ -20,6 +20,12 @@ Future<void> signIn(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('password-field')), 'secret');
   await tester.tap(find.byKey(const Key('sign-in')));
   await tester.pumpAndSettle();
+  // Members see the welcome screen first (tested in start_screens_test).
+  final welcome = find.byKey(const Key('welcome-continue'));
+  if (welcome.evaluate().isNotEmpty) {
+    await tester.tap(welcome);
+    await tester.pumpAndSettle();
+  }
 }
 
 void clientData(FakeBackend b) {

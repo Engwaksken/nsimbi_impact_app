@@ -7,6 +7,7 @@ import 'client/photo_source.dart';
 import 'client/speech.dart';
 import 'l10n/l10n.dart';
 import 'staff/outreach_api.dart';
+import 'staff/phone_dialer.dart';
 import 'staff/trip_queue.dart';
 
 /// The app's shared objects, made available to every screen.
@@ -18,11 +19,13 @@ class Services {
     PhotoSource? photos,
     SpeechInput? speech,
     LanguageController? language,
+    PhoneDialer? dialer,
   }) : outreach = OutreachApi(api),
        language = language ?? LanguageController(),
        client = ClientApi(api),
        photos = photos ?? DevicePhotoSource(),
-       speech = speech ?? DeviceSpeechInput();
+       speech = speech ?? DeviceSpeechInput(),
+       dialer = dialer ?? DevicePhoneDialer();
 
   final ApiClient api;
   final AuthController auth;
@@ -32,6 +35,7 @@ class Services {
   final PhotoSource photos;
   final SpeechInput speech;
   final LanguageController language;
+  final PhoneDialer dialer;
 }
 
 class ServicesScope extends InheritedWidget {

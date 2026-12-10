@@ -1,13 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:nsimbi_impact/l10n/l10n.dart';
 import 'package:nsimbi_impact/api/api_client.dart';
 import 'package:nsimbi_impact/auth/auth_controller.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
 import 'package:nsimbi_impact/client/photo_source.dart';
 import 'package:nsimbi_impact/client/speech.dart';
+import 'package:nsimbi_impact/l10n/l10n.dart';
 import 'package:nsimbi_impact/services.dart';
+import 'package:nsimbi_impact/staff/phone_dialer.dart';
 import 'package:nsimbi_impact/staff/trip_queue.dart';
 
 /// One recorded request.
@@ -87,7 +88,7 @@ class TestRig {
   TestRig({StoredSession? session}) {
     store.session = session;
     api = ApiClient(endpoint: Uri.parse('https://test.invalid/api.php'), post: backend.post);
-    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore));
+    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore), dialer: dialer);
   }
 
   final backend = FakeBackend();
@@ -96,6 +97,7 @@ class TestRig {
   final photos = FakePhotoSource();
   final speech = FakeSpeech();
   final languageStore = MemoryLanguageStore();
+  final dialer = FakeDialer();
   late final ApiClient api;
   late final Services services;
 }
@@ -137,4 +139,15 @@ class MemoryLanguageStore implements LanguageStore {
   Future<String?> read() async => code;
   @override
   Future<void> write(String c) async => code = c;
+}
+
+class FakeDialer implements PhoneDialer {
+  /// False acts like a phone that cannot dial (the app copies the number).
+  bool canDial = true;
+  final List<String> dialled = [];
+  @override
+  Future<bool> dial(String number) async {
+    dialled.add(number);
+    return canDial;
+  }
 }

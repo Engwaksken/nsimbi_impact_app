@@ -1,4 +1,5 @@
 english,luganda,swahili,source,used_in
+1 day overdue · {amount},,,,staff/models.dart
 1 entry,,,,client/books_screen.dart
 1 pending trip was sent and saved.,,,,staff/staff_home.dart
 1 trip,,,,staff/plan_screen.dart
@@ -20,10 +21,12 @@ Add a photo of your payment slip or the payment message.,,,,client/models.dart
 Add at least one planned day.,,,,staff/plan_edit_screen.dart
 Add to my books,,,,client/books_screen.dart
 "Admin and accountant work is done on the Nsimbi website, including officers' travel logs.",,,,ui/info_screen.dart
+All,,,,staff/my_clients_screen.dart
+All ({count}),,,,staff/my_clients_screen.dart
 Amount,,,,client/books_screen.dart
 Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
 Amount you paid,,,,client/pay_screen.dart
-Application being reviewed,,,,client/models.dart
+Application being reviewed,,,,client/models.dart staff/models.dart
 Application sent,,,,client/apply_screen.dart
 Apply for a loan,Saba Loan,Omba Mkopo,android app: apply_for_loan,client/apply_screen.dart client/client_home.dart
 Back-office account,,,,ui/info_screen.dart
@@ -36,6 +39,7 @@ Books,Bbuku,Vitabu,android app: books,client/client_home.dart
 Bus,,,,staff/models.dart
 Business,,,,client/profile_screen.dart
 Business type,Ekika ky’Obusuubuzi,Aina ya Biashara,android app: bus_type,client/profile_screen.dart
+Call,,,,staff/my_clients_screen.dart
 Cash at office,,,,client/models.dart
 Change,,,,staff/trip_form_screen.dart
 Change plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
@@ -52,6 +56,7 @@ Choose photo,,,,client/photo_field.dart
 Client,,,,staff/models.dart staff/trips_screen.dart
 Client or startup (optional),,,,staff/plan_edit_screen.dart
 Client visit,,,,staff/models.dart
+Clients and startups assigned to you.,,,,staff/my_clients_screen.dart
 Coming week,,,,staff/plan_screen.dart
 CONTACT,,,,client/profile_screen.dart
 Could not send.,,,,staff/trips_screen.dart
@@ -62,6 +67,7 @@ DAY,,,,staff/plan_edit_screen.dart
 Day of the trip,,,,staff/trip_form_screen.dart
 Decline,,,,client/offer_screen.dart
 Decline this offer?,,,,client/offer_screen.dart
+Declined the last offer,,,,staff/models.dart
 Delete,,,,client/books_screen.dart
 Delete this entry?,,,,client/books_screen.dart
 Discard,,,,client/books_screen.dart
@@ -115,6 +121,8 @@ Interest total,,,,client/offer_screen.dart
 Keep,,,,client/books_screen.dart staff/trips_screen.dart
 KEPT BY THE NSIMBI OFFICE,,,,client/profile_screen.dart
 Language,,,,ui/language_menu.dart
+Last application not approved,,,,staff/models.dart
+Last loan paid in full,,,,staff/models.dart
 Later,,,,client/books_screen.dart
 Loan application follow-up,,,,staff/models.dart
 Loan application started,,,,staff/models.dart
@@ -124,6 +132,7 @@ Loan officer,,,,staff/staff_home.dart
 Loan period,Ebbanga lya Loan,Muda wa Mkopo,android app: loan_period,client/offer_screen.dart
 Location / village,,,,client/profile_screen.dart
 Log a trip,,,,staff/staff_home.dart staff/trip_form_screen.dart
+Log a trip to them,,,,staff/my_clients_screen.dart
 Log another trip,,,,staff/trip_form_screen.dart
 Make plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
 Meeting with an ESO,,,,staff/models.dart
@@ -134,17 +143,22 @@ Money out,Ssente eziyifuluma,Pesa zilizotoka,android app: money_out,client/books
 Month,Omwezi,Mwezi,android app: reports_month,client/books_screen.dart
 More information requested,,,,client/models.dart
 My books,,,,client/client_home.dart
+My clients,,,,staff/my_clients_screen.dart staff/staff_home.dart
 My details,,,,client/client_home.dart client/profile_screen.dart
 My trips,,,,staff/staff_home.dart staff/trips_screen.dart
 Name,,,,client/profile_screen.dart
+"Name, business, place or phone",,,,staff/my_clients_screen.dart
 Needs fixing,,,,ui/common.dart
 New client or startup recruited,,,,staff/models.dart
 Next month,,,,staff/trips_screen.dart
 NEXT OF KIN,Omuntu Ow’okumpi,Wapendwa,"android app: next_of_kin — Swahili there means ""loved ones"": please check",client/profile_screen.dart
 Next week,,,,staff/plan_screen.dart
 No activity chosen,,,,staff/plan_edit_screen.dart
+No clients are assigned to you yet.,,,,staff/my_clients_screen.dart
+No clients match.,,,,staff/my_clients_screen.dart
 No connection to the server. Check your internet and try again.,,,,api/api_client.dart
 No current loan,,,,client/models.dart
+No loan,,,,staff/models.dart
 No loans are open for applications right now. Please try again later.,,,,client/apply_screen.dart
 No loans yet.,,,,client/client_home.dart
 No matching clients or startups.,,,,staff/subject_picker.dart
@@ -167,15 +181,24 @@ Nothing recorded yet.,,,,client/books_screen.dart
 "Nothing was heard. Try again, or type it.",,,,client/books_screen.dart
 "Nothing was heard. {language} speech may not be available on this phone: try English, or type it.",,,,client/books_screen.dart
 Nsimbi field work,,,,staff/staff_home.dart
+Number copied: {phone},,,,staff/my_clients_screen.dart
 Numbers only.,,,,client/models.dart
 Offer accepted,,,,client/offer_screen.dart
+"Offer accepted, payout pending",,,,staff/models.dart
 Offer declined,,,,client/models.dart client/offer_screen.dart
+"Offer sent, waiting for their answer",,,,staff/models.dart
 Offer waiting for your answer,,,,client/models.dart
+Office asked for more information,,,,staff/models.dart
 "ON THIS PHONE, NOT YET SAVED",,,,staff/trips_screen.dart
 "Optional: client or startup, purpose, outcome",,,,staff/trip_form_screen.dart
 Other,,,,client/models.dart staff/models.dart
 Outcome,,,,staff/trip_form_screen.dart
-Overdue,,,,client/models.dart
+Overdue,,,,client/models.dart staff/my_clients_screen.dart
+Overdue ({count}),,,,staff/my_clients_screen.dart
+Owes {amount},,,,staff/models.dart
+Owes {amount} · due {date},,,,staff/models.dart
+Owing,,,,staff/my_clients_screen.dart
+Owing ({count}),,,,staff/my_clients_screen.dart
 Own vehicle (fuel),,,,staff/models.dart
 Paid in full,,,,client/models.dart
 Password,Password,Nenosiri,android app: password,ui/login_screen.dart
@@ -216,7 +239,7 @@ Repayment collected or confirmed,,,,staff/models.dart
 Repayment follow-up,,,,staff/models.dart
 Repayments,,,,client/offer_screen.dart
 Reports,Lipoota,Ripoti,android app: reports,client/books_screen.dart
-Retry,Ddamu ogezeeko,Jaribu tena,android app: voice_retry,client/apply_screen.dart client/books_screen.dart client/client_home.dart client/credit_screen.dart staff/plan_screen.dart staff/trips_screen.dart
+Retry,Ddamu ogezeeko,Jaribu tena,android app: voice_retry,client/apply_screen.dart client/books_screen.dart client/client_home.dart client/credit_screen.dart staff/my_clients_screen.dart staff/plan_screen.dart staff/trips_screen.dart
 Sale,Kutunda,Mauzo,android app: sale,client/models.dart
 Sales (money in),,,,client/books_screen.dart
 Save,,,,client/books_screen.dart client/profile_screen.dart
@@ -233,7 +256,7 @@ Send application,,,,client/apply_screen.dart
 Send now,,,,staff/staff_home.dart staff/trips_screen.dart
 Send payment for review,,,,client/pay_screen.dart
 Sent to you,,,,client/offer_screen.dart
-Show more,,,,client/books_screen.dart staff/trips_screen.dart
+Show more,,,,client/books_screen.dart staff/my_clients_screen.dart staff/trips_screen.dart
 Show password,,,,ui/login_screen.dart
 Sign in,,,,ui/login_screen.dart
 Sign out,,,,client/client_home.dart staff/staff_home.dart ui/info_screen.dart
@@ -278,9 +301,11 @@ This account type cannot use the app. Please contact the Nsimbi office.,,,,ui/in
 This month,Omwezi Guno,Mwezi Huu,android app: books_this_month,client/books_screen.dart
 This week,Wiiki Eno,Wiki Hii,android app: books_this_week,client/books_screen.dart staff/plan_screen.dart
 This week can no longer be changed.,,,,staff/plan_screen.dart
+This week's plan,,,,staff/staff_home.dart
 Time of the trip,,,,staff/trip_form_screen.dart
 "To change these, contact your loan officer or the Nsimbi office.",,,,client/profile_screen.dart
 Today,Leero,Leo,android app: books_today,client/books_screen.dart
+TODAY'S PLAN,,,,staff/trip_form_screen.dart
 Training or group meeting,,,,staff/models.dart
 Training or meeting held,,,,staff/models.dart
 Transaction ID (optional),,,,client/pay_screen.dart
@@ -304,6 +329,7 @@ WHERE DID YOU GO?,,,,staff/trip_form_screen.dart
 Where you will go and who you will see,,,,staff/staff_home.dart
 Which loan?,,,,client/apply_screen.dart
 Who and what happened,,,,staff/trip_form_screen.dart
+"Who owes, who is overdue, and their numbers",,,,staff/staff_home.dart
 "Write what you sold, bought or spent.",,,,client/books_screen.dart
 You accepted the offer. The money is being sent to you.,,,,client/client_home.dart
 You are offline. Trips you log are kept on this phone and sent when you are back online.,,,,staff/staff_home.dart
@@ -339,6 +365,7 @@ Your session has ended. Please sign in again.,,,,auth/auth_controller.dart
 {count} trips,,,,staff/plan_screen.dart
 {count} trips are pending sync.,,,,staff/staff_home.dart
 {count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.,,,,staff/staff_home.dart
+{days} days overdue · {amount},,,,staff/models.dart
 {product} allows at most {amount}.,,,,client/models.dart
 {product} starts at {amount}.,,,,client/models.dart
 {rate}% of the unpaid balance for every 30 days overdue,,,,client/offer_screen.dart

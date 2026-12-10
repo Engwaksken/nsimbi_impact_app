@@ -98,6 +98,24 @@ void main() {
     }
   }, skip: skip);
 
+  test('officer: my clients reads the real list (fixtures from the PHP test)', () async {
+    final (api, _) = await signIn('officera_test');
+    final page = await OutreachApi(api).myClients();
+    expect((page.all, page.owing, page.overdue), (4, 2, 1));
+    final first = page.clients.first;
+    expect(first.name, 'ClientC Test');
+    expect(first.overdue, isTrue);
+    expect(first.daysOverdue, 10);
+    expect(first.loanLabel, '10 days overdue · UGX 120,000');
+    expect(page.clients.map((c) => c.name), isNot(contains('ClientD Test')));
+    final startup = page.clients.firstWhere((c) => c.type == 'startup');
+    expect(startup.subject.id, greaterThan(0));
+    expect((await OutreachApi(api).myClients(filter: 'overdue')).clients.map((c) => c.name), ['ClientC Test']);
+
+    final (clientApi, _) = await signIn('clientc_test');
+    await expectLater(OutreachApi(clientApi).myClients(), throwsA(isA<ApiException>().having((e) => e.isForbidden, '403', true)));
+  }, skip: skip);
+
   test('client, startup and ESO cannot use officer actions', () async {
     for (final (login, audience) in [('clientc_test', Audience.client), ('startupu_test', Audience.startup), ('esou_test', Audience.eso)]) {
       final (api, auth) = await signIn(login);

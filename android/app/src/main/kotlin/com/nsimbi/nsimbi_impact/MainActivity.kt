@@ -3,6 +3,7 @@ package com.nsimbi.nsimbi_impact
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.speech.RecognizerIntent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -13,6 +14,9 @@ import io.flutter.plugin.common.MethodChannel
  * Android recogniser the existing app uses) and hands the words back to
  * Flutter. The speech app records the audio, so this app needs no microphone
  * permission and no extra package.
+ *
+ * Calling a client: opens the phone's dialer with the number filled in. The
+ * officer presses call themselves, so no phone permission is needed.
  */
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
@@ -25,6 +29,23 @@ class MainActivity : FlutterActivity() {
                 "listen" -> listen(call.argument<String>("locale") ?: "en", call.argument<String>("prompt"), result)
                 else -> result.notImplemented()
             }
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, PHONE_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "dial" -> result.success(dial(call.argument<String>("number") ?: ""))
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun dial(number: String): Boolean {
+        val digits = number.filter { it.isDigit() || it == '+' }
+        if (digits.length < 7) return false
+        return try {
+            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$digits")))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
         }
     }
 
@@ -68,6 +89,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val CHANNEL = "nsimbi/speech"
+        private const val PHONE_CHANNEL = "nsimbi/phone"
         private const val REQUEST_SPEECH = 4471
     }
 }

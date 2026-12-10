@@ -7,6 +7,7 @@ import '../auth/user.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
+import 'my_clients_screen.dart';
 import 'plan_screen.dart';
 import 'trip_form_screen.dart';
 import 'trips_screen.dart';
@@ -159,9 +160,17 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
             const SizedBox(height: 14),
             _HomeTile(
               icon: Icons.event_note,
-              title: "This week's plan",
+              title: t("This week's plan"),
               subtitle: t('Where you will go and who you will see'),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanScreen())),
+            ),
+            const SizedBox(height: 10),
+            _HomeTile(
+              key: const Key('my-clients'),
+              icon: Icons.people_alt_outlined,
+              title: t('My clients'),
+              subtitle: t('Who owes, who is overdue, and their numbers'),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MyClientsScreen(user: widget.user))),
             ),
             const SizedBox(height: 10),
             _HomeTile(
@@ -178,7 +187,7 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
 }
 
 class _HomeTile extends StatelessWidget {
-  const _HomeTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _HomeTile({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
   final IconData icon;
   final String title;
   final String subtitle;

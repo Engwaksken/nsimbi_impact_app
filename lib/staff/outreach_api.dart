@@ -43,6 +43,23 @@ class OutreachApi {
     ];
   }
 
+  /// The officer's own clients and startups with their current loan.
+  /// [filter] is all, owing or overdue.
+  Future<MyClientsPage> myClients({String q = '', String filter = 'all', int offset = 0}) async {
+    final d = _data(await api.call('officer_my_clients', {'q': q, 'filter': filter, 'offset': offset}));
+    final counts = (d['counts'] is Map) ? (d['counts'] as Map).cast<String, dynamic>() : const <String, dynamic>{};
+    return MyClientsPage(
+      clients: [
+        for (final c in (d['clients'] as List? ?? const []))
+          if (c is Map) MyClient.fromJson(c.cast<String, dynamic>()),
+      ],
+      hasMore: d['has_more'] == true,
+      all: asInt(counts['all']),
+      owing: asInt(counts['owing']),
+      overdue: asInt(counts['overdue']),
+    );
+  }
+
   /// Sends one trip. Returns the stored trip; [duplicate] is true when the
   /// server already had this client_key (an earlier attempt got through).
   Future<({TravelLog log, bool duplicate})> addTravelLog(Map<String, dynamic> payload) async {

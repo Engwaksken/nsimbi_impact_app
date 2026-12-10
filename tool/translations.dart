@@ -17,10 +17,12 @@ const header = ['english', 'luganda', 'swahili', 'source', 'used_in'];
 
 void main() {
   final phrases = <String, Set<String>>{}; // english -> files
+  // A Dart string in single or double quotes; group 1 or 2 is its text.
+  const str = r"""(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")""";
   final patterns = [
-    RegExp(r"(?<![\w.])t\(\s*'((?:[^'\\\n]|\\.)*)'"),
-    RegExp(r"SectionTitle\(\s*'((?:[^'\\\n]|\\.)*)'"),
-    RegExp(r"(?:Option|PaymentMethod)\(\s*'[^']*',\s*'((?:[^'\\\n]|\\.)*)'\)"),
+    RegExp(r'(?<![\w.])t\(\s*' + str),
+    RegExp(r'SectionTitle\(\s*' + str),
+    RegExp(r"(?:Option|PaymentMethod)\(\s*'[^']*',\s*" + str + r'\)'),
   ];
   final files = Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'));
   for (final f in files) {
@@ -29,7 +31,7 @@ void main() {
     final src = f.readAsStringSync();
     for (final p in patterns) {
       for (final m in p.allMatches(src)) {
-        phrases.putIfAbsent(_unescape(m.group(1)!), () => {}).add(rel);
+        phrases.putIfAbsent(_unescape(m.group(1) ?? m.group(2)!), () => {}).add(rel);
       }
     }
   }

@@ -323,3 +323,76 @@ String ugx(int amount) {
   }
   return 'UGX ${amount < 0 ? '-' : ''}$b';
 }
+
+/// One of the officer's own clients or startups, from officer_my_clients.
+class MyClient {
+  const MyClient({
+    required this.type,
+    required this.id,
+    required this.name,
+    this.phone = '',
+    this.business = '',
+    this.place = '',
+    this.loanStatus = 'NONE',
+    this.balance = 0,
+    this.dueDate,
+    this.daysOverdue = 0,
+  });
+
+  final String type; // client | startup
+  final int id;
+  final String name;
+  final String phone;
+  final String business;
+  final String place;
+  final String loanStatus;
+  final int balance;
+  final DateTime? dueDate;
+  final int daysOverdue;
+
+  factory MyClient.fromJson(Map<String, dynamic> j) => MyClient(
+    type: asString(j['type']),
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    phone: asString(j['phone']),
+    business: asString(j['business']),
+    place: asString(j['place']),
+    loanStatus: asString(j['loan_status']).toUpperCase(),
+    balance: asInt(j['balance']),
+    dueDate: parseDate(asString(j['due_date'])),
+    daysOverdue: asInt(j['days_overdue']),
+  );
+
+  bool get overdue => loanStatus == 'OVERDUE';
+  bool get owing => loanStatus == 'OUTSTANDING' || overdue;
+
+  /// For the trip form and plans.
+  Subject get subject => Subject(type: type, id: id, name: name, detail: business, district: place);
+
+  /// The loan in an officer's words.
+  String get loanLabel => switch (loanStatus) {
+    'OVERDUE' => daysOverdue == 1
+        ? t('1 day overdue · {amount}', {'amount': ugx(balance)})
+        : t('{days} days overdue · {amount}', {'days': daysOverdue, 'amount': ugx(balance)}),
+    'OUTSTANDING' => dueDate == null
+        ? t('Owes {amount}', {'amount': ugx(balance)})
+        : t('Owes {amount} · due {date}', {'amount': ugx(balance), 'date': shortDate(dueDate!)}),
+    'PENDING' || 'INFO_PROVIDED' => t('Application being reviewed'),
+    'INFO_REQUESTED' => t('Office asked for more information'),
+    'OFFERED' => t('Offer sent, waiting for their answer'),
+    'APPROVED' => t('Offer accepted, payout pending'),
+    'CLEARED' => t('Last loan paid in full'),
+    'REJECTED' => t('Last application not approved'),
+    'DECLINED' => t('Declined the last offer'),
+    _ => t('No loan'),
+  };
+}
+
+class MyClientsPage {
+  const MyClientsPage({required this.clients, required this.hasMore, this.all = 0, this.owing = 0, this.overdue = 0});
+  final List<MyClient> clients;
+  final bool hasMore;
+  final int all;
+  final int owing;
+  final int overdue;
+}

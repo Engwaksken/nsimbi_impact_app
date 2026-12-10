@@ -34,6 +34,17 @@ cannot use. See `nsimbi-loans/docs/mobile-api-outreach.md` for the API.
   that officer is signed in.
 - Weekly plans need a connection.
 
+## My clients (officers)
+
+A read-only list of the clients and startups assigned to the officer, with
+each one's current loan: overdue first (most days first), then by due date.
+It shows the name, business, place and phone, and can be filtered to those
+owing or overdue, or searched. Clients the officer reaches only through extra
+category or district grants on the website are not listed. From a client the
+officer can open the phone's dialer with the number filled in (Android; the
+app never calls by itself), or log a trip with the client and place filled in.
+Needs a connection.
+
 ## Client features
 
 All of these use the same `api.php` actions as the existing Android app, and

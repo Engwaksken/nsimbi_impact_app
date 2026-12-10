@@ -45,9 +45,13 @@ Map<String, String> validateTrip({
 /// planned activity, client or startup and outcome. Meant to take about 30
 /// seconds. No receipt is needed.
 class TripFormScreen extends StatefulWidget {
-  const TripFormScreen({super.key, required this.user, this.retry, this.clock = DateTime.now});
+  const TripFormScreen({super.key, required this.user, this.retry, this.subject, this.place = '', this.clock = DateTime.now});
 
   final AppUser user;
+
+  /// Opened from My clients: the trip is to this client, at [place].
+  final Subject? subject;
+  final String place;
 
   /// A pending trip the server refused, opened to be fixed and sent again.
   final PendingTrip? retry;
@@ -112,6 +116,8 @@ class _TripFormScreenState extends State<TripFormScreen> {
     } else {
       _clientKey = newClientKey();
       _tripAt = widget.clock();
+      _subject = widget.subject;
+      _destination.text = widget.place;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadHelpers());
   }

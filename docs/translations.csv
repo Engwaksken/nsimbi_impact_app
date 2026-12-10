@@ -44,6 +44,7 @@ Approved,,,,startup/models.dart
 Approved – money being sent to you,,,,startup/models.dart
 Asset financing,,,,startup/models.dart
 At least {count} characters,,,,eso/add_startup_screen.dart
+At least {count} characters. Use one you do not use anywhere else.,,,,ui/change_password_screen.dart
 Attach a photo of the {document}.,,,,startup/models.dart
 Attach the LPO the business received from its buyer.,,,,startup/models.dart
 Attach this document.,,,,eso/add_startup_screen.dart
@@ -66,8 +67,10 @@ Buyer who issued the LPO,,,,startup/startup_apply_screen.dart
 Call,,,,staff/my_clients_screen.dart
 Cash at office,,,,client/models.dart
 Change,,,,staff/trip_form_screen.dart
+Change password,,,,ui/change_password_screen.dart
 Change plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
 Changing your details in the app is not available yet. Please contact the Nsimbi office.,,,,client/profile_screen.dart
+Changing your password in the app is not available yet. Please use the Nsimbi website.,,,,ui/change_password_screen.dart
 Check before saving,,,,client/books_screen.dart
 Check Your documents before sending it again.,,,,client/credit_screen.dart
 Choose a district from the list.,,,,startup/models.dart
@@ -96,6 +99,7 @@ Create the founder's sign-in details and share them with the founder. They can c
 Credit,,,,client/client_home.dart
 Credit score,Credit Score,Historia ya Mikopo,"android app: credit_score_ — Swahili there means ""loan history"": please check",client/client_home.dart client/credit_screen.dart
 Current loan,,,,client/client_home.dart startup/startup_home.dart
+Current password,,,,ui/change_password_screen.dart
 DAY,,,,staff/plan_edit_screen.dart
 Day of the trip,,,,staff/trip_form_screen.dart
 Decline,,,,client/offer_screen.dart
@@ -153,6 +157,7 @@ Enter where the business is located.,,,,startup/models.dart
 Enter where you went.,,,,staff/trip_form_screen.dart
 Enter where you will go.,,,,staff/plan_edit_screen.dart
 "Enter whole shillings, numbers only.",,,,staff/trip_form_screen.dart
+Enter your current password.,,,,ui/change_password_screen.dart
 "Enter your email, phone number or username",,,,ui/login_screen.dart
 Enter your password,Yingizamu pasiwadi yo,Weka Nenosiri,android app: enter_your_password,ui/login_screen.dart
 Enter your phone number.,,,,client/models.dart
@@ -163,15 +168,15 @@ Expenses,Ensaasaanya,Matumizi,android app: reports_expenses,client/books_screen.
 Fix,,,,staff/trips_screen.dart
 Fix and send trip,,,,staff/trip_form_screen.dart
 "For example a board resolution or letter of authority signed by the directors, or the company form / business registration showing the founder as director, partner or owner.",,,,startup/models.dart
-FOUNDER / CEO,,,,eso/add_startup_screen.dart
 Founder / CEO,,,,startup/startup_contact_screen.dart
+FOUNDER / CEO,,,,eso/add_startup_screen.dart
 Founder / CEO NIN,,,,eso/add_startup_screen.dart
 From the mobile money message or bank slip,,,,client/pay_screen.dart
 Full name,,,,eso/add_startup_screen.dart
 Go back,,,,client/offer_screen.dart
 Go back and refresh to see whether your answer was received.,,,,client/offer_screen.dart
 "Hello, {name}",,,,client/client_home.dart eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
-Hide password,,,,eso/add_startup_screen.dart ui/login_screen.dart
+Hide password,,,,eso/add_startup_screen.dart ui/change_password_screen.dart ui/login_screen.dart
 Home,Awaka,Nyumbani,android app: home,client/client_home.dart
 How did you pay?,,,,client/pay_screen.dart
 HOW DID YOU TRAVEL?,,,,staff/trip_form_screen.dart
@@ -220,6 +225,7 @@ Name on the account,,,,eso/add_startup_screen.dart
 National ID of the founder / CEO,,,,startup/models.dart
 Needs fixing,,,,ui/common.dart
 New client or startup recruited,,,,staff/models.dart
+New password,,,,ui/change_password_screen.dart
 Next month,,,,staff/trips_screen.dart
 NEXT OF KIN,Omuntu Ow’okumpi,Wapendwa,"android app: next_of_kin — Swahili there means ""loved ones"": please check",client/profile_screen.dart
 Next week,,,,staff/plan_screen.dart
@@ -296,7 +302,7 @@ Plan saved,,,,staff/plan_screen.dart
 Planned visit,,,,staff/plan_edit_screen.dart
 Planned: {item},,,,staff/trip_form_screen.dart staff/trips_screen.dart
 Please check the amount.,,,,client/apply_screen.dart
-Please check the highlighted fields.,,,,client/pay_screen.dart client/profile_screen.dart eso/add_startup_screen.dart staff/trip_form_screen.dart startup/startup_apply_screen.dart startup/startup_contact_screen.dart
+Please check the highlighted fields.,,,,client/pay_screen.dart client/profile_screen.dart eso/add_startup_screen.dart staff/trip_form_screen.dart startup/startup_apply_screen.dart startup/startup_contact_screen.dart ui/change_password_screen.dart
 Please check the highlighted lines.,,,,client/books_screen.dart
 Please confirm the information is correct.,,,,startup/startup_apply_screen.dart
 Please fix the items marked in red.,,,,staff/plan_edit_screen.dart
@@ -346,7 +352,7 @@ Send now,,,,staff/staff_home.dart staff/trips_screen.dart
 Send payment for review,,,,client/pay_screen.dart
 Sent to you,,,,client/offer_screen.dart
 Show more,,,,client/books_screen.dart staff/my_clients_screen.dart staff/trips_screen.dart
-Show password,,,,eso/add_startup_screen.dart ui/login_screen.dart
+Show password,,,,eso/add_startup_screen.dart ui/change_password_screen.dart ui/login_screen.dart
 Sign in,,,,ui/login_screen.dart
 Sign out,,,,client/client_home.dart eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
 SIGN-IN FOR THE FOUNDER,,,,eso/add_startup_screen.dart
@@ -378,6 +384,9 @@ THE BUSINESS,,,,eso/add_startup_screen.dart
 "The camera could not be opened. Allow camera access for Nsimbi Impact in your phone settings, or choose a photo instead.",,,,client/photo_field.dart
 The day must be in this week.,,,,staff/plan_edit_screen.dart
 The loan amount must be at least {amount}.,,,,startup/models.dart
+The new password is too long (at most {count} characters).,,,,ui/change_password_screen.dart
+The new password must be different from the current one.,,,,ui/change_password_screen.dart
+The new password needs at least {count} characters.,,,,ui/change_password_screen.dart
 The offer is closed.,,,,client/offer_screen.dart
 The offer will be closed. You can apply again later.,,,,client/offer_screen.dart
 The office has your trip.,,,,staff/trip_form_screen.dart
@@ -390,6 +399,7 @@ The server sent an answer the app could not read.,,,,api/api_client.dart
 The server took too long to answer. Try again.,,,,api/api_client.dart
 "The startup may or may not have been registered. Go back and pull down to refresh the list: if it is there, do not send it again.",,,,eso/add_startup_screen.dart
 The trip time cannot be in the future.,,,,staff/trip_form_screen.dart
+The two new passwords are not the same.,,,,ui/change_password_screen.dart
 The two passwords are not the same.,,,,startup/models.dart
 "They are on this phone, not yet on the server.",,,,staff/staff_home.dart
 They were not available,,,,staff/models.dart
@@ -415,6 +425,7 @@ Trips logged and money spent this month,,,,staff/staff_home.dart
 Trips not sent yet,,,,staff/staff_home.dart
 Trips older than {days} days cannot be logged here. Tell your supervisor.,,,,staff/trip_form_screen.dart
 Type of loan,,,,startup/startup_apply_screen.dart
+Type the new password again,,,,ui/change_password_screen.dart
 "Unit, e.g. bags",,,,client/books_screen.dart
 Up to {count} photos.,,,,startup/startup_apply_screen.dart
 Upload,Teeka,Pakia,android app: upload_records,client/credit_screen.dart
@@ -455,6 +466,7 @@ You asked for {amount},,,,client/offer_screen.dart
 You can also sign in with this number,,,,client/profile_screen.dart
 You can have one application or loan at a time.,,,,client/apply_screen.dart
 You repay in total,,,,client/offer_screen.dart
+"You stay signed in on this phone. Use the new password next time you sign in, here and on the website.",,,,ui/change_password_screen.dart
 You will receive {received} and repay {repay}.,,,,client/offer_screen.dart
 Your application is being reviewed. Your offer will appear here.,,,,client/client_home.dart
 "Your application may or may not have been received. Pull down on the home screen to refresh: if it shows there, do not send it again.",,,,startup/startup_apply_screen.dart
@@ -467,6 +479,8 @@ Your loan is being sent to you.,,,,client/offer_screen.dart
 Your loan limit is {amount},,,,client/apply_screen.dart
 Your loan offer,,,,client/offer_screen.dart
 Your member details are not available in the app yet. Please contact the Nsimbi office.,,,,client/client_home.dart
+"Your password may or may not have been changed. If your old password stops working, use the new one.",,,,ui/change_password_screen.dart
+Your password was changed. Use the new one next time you sign in.,,,,ui/change_password_screen.dart
 "Your payment may or may not have been received. Pull down on the home screen to refresh: if it shows as waiting for review, do not send it again.",,,,client/pay_screen.dart
 Your photos could not be opened. Allow photo access for Nsimbi Impact in your phone settings.,,,,client/photo_field.dart
 Your session has ended. Please sign in again.,,,,auth/auth_controller.dart

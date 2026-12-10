@@ -16,6 +16,7 @@ import 'models.dart';
 import 'offer_screen.dart';
 import 'pay_screen.dart';
 import 'profile_screen.dart';
+import '../ui/change_password_screen.dart';
 
 /// Client (member) experience: loan summary and actions, books, and credit.
 /// Every request is answered for the signed-in client only; the server takes
@@ -41,6 +42,7 @@ class _ClientHomeState extends State<ClientHome> {
         title: Text(_titles[_tab]),
         actions: [
           const LanguageMenu(),
+          const ChangePasswordButton(),
           IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
         ],
       ),

@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../ui/common.dart';
 import '../ui/language_menu.dart';
 import 'add_startup_screen.dart';
+import '../ui/change_password_screen.dart';
 
 /// ESO experience: the startups linked to this ESO, and registering a new one.
 /// The server lists only the ESO's own startups, with no loan information.
@@ -59,6 +60,7 @@ class _EsoHomeState extends State<EsoHome> {
         title: const Text('Nsimbi Impact'),
         actions: [
           const LanguageMenu(),
+          const ChangePasswordButton(),
           IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
         ],
       ),

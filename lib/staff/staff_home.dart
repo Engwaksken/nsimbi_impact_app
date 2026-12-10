@@ -11,6 +11,7 @@ import 'my_clients_screen.dart';
 import 'plan_screen.dart';
 import 'trip_form_screen.dart';
 import 'trips_screen.dart';
+import '../ui/change_password_screen.dart';
 
 /// Loan officer home: log a trip, the week's plan, and trips so far.
 class StaffHome extends StatefulWidget {
@@ -99,6 +100,7 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
         title: Text(t('Nsimbi field work')),
         actions: [
           const LanguageMenu(),
+          const ChangePasswordButton(),
           IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: _signOut),
         ],
       ),

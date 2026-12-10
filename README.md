@@ -97,6 +97,14 @@ startup with the website's full form (NIN, TIN, bank details, the founder's
 username and password, and document photos); it waits for the team's
 approval, and the founder signs in after that.
 
+## Change password
+
+Every account (including back-office) can change its own password from the
+lock button in the top bar (`change_password`). The current password is
+required; the new one needs at least 8 characters. After 5 wrong current
+passwords the server refuses for 15 minutes. The person stays signed in.
+
+## Languages
 
 The app can be shown in English, Luganda or Kiswahili. The language button is on
 the sign-in screen and on each home screen, and the choice is kept on the phone.
@@ -133,8 +141,9 @@ flutter test        # unit and widget tests (fake backend)
 ```
 
 Contract tests run the app's real API code against a running backend that
-holds the fixtures from `nsimbi-loans/tests/outreach_api_test.php` and
-`tests/startup_eso_api_test.php` (run both first):
+holds the fixtures from `nsimbi-loans/tests/outreach_api_test.php`,
+`tests/startup_eso_api_test.php` and `tests/change_password_test.php` (run
+them first):
 
 ```
 flutter test test/backend_contract_test.dart --dart-define=BACKEND_URL=http://127.0.0.1:8098/api.php
@@ -148,7 +157,7 @@ that file.
 
 - iOS has not been built or run. That needs a Mac with Xcode (`flutter build
   ios`). Set the bundle ID and signing team in Xcode first.
-- Most Luganda and Kiswahili phrases wait for a translator (32 of 496 are
+- Most Luganda and Kiswahili phrases wait for a translator (32 of 510 are
   done, reused from the existing app). See `docs/translations.md`.
 - Voice entry on iOS (needs Apple's Speech framework and a Mac).
 - The iOS app icon is still Flutter's default (the Android icon is the Nsimbi

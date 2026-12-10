@@ -7,6 +7,7 @@ import '../auth/user.dart';
 import '../config.dart';
 import '../services.dart';
 import '../theme.dart';
+import 'change_password_screen.dart';
 
 /// For back-office accounts and account types the app does not support.
 /// Shows nothing from the server beyond their own name.
@@ -28,6 +29,7 @@ class InfoScreen extends StatelessWidget {
         title: const Text('Nsimbi Impact'),
         actions: [
           const LanguageMenu(),
+          const ChangePasswordButton(),
           TextButton(
             onPressed: () => ServicesScope.of(context).auth.signOut(),
             child: Text(t('Sign out'), style: TextStyle(color: Colors.white)),

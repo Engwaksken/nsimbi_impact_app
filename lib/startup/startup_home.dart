@@ -12,6 +12,7 @@ import '../ui/language_menu.dart';
 import 'models.dart';
 import 'startup_apply_screen.dart';
 import 'startup_contact_screen.dart';
+import '../ui/change_password_screen.dart';
 
 /// Startup experience: its loans and repayments, paying with a slip, applying,
 /// and contact details. Everything is the signed-in startup's own; the server
@@ -64,6 +65,7 @@ class _StartupHomeState extends State<StartupHome> {
         title: const Text('Nsimbi Impact'),
         actions: [
           const LanguageMenu(),
+          const ChangePasswordButton(),
           IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
         ],
       ),

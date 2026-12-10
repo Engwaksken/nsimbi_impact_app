@@ -1,7 +1,7 @@
 // Runs the app's real API code against a running backend.
 // Skipped unless BACKEND_URL is set. The database must hold the fixtures
-// made by tests/outreach_api_test.php and tests/startup_eso_api_test.php in
-// the backend repo (run both first), e.g.:
+// made by tests/outreach_api_test.php, tests/startup_eso_api_test.php and
+// tests/change_password_test.php in the backend repo (run them first), e.g.:
 //   flutter test test/backend_contract_test.dart --dart-define=BACKEND_URL=http://127.0.0.1:8098/api.php
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nsimbi_impact/api/api_client.dart';
@@ -195,5 +195,24 @@ void main() {
     }
 
     await expectLater(StartupApi(api).load(), apiError(403));
+  }, skip: skip);
+
+  test('change password: wrong current refused, then changed and back', () async {
+    // tests/change_password_test.php leaves rules_pw_test with this password.
+    final api = ApiClient(endpoint: Uri.parse(backendUrl));
+    final auth = AuthController(api: api, store: MemorySessionStore());
+    await auth.signIn('rules_pw_test', 'Long-enough-1');
+    try {
+      await api.call('change_password', {'current_password': 'nope-nope', 'new_password': 'Contract-pass-2', 'confirm_password': 'Contract-pass-2'});
+      fail('a wrong current password must be refused');
+    } on ApiException catch (e) {
+      expect(e.statusCode, 422);
+      expect(e.fieldErrors.keys, ['current_password']);
+    }
+    await api.call('change_password', {'current_password': 'Long-enough-1', 'new_password': 'Contract-pass-2', 'confirm_password': 'Contract-pass-2'});
+    final again = AuthController(api: ApiClient(endpoint: Uri.parse(backendUrl)), store: MemorySessionStore());
+    await again.signIn('rules_pw_test', 'Contract-pass-2');
+    expect(again.user, isNotNull);
+    await api.call('change_password', {'current_password': 'Contract-pass-2', 'new_password': 'Long-enough-1', 'confirm_password': 'Long-enough-1'});
   }, skip: skip);
 }

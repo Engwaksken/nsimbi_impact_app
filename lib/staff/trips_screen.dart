@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../auth/user.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
@@ -33,9 +34,12 @@ class _TripsScreenState extends State<TripsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load();
-      ServicesScope.of(context).outreach.options().then((o) {
-        if (mounted) setState(() => _options = o);
-      }).catchError((_) {});
+      ServicesScope.of(context).outreach
+          .options()
+          .then((o) {
+            if (mounted) setState(() => _options = o);
+          })
+          .catchError((_) {});
     });
   }
 
@@ -82,23 +86,28 @@ class _TripsScreenState extends State<TripsScreen> {
     }
     if (r.saved > 0) _load();
     if (r.stoppedBy != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.stoppedBy!.error ?? 'Could not send.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.stoppedBy!.error ?? t('Could not send.'))));
     }
   }
 
-  Future<void> _discard(PendingTrip t) async {
+  Future<void> _discard(PendingTrip trip) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Remove this trip?'),
-        content: Text('${ugx(t.amount)} to ${t.destination} will be removed from this phone. It was never saved on the server.'),
+        title: Text(t('Remove this trip?')),
+        content: Text(
+          t('{amount} to {place} will be removed from this phone. It was never saved on the server.', {
+            'amount': ugx(trip.amount),
+            'place': trip.destination,
+          }),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Remove')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('Keep'))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Remove'))),
         ],
       ),
     );
-    if (ok == true && mounted) await ServicesScope.of(context).trips.remove(t.clientKey);
+    if (ok == true && mounted) await ServicesScope.of(context).trips.remove(trip.clientKey);
   }
 
   @override
@@ -107,7 +116,7 @@ class _TripsScreenState extends State<TripsScreen> {
     final now = DateTime.now();
     final isCurrentMonth = _month.year == now.year && _month.month == now.month;
     return Scaffold(
-      appBar: AppBar(title: const Text('My trips')),
+      appBar: AppBar(title: Text(t('My trips'))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -127,7 +136,7 @@ class _TripsScreenState extends State<TripsScreen> {
                         if (s.trips.syncing)
                           const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                         else
-                          TextButton(onPressed: _sendNow, child: const Text('Send now')),
+                          TextButton(onPressed: _sendNow, child: Text(t('Send now'))),
                       ],
                     ),
                     for (final t in pending) ...[
@@ -135,7 +144,12 @@ class _TripsScreenState extends State<TripsScreen> {
                         trip: t,
                         options: _options,
                         onFix: t.state == PendingState.rejected
-                            ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripFormScreen(user: widget.user, retry: t)))
+                            ? () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => TripFormScreen(user: widget.user, retry: t),
+                                ),
+                              )
                             : null,
                         onRemove: () => _discard(t),
                       ),
@@ -147,13 +161,16 @@ class _TripsScreenState extends State<TripsScreen> {
             ),
             Row(
               children: [
-                IconButton(tooltip: 'Previous month', onPressed: () => _shiftMonth(-1), icon: const Icon(Icons.chevron_left)),
+                IconButton(tooltip: t('Previous month'), onPressed: () => _shiftMonth(-1), icon: const Icon(Icons.chevron_left)),
                 Expanded(
-                  child: Text('${monthNames[_month.month - 1]} ${_month.year}',
-                      textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    '${monthNames[_month.month - 1]} ${_month.year}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 IconButton(
-                  tooltip: 'Next month',
+                  tooltip: t('Next month'),
                   onPressed: isCurrentMonth ? null : () => _shiftMonth(1),
                   icon: const Icon(Icons.chevron_right),
                 ),
@@ -166,29 +183,45 @@ class _TripsScreenState extends State<TripsScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Spent on travel', style: TextStyle(color: Brand.muted)),
-                        Text(ugx(_total), key: const Key('trips-total'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Brand.blue)),
-                      ]),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t('Spent on travel'), style: TextStyle(color: Brand.muted)),
+                          Text(
+                            ugx(_total),
+                            key: const Key('trips-total'),
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Brand.blue),
+                          ),
+                        ],
+                      ),
                     ),
-                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      const Text('Trips', style: TextStyle(color: Brand.muted)),
-                      Text('$_count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                    ]),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(t('Trips'), style: TextStyle(color: Brand.muted)),
+                        Text('$_count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                      ],
+                    ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 4),
-            const Text('Saved on the server. Trips still on this phone are not counted.', style: TextStyle(color: Brand.muted, fontSize: 12)),
+            Text(t('Saved on the server. Trips still on this phone are not counted.'), style: TextStyle(color: Brand.muted, fontSize: 12)),
             const SizedBox(height: 12),
-            if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
+            if (_error != null)
+              MessageBox(
+                text: _error!,
+                action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+              ),
             if (!_loading && _error == null && _logs.isEmpty)
-              const Padding(padding: EdgeInsets.all(24), child: Text('No trips saved this month.', textAlign: TextAlign.center)),
+              Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(t('No trips saved this month.'), textAlign: TextAlign.center),
+              ),
             for (final log in _logs) ...[_LogCard(log: log, options: _options), const SizedBox(height: 8)],
             if (_loading) const Loading(),
-            if (_hasMore && !_loading)
-              OutlinedButton(onPressed: () => _load(more: true), child: const Text('Show more')),
+            if (_hasMore && !_loading) OutlinedButton(onPressed: () => _load(more: true), child: Text(t('Show more'))),
           ],
         ),
       ),
@@ -204,18 +237,17 @@ class _LogCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = <String>[
-      if (log.subjectName != null && log.subjectName!.isNotEmpty) '${log.subjectType == 'startup' ? 'Startup' : 'Client'}: ${log.subjectName}',
-      if (log.planItemLabel.isNotEmpty) 'Planned: ${log.planItemLabel}',
+      if (log.subjectName != null && log.subjectName!.isNotEmpty)
+        '${log.subjectType == 'startup' ? t('Startup') : t('Client')}: ${log.subjectName}',
+      if (log.planItemLabel.isNotEmpty) t('Planned: {item}', {'item': log.planItemLabel}),
       if (log.outcome != null) options.outcomeLabel(log.outcome),
     ];
     return Card(
       child: ListTile(
         title: Text('${options.transportLabel(log.transport)} to ${log.destination}'),
-        subtitle: Text([
-          '${shortDay(log.tripAt)}, ${timeOfDay(log.tripAt)}',
-          if (log.purpose.isNotEmpty) log.purpose,
-          ...details,
-        ].join('\n')),
+        subtitle: Text(
+          ['${shortDay(log.tripAt)}, ${timeOfDay(log.tripAt)}', if (log.purpose.isNotEmpty) log.purpose, ...details].join('\n'),
+        ),
         isThreeLine: details.isNotEmpty || log.purpose.isNotEmpty,
         trailing: Text(ugx(log.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
@@ -242,7 +274,12 @@ class _PendingCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('${options.transportLabel(trip.transport)} to ${trip.destination}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text(
+                    '${options.transportLabel(trip.transport)} to ${trip.destination}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
                 Text(ugx(trip.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
               ],
             ),
@@ -258,8 +295,13 @@ class _PendingCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  TextButton(onPressed: onRemove, child: const Text('Remove')),
-                  if (onFix != null) FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(96, 40)), onPressed: onFix, child: const Text('Fix')),
+                  TextButton(onPressed: onRemove, child: Text(t('Remove'))),
+                  if (onFix != null)
+                    FilledButton(
+                      style: FilledButton.styleFrom(minimumSize: const Size(96, 40)),
+                      onPressed: onFix,
+                      child: Text(t('Fix')),
+                    ),
                 ],
               ),
           ],

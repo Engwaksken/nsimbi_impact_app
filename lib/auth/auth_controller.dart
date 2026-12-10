@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import 'session_store.dart';
 import 'user.dart';
 
@@ -45,7 +46,7 @@ class AuthController extends ChangeNotifier {
       _set(AuthStatus.signedIn);
     } on ApiException catch (e) {
       if (e.isUnauthorized || e.isForbidden) {
-        await _endSession(e.isForbidden ? e.message : 'Your session has ended. Please sign in again.');
+        await _endSession(e.isForbidden ? e.message : t('Your session has ended. Please sign in again.'));
       } else {
         user = saved.user;
         startedOffline = true;
@@ -60,7 +61,7 @@ class AuthController extends ChangeNotifier {
     final token = res['token']?.toString() ?? '';
     final userJson = res['user'];
     if (token.isEmpty || userJson is! Map) {
-      throw const ApiException(200, 'The server did not complete the sign-in. Please try again.');
+      throw ApiException(200, t('The server did not complete the sign-in. Please try again.'));
     }
     final signedIn = AppUser.fromJson(userJson.cast<String, dynamic>());
     api.token = token;
@@ -75,7 +76,7 @@ class AuthController extends ChangeNotifier {
 
   /// Call when the server rejects the token (401) or the account (403).
   Future<void> sessionRejected(ApiException e) =>
-      _endSession(e.isForbidden ? e.message : 'Your session has ended. Please sign in again.');
+      _endSession(e.isForbidden ? e.message : t('Your session has ended. Please sign in again.'));
 
   Future<void> _endSession(String? message) async {
     await store.clear();

@@ -1,4 +1,5 @@
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../staff/models.dart' show ugx;
 
 /// Client-side data for the member experience. Field names follow api.php
@@ -7,9 +8,9 @@ import '../staff/models.dart' show ugx;
 Map<String, dynamic> asMap(dynamic v) => v is Map ? v.cast<String, dynamic>() : <String, dynamic>{};
 
 List<Map<String, dynamic>> asMapList(dynamic v) => [
-      for (final e in (v is List ? v : const []))
-        if (e is Map) e.cast<String, dynamic>(),
-    ];
+  for (final e in (v is List ? v : const []))
+    if (e is Map) e.cast<String, dynamic>(),
+];
 
 /// Whole shillings from "150,000" or "150000"; null when not a number.
 int? parseShillings(String text, {int maxDigits = 9}) {
@@ -43,18 +44,18 @@ class LoanStatus {
   static bool underReview(String s) => const {pending, infoRequested, infoProvided}.contains(s.toUpperCase());
 
   static String label(String s) => switch (s.toUpperCase()) {
-        outstanding => 'Active loan',
-        overdue => 'Overdue',
-        cleared => 'Paid in full',
-        pending || infoProvided => 'Application being reviewed',
-        infoRequested => 'More information requested',
-        offered => 'Offer waiting for your answer',
-        approved => 'Accepted – money being sent to you',
-        rejected => 'Not approved',
-        declined => 'Offer declined',
-        '' || none => 'No current loan',
-        _ => s[0].toUpperCase() + s.substring(1).toLowerCase(),
-      };
+    outstanding => t('Active loan'),
+    overdue => t('Overdue'),
+    cleared => t('Paid in full'),
+    pending || infoProvided => t('Application being reviewed'),
+    infoRequested => t('More information requested'),
+    offered => t('Offer waiting for your answer'),
+    approved => t('Accepted – money being sent to you'),
+    rejected => t('Not approved'),
+    declined => t('Offer declined'),
+    '' || none => t('No current loan'),
+    _ => s[0].toUpperCase() + s.substring(1).toLowerCase(),
+  };
 }
 
 class LoanProduct {
@@ -72,17 +73,17 @@ class LoanProduct {
   });
 
   factory LoanProduct.fromJson(Map<String, dynamic> j) => LoanProduct(
-        id: asInt(j['id']),
-        name: asString(j['name']),
-        description: asString(j['description']),
-        termLabel: asString(j['term_label']),
-        interestRate: asDouble(j['interest_rate']),
-        minimumAmount: asInt(j['minimum_amount'], 10000),
-        maximumAmount: asInt(j['maximum_amount']),
-        processingFee: asInt(j['processing_fee']),
-        penaltyNote: asString(j['penalty_note']),
-        repaymentFrequency: asString(j['repayment_frequency']),
-      );
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    description: asString(j['description']),
+    termLabel: asString(j['term_label']),
+    interestRate: asDouble(j['interest_rate']),
+    minimumAmount: asInt(j['minimum_amount'], 10000),
+    maximumAmount: asInt(j['maximum_amount']),
+    processingFee: asInt(j['processing_fee']),
+    penaltyNote: asString(j['penalty_note']),
+    repaymentFrequency: asString(j['repayment_frequency']),
+  );
 
   final int id;
   final String name;
@@ -99,7 +100,7 @@ class LoanProduct {
   final String penaltyNote;
   final String repaymentFrequency;
 
-  String get rateLabel => '${_trim(interestRate)}% per month';
+  String get rateLabel => t('{rate}% per month', {'rate': _trim(interestRate)});
 
   String get rangeLabel => maximumAmount > 0 ? '${ugx(minimumAmount)} – ${ugx(maximumAmount)}' : 'From ${ugx(minimumAmount)}';
 }
@@ -111,20 +112,20 @@ class LoanTerms {
   final List<LoanProduct> products;
   final String feeNote;
 
-  factory LoanTerms.fromJson(Map<String, dynamic> d) => LoanTerms(
-        products: [for (final p in asMapList(d['products'])) LoanProduct.fromJson(p)],
-        feeNote: asString(d['fee_note']),
-      );
+  factory LoanTerms.fromJson(Map<String, dynamic> d) =>
+      LoanTerms(products: [for (final p in asMapList(d['products'])) LoanProduct.fromJson(p)], feeNote: asString(d['fee_note']));
 }
 
 /// Checks a loan application before it is sent; the server checks again.
 String? validateLoanAmount(String text, LoanProduct? product) {
-  if (product == null) return 'Choose a loan.';
+  if (product == null) return t('Choose a loan.');
   final amount = parseShillings(text);
-  if (amount == null || amount == 0) return 'Enter the amount you want to borrow, in whole shillings.';
-  if (amount < product.minimumAmount) return '${product.name} starts at ${ugx(product.minimumAmount)}.';
+  if (amount == null || amount == 0) return t('Enter the amount you want to borrow, in whole shillings.');
+  if (amount < product.minimumAmount) {
+    return t('{product} starts at {amount}.', {'product': product.name, 'amount': ugx(product.minimumAmount)});
+  }
   if (product.maximumAmount > 0 && amount > product.maximumAmount) {
-    return '${product.name} allows at most ${ugx(product.maximumAmount)}.';
+    return t('{product} allows at most {amount}.', {'product': product.name, 'amount': ugx(product.maximumAmount)});
   }
   return null;
 }
@@ -148,25 +149,30 @@ class LoanOffer {
   double get interestRate => asDouble(j['interest_rate']);
   double get penaltyRate => asDouble(j['penalty_rate']);
 
-  String get rateLabel => '${_trim(interestRate)}% per month';
+  String get rateLabel => t('{rate}% per month', {'rate': _trim(interestRate)});
 
   String get scheduleLabel {
-    if (installments <= 1) return '${ugx(totalRepayment)} at the end of ${termLabel.isEmpty ? 'the loan' : termLabel}';
-    final unit = switch (installmentUnit) {
-      'weekly' || 'week' => 'week',
-      'daily' || 'day' => 'day',
-      _ => 'month',
+    if (installments <= 1) {
+      return termLabel.isEmpty
+          ? t('{amount} at the end of the loan', {'amount': ugx(totalRepayment)})
+          : t('{amount} at the end of {term}', {'amount': ugx(totalRepayment), 'term': termLabel});
+    }
+    final args = {'count': installments, 'amount': ugx(installmentAmount)};
+    return switch (installmentUnit) {
+      'weekly' || 'week' => t('{count} payments of {amount}, one each week', args),
+      'daily' || 'day' => t('{count} payments of {amount}, one each day', args),
+      _ => t('{count} payments of {amount}, one each month', args),
     };
-    return '$installments payments of ${ugx(installmentAmount)}, one each $unit';
   }
 }
 
 /* --------------------------------------------------------- payments ---- */
 
 class PaymentMethod {
-  const PaymentMethod(this.value, this.label);
+  const PaymentMethod(this.value, this.english);
   final String value;
-  final String label;
+  final String english;
+  String get label => t(english);
 
   /// includes/payment_slips.php PAYMENT_METHODS.
   static const all = [
@@ -184,14 +190,14 @@ Map<String, String> validatePayment({required String amountText, required int ba
   final errors = <String, String>{};
   final amount = parseShillings(amountText);
   if (amount == null || amount == 0) {
-    errors['amount'] = 'Enter the amount you paid, in whole shillings.';
+    errors['amount'] = t('Enter the amount you paid, in whole shillings.');
   } else if (balance > 0 && amount > balance) {
-    errors['amount'] = 'That is more than your balance of ${ugx(balance)}.';
+    errors['amount'] = t('That is more than your balance of {amount}.', {'amount': ugx(balance)});
   }
   if (!hasSlip) {
-    errors['slip'] = 'Add a photo of your payment slip or the payment message.';
+    errors['slip'] = t('Add a photo of your payment slip or the payment message.');
   } else if (slipBytes > paymentSlipMaxBytes) {
-    errors['slip'] = 'The photo is too large (max 5 MB). Take it again.';
+    errors['slip'] = t('The photo is too large (max 5 MB). Take it again.');
   }
   return errors;
 }
@@ -222,14 +228,14 @@ class CreditInfo {
   const CreditInfo({required this.score, required this.loanLimit, required this.limitNote, required this.types, required this.documents});
 
   factory CreditInfo.fromJson(Map<String, dynamic> d) => CreditInfo(
-        score: asDouble(d['credit_score']),
-        loanLimit: asInt(d['loan_limit']),
-        limitNote: asString(d['limit_note']),
-        types: [
-          for (final t in asMapList(d['document_types'])) CreditDocType(asString(t['doc_type']), asString(t['label']), asString(t['hint'])),
-        ],
-        documents: [for (final x in asMapList(d['documents'])) CreditDoc(x)],
-      );
+    score: asDouble(d['credit_score']),
+    loanLimit: asInt(d['loan_limit']),
+    limitNote: asString(d['limit_note']),
+    types: [
+      for (final t in asMapList(d['document_types'])) CreditDocType(asString(t['doc_type']), asString(t['label']), asString(t['hint'])),
+    ],
+    documents: [for (final x in asMapList(d['documents'])) CreditDoc(x)],
+  );
 
   /// 0–10.
   final double score;
@@ -252,12 +258,12 @@ class BookType {
   static const expense = 'expense';
   static const all = [sale, purchase, expense];
 
-  static String label(String t) => switch (t) {
-        sale => 'Sale',
-        purchase => 'Stock bought',
-        expense => 'Expense',
-        _ => t,
-      };
+  static String label(String type) => switch (type) {
+    sale => t('Sale'),
+    purchase => t('Stock bought'),
+    expense => t('Expense'),
+    _ => type,
+  };
 
   /// Money in for sales, out for the rest.
   static bool moneyIn(String t) => t == sale;
@@ -278,15 +284,15 @@ class BookEntry {
   });
 
   factory BookEntry.fromJson(Map<String, dynamic> j) => BookEntry(
-        id: asIntOrNull(j['id']),
-        type: asString(j['type']),
-        itemName: asString(j['item_name']),
-        quantity: j['quantity'] == null ? null : asDouble(j['quantity']),
-        unit: asString(j['unit']).isEmpty ? null : asString(j['unit']),
-        amount: asDouble(j['amount']).round(),
-        entryDate: asString(j['entry_date']),
-        status: asString(j['status']).isEmpty ? 'confirmed' : asString(j['status']),
-      );
+    id: asIntOrNull(j['id']),
+    type: asString(j['type']),
+    itemName: asString(j['item_name']),
+    quantity: j['quantity'] == null ? null : asDouble(j['quantity']),
+    unit: asString(j['unit']).isEmpty ? null : asString(j['unit']),
+    amount: asDouble(j['amount']).round(),
+    entryDate: asString(j['entry_date']),
+    status: asString(j['status']).isEmpty ? 'confirmed' : asString(j['status']),
+  );
 
   int? id;
   String type;
@@ -300,14 +306,14 @@ class BookEntry {
   String status;
 
   Map<String, dynamic> toConfirmJson() => {
-        'id': ?id,
-        'type': type,
-        'item_name': itemName.trim(),
-        'quantity': quantity,
-        'unit': unit,
-        'amount': amount,
-        'entry_date': entryDate,
-      };
+    'id': ?id,
+    'type': type,
+    'item_name': itemName.trim(),
+    'quantity': quantity,
+    'unit': unit,
+    'amount': amount,
+    'entry_date': entryDate,
+  };
 
   String get quantityLabel {
     if (quantity == null) return '';
@@ -317,14 +323,19 @@ class BookEntry {
 }
 
 /// Problems with one draft line, field => message. Empty when it can be saved.
-Map<String, String> validateBookEntry({required String type, required String itemName, required String amountText, required String quantityText}) {
+Map<String, String> validateBookEntry({
+  required String type,
+  required String itemName,
+  required String amountText,
+  required String quantityText,
+}) {
   final errors = <String, String>{};
-  if (!BookType.all.contains(type)) errors['type'] = 'Choose sale, stock bought or expense.';
-  if (itemName.trim().isEmpty) errors['item_name'] = 'Enter what it was.';
+  if (!BookType.all.contains(type)) errors['type'] = t('Choose sale, stock bought or expense.');
+  if (itemName.trim().isEmpty) errors['item_name'] = t('Enter what it was.');
   final amount = parseShillings(amountText, maxDigits: 10);
-  if (amount == null || amount == 0) errors['amount'] = 'Enter the amount in shillings.';
+  if (amount == null || amount == 0) errors['amount'] = t('Enter the amount in shillings.');
   final q = quantityText.trim();
-  if (q.isNotEmpty && (double.tryParse(q) == null || double.parse(q) < 0)) errors['quantity'] = 'Numbers only.';
+  if (q.isNotEmpty && (double.tryParse(q) == null || double.parse(q) < 0)) errors['quantity'] = t('Numbers only.');
   return errors;
 }
 
@@ -370,15 +381,15 @@ Map<String, String> validateContact(Map<String, String> v) {
   final errors = <String, String>{};
   final phone = v['phone']?.trim() ?? '';
   if (phone.isEmpty) {
-    errors['phone'] = 'Enter your phone number.';
+    errors['phone'] = t('Enter your phone number.');
   } else if (!looksLikePhone(phone)) {
-    errors['phone'] = 'Enter a valid phone number, e.g. 0772 123456.';
+    errors['phone'] = t('Enter a valid phone number, e.g. 0772 123456.');
   }
   final email = v['email']?.trim() ?? '';
   if (email.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-    errors['email'] = 'Enter a valid email address, or leave it empty.';
+    errors['email'] = t('Enter a valid email address, or leave it empty.');
   }
   final nokTel = v['nok_tel']?.trim() ?? '';
-  if (nokTel.isNotEmpty && !looksLikePhone(nokTel)) errors['nok_tel'] = 'Enter a valid phone number, or leave it empty.';
+  if (nokTel.isNotEmpty && !looksLikePhone(nokTel)) errors['nok_tel'] = t('Enter a valid phone number, or leave it empty.');
   return errors;
 }

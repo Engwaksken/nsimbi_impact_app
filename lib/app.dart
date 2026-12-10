@@ -9,12 +9,41 @@ import 'theme.dart';
 import 'ui/info_screen.dart';
 import 'ui/login_screen.dart';
 
-class NsimbiApp extends StatelessWidget {
+class NsimbiApp extends StatefulWidget {
   const NsimbiApp({super.key, required this.services});
   final Services services;
 
   @override
+  State<NsimbiApp> createState() => _NsimbiAppState();
+}
+
+class _NsimbiAppState extends State<NsimbiApp> {
+  @override
+  void initState() {
+    super.initState();
+    widget.services.language.addListener(_languageChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.services.language.removeListener(_languageChanged);
+    super.dispose();
+  }
+
+  /// Text comes from t(), so every screen is rebuilt to show the new language.
+  /// Screens keep their state: typed text and open pages stay as they are.
+  void _languageChanged() {
+    void rebuild(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(rebuild);
+    }
+
+    (context as Element).visitChildren(rebuild);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final services = widget.services;
     return ServicesScope(
       services: services,
       child: MaterialApp(

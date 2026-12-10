@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:nsimbi_impact/l10n/l10n.dart';
 import 'package:nsimbi_impact/api/api_client.dart';
 import 'package:nsimbi_impact/auth/auth_controller.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
@@ -86,7 +87,7 @@ class TestRig {
   TestRig({StoredSession? session}) {
     store.session = session;
     api = ApiClient(endpoint: Uri.parse('https://test.invalid/api.php'), post: backend.post);
-    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech);
+    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore));
   }
 
   final backend = FakeBackend();
@@ -94,6 +95,7 @@ class TestRig {
   final queueStorage = MemoryQueueStorage();
   final photos = FakePhotoSource();
   final speech = FakeSpeech();
+  final languageStore = MemoryLanguageStore();
   late final ApiClient api;
   late final Services services;
 }
@@ -127,4 +129,12 @@ class FakeSpeech implements SpeechInput {
     locales.add(locale);
     return next;
   }
+}
+
+class MemoryLanguageStore implements LanguageStore {
+  String? code;
+  @override
+  Future<String?> read() async => code;
+  @override
+  Future<void> write(String c) async => code = c;
 }

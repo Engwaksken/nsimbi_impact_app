@@ -1,9 +1,15 @@
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 
 class Option {
-  const Option(this.code, this.label);
+  const Option(this.code, this.english);
   final String code;
-  final String label;
+
+  /// The English label, as the server sends it.
+  final String english;
+
+  /// Shown in the chosen language.
+  String get label => t(english);
 }
 
 /// Picker lists. The server sends them (officer_outreach_options); these
@@ -98,14 +104,14 @@ class Subject {
   final String district;
 
   factory Subject.fromJson(Map<String, dynamic> j) => Subject(
-        type: asString(j['type']),
-        id: asInt(j['id']),
-        name: asString(j['name']),
-        detail: asString(j['detail']),
-        district: asString(j['district']),
-      );
+    type: asString(j['type']),
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    detail: asString(j['detail']),
+    district: asString(j['district']),
+  );
 
-  String get typeLabel => type == 'startup' ? 'Startup' : 'Client';
+  String get typeLabel => type == 'startup' ? t('Startup') : t('Client');
 }
 
 class PlanItem {
@@ -145,26 +151,26 @@ class PlanItem {
   }
 
   Map<String, dynamic> toJson() => {
-        if (id != null) 'id': id,
-        'planned_date': formatDate(plannedDate),
-        'location': location,
-        'activity': activity,
-        'subject_type': subject?.type ?? '',
-        'subject_id': subject?.id ?? 0,
-        'target': target,
-        'notes': notes,
-      };
+    if (id != null) 'id': id,
+    'planned_date': formatDate(plannedDate),
+    'location': location,
+    'activity': activity,
+    'subject_type': subject?.type ?? '',
+    'subject_id': subject?.id ?? 0,
+    'target': target,
+    'notes': notes,
+  };
 
   PlanItem copy() => PlanItem(
-        id: id,
-        plannedDate: plannedDate,
-        location: location,
-        activity: activity,
-        subject: subject,
-        target: target,
-        notes: notes,
-        tripCount: tripCount,
-      );
+    id: id,
+    plannedDate: plannedDate,
+    location: location,
+    activity: activity,
+    subject: subject,
+    target: target,
+    notes: notes,
+    tripCount: tripCount,
+  );
 }
 
 class Plan {
@@ -175,14 +181,14 @@ class Plan {
   final List<PlanItem> items;
 
   factory Plan.fromJson(Map<String, dynamic> j) => Plan(
-        id: asInt(j['id']),
-        weekStart: parseDate(asString(j['week_start'])) ?? mondayOf(DateTime.now()),
-        notes: asString(j['notes']),
-        items: [
-          for (final i in (j['items'] as List? ?? const []))
-            if (i is Map) PlanItem.fromJson(i.cast<String, dynamic>()),
-        ],
-      );
+    id: asInt(j['id']),
+    weekStart: parseDate(asString(j['week_start'])) ?? mondayOf(DateTime.now()),
+    notes: asString(j['notes']),
+    items: [
+      for (final i in (j['items'] as List? ?? const []))
+        if (i is Map) PlanItem.fromJson(i.cast<String, dynamic>()),
+    ],
+  );
 }
 
 class WeekPlan {
@@ -282,8 +288,18 @@ DateTime? parseDateTime(String s) {
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthNames = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 String shortDay(DateTime d) => '${_days[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';

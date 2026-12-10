@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../staff/models.dart' show ugx, parseDate, shortDate;
 import '../theme.dart';
@@ -58,7 +59,11 @@ class _CreditTabState extends State<CreditTab> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
+          if (_error != null)
+            MessageBox(
+              text: _error!,
+              action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+            ),
           if (_loading && info == null) const Loading(),
           if (info != null) ...[
             Card(
@@ -68,16 +73,26 @@ class _CreditTabState extends State<CreditTab> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Credit score', style: TextStyle(color: Brand.muted)),
-                        Text('${info.scoreLabel} / 10', key: const Key('credit-score'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Brand.blue)),
-                      ]),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t('Credit score'), style: TextStyle(color: Brand.muted)),
+                          Text(
+                            '${info.scoreLabel} / 10',
+                            key: const Key('credit-score'),
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Brand.blue),
+                          ),
+                        ],
+                      ),
                     ),
                     Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text('Loan limit', style: TextStyle(color: Brand.muted)),
-                        Text(ugx(info.loanLimit), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                      ]),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(t('Loan limit'), style: TextStyle(color: Brand.muted)),
+                          Text(ugx(info.loanLimit), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -85,7 +100,7 @@ class _CreditTabState extends State<CreditTab> {
             ),
             if (info.limitNote.isNotEmpty) ...[const SizedBox(height: 8), MessageBox(kind: MessageKind.warning, text: info.limitNote)],
             const SectionTitle('RAISE YOUR SCORE'),
-            const Text('Add a document. Staff check it, then your score and limit are updated.', style: TextStyle(color: Brand.muted)),
+            Text(t('Add a document. Staff check it, then your score and limit are updated.'), style: TextStyle(color: Brand.muted)),
             const SizedBox(height: 8),
             for (final t in info.types)
               Card(
@@ -99,20 +114,22 @@ class _CreditTabState extends State<CreditTab> {
                 ),
               ),
             const SectionTitle('YOUR DOCUMENTS'),
-            if (info.documents.isEmpty) const Text('None yet.'),
+            if (info.documents.isEmpty) Text(t('None yet.')),
             for (final d in info.documents)
               Card(
                 child: ListTile(
                   title: Text(d.label),
-                  subtitle: Text([
-                    if (parseDate(d.uploadedAt) != null) 'Sent ${shortDate(parseDate(d.uploadedAt)!)}',
-                    if (d.reviewNote.isNotEmpty) d.reviewNote,
-                  ].join('\n')),
+                  subtitle: Text(
+                    [
+                      if (parseDate(d.uploadedAt) != null) 'Sent ${shortDate(parseDate(d.uploadedAt)!)}',
+                      if (d.reviewNote.isNotEmpty) d.reviewNote,
+                    ].join('\n'),
+                  ),
                   trailing: _StatusChip(text: d.statusText.isNotEmpty ? d.statusText : d.status, rejected: d.rejected),
                 ),
               ),
             const SizedBox(height: 12),
-            const Text('PDF statements can be uploaded on the Nsimbi website.', style: TextStyle(color: Brand.muted, fontSize: 13)),
+            Text(t('PDF statements can be uploaded on the Nsimbi website.'), style: TextStyle(color: Brand.muted, fontSize: 13)),
           ],
         ],
       ),
@@ -127,11 +144,15 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(maxWidth: 120),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: rejected ? const Color(0xFFFDECEA) : Brand.surface, borderRadius: BorderRadius.circular(20)),
-        child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: rejected ? Brand.error : Brand.ink)),
-      );
+    constraints: const BoxConstraints(maxWidth: 120),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(color: rejected ? const Color(0xFFFDECEA) : Brand.surface, borderRadius: BorderRadius.circular(20)),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: rejected ? Brand.error : Brand.ink),
+    ),
+  );
 }
 
 /// One document photo for [type]. Pops true when the server accepted it.
@@ -153,11 +174,11 @@ class _UploadDocScreenState extends State<UploadDocScreen> {
   Future<void> _send() async {
     final p = _photo;
     if (p == null) {
-      setState(() => _photoError = 'Take or choose a photo of the document.');
+      setState(() => _photoError = t('Take or choose a photo of the document.'));
       return;
     }
     if (p.bytes.length > creditDocMaxBytes) {
-      setState(() => _photoError = 'The photo is too large (max 10 MB). Take it again.');
+      setState(() => _photoError = t('The photo is too large (max 10 MB). Take it again.'));
       return;
     }
     setState(() {
@@ -166,9 +187,9 @@ class _UploadDocScreenState extends State<UploadDocScreen> {
     });
     try {
       final message = await ServicesScope.of(context).client.uploadCreditDoc(docType: widget.type.docType, photo: p);
-      if (mounted) setState(() => _done = message.isNotEmpty ? message : 'Document received. Staff will check it.');
+      if (mounted) setState(() => _done = message.isNotEmpty ? message : t('Document received. Staff will check it.'));
     } on NetworkException catch (e) {
-      if (mounted) setState(() => _error = '${e.message} Check Your documents before sending it again.');
+      if (mounted) setState(() => _error = '${e.message} ${t('Check Your documents before sending it again.')}');
     } catch (e) {
       if (mounted) setState(() => _error = describeError(context, e));
     } finally {
@@ -187,7 +208,7 @@ class _UploadDocScreenState extends State<UploadDocScreen> {
           if (done != null) ...[
             MessageBox(kind: MessageKind.success, text: done),
             const SizedBox(height: 20),
-            FilledButton(key: const Key('upload-done'), onPressed: () => Navigator.of(context).pop(true), child: const Text('Done')),
+            FilledButton(key: const Key('upload-done'), onPressed: () => Navigator.of(context).pop(true), child: Text(t('Done'))),
           ] else ...[
             if (_error != null) ...[MessageBox(text: _error!), const SizedBox(height: 12)],
             PhotoField(
@@ -207,7 +228,7 @@ class _UploadDocScreenState extends State<UploadDocScreen> {
               onPressed: _sending ? null : _send,
               child: _sending
                   ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                  : const Text('Upload'),
+                  : Text(t('Upload')),
             ),
           ],
         ],

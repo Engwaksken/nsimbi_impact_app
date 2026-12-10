@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
@@ -26,9 +27,12 @@ class _PlanScreenState extends State<PlanScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load();
-      ServicesScope.of(context).outreach.options().then((o) {
-        if (mounted) setState(() => _options = o);
-      }).catchError((_) {});
+      ServicesScope.of(context).outreach
+          .options()
+          .then((o) {
+            if (mounted) setState(() => _options = o);
+          })
+          .catchError((_) {});
     });
   }
 
@@ -60,11 +64,13 @@ class _PlanScreenState extends State<PlanScreen> {
     if (d == null) return;
     final saved = await Navigator.push<Plan>(
       context,
-      MaterialPageRoute(builder: (_) => PlanEditScreen(weekStart: d.weekStart, existing: d.plan, options: _options)),
+      MaterialPageRoute(
+        builder: (_) => PlanEditScreen(weekStart: d.weekStart, existing: d.plan, options: _options),
+      ),
     );
     if (saved != null && mounted) {
       setState(() => _data = WeekPlan(weekStart: d.weekStart, editable: d.editable, plan: saved));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Plan saved')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('Plan saved'))));
     }
   }
 
@@ -74,13 +80,13 @@ class _PlanScreenState extends State<PlanScreen> {
     final plan = d?.plan;
     final thisWeek = mondayOf(DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: const Text('Weekly plan')),
+      appBar: AppBar(title: Text(t('Weekly plan'))),
       floatingActionButton: d != null && d.editable
           ? FloatingActionButton.extended(
               key: const Key('plan-edit'),
               onPressed: _edit,
               icon: Icon(plan == null ? Icons.add : Icons.edit),
-              label: Text(plan == null ? 'Make plan' : 'Change plan'),
+              label: Text(plan == null ? t('Make plan') : t('Change plan')),
             )
           : null,
       body: RefreshIndicator(
@@ -90,41 +96,50 @@ class _PlanScreenState extends State<PlanScreen> {
           children: [
             Row(
               children: [
-                IconButton(tooltip: 'Previous week', onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left)),
+                IconButton(tooltip: t('Previous week'), onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left)),
                 Expanded(
                   child: Column(
                     children: [
-                      Text(_week == thisWeek ? 'This week' : (_week.isAfter(thisWeek) ? 'Coming week' : 'Past week'),
-                          style: const TextStyle(color: Brand.muted)),
-                      Text(weekLabel(_week), key: const Key('plan-week'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text(
+                        _week == thisWeek ? t('This week') : (_week.isAfter(thisWeek) ? t('Coming week') : t('Past week')),
+                        style: const TextStyle(color: Brand.muted),
+                      ),
+                      Text(
+                        weekLabel(_week),
+                        key: const Key('plan-week'),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      ),
                     ],
                   ),
                 ),
-                IconButton(tooltip: 'Next week', onPressed: () => _shift(1), icon: const Icon(Icons.chevron_right)),
+                IconButton(tooltip: t('Next week'), onPressed: () => _shift(1), icon: const Icon(Icons.chevron_right)),
               ],
             ),
             const SizedBox(height: 8),
-            if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
+            if (_error != null)
+              MessageBox(
+                text: _error!,
+                action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+              ),
             if (_loading) const Loading(),
             if (!_loading && d != null && plan == null)
               Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  d.editable ? 'No plan for this week yet. Tap "Make plan" to add the places and people you will visit.' : 'No plan was made for this week.',
+                  d.editable
+                      ? t('No plan for this week yet. Tap "Make plan" to add the places and people you will visit.')
+                      : t('No plan was made for this week.'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 16),
                 ),
               ),
             if (!_loading && d != null && !d.editable && plan != null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(bottom: 8),
-                child: MessageBox(kind: MessageKind.info, text: 'This week can no longer be changed.'),
+                child: MessageBox(kind: MessageKind.info, text: t('This week can no longer be changed.')),
               ),
             if (plan != null) ...[
-              if (plan.notes.isNotEmpty) ...[
-                const SectionTitle('NOTES'),
-                Text(plan.notes, style: const TextStyle(fontSize: 15)),
-              ],
+              if (plan.notes.isNotEmpty) ...[const SectionTitle('NOTES'), Text(plan.notes, style: const TextStyle(fontSize: 15))],
               for (final day in List.generate(7, (i) => d!.weekStart.add(Duration(days: i))))
                 ..._dayItems(day, plan.items.where((i) => dateOnly(i.plannedDate) == day).toList()),
             ],
@@ -143,12 +158,16 @@ class _PlanScreenState extends State<PlanScreen> {
           child: ListTile(
             leading: const Icon(Icons.place_outlined, color: Brand.blue),
             title: Text('${_options.activityLabel(i.activity)} · ${i.location}'),
-            subtitle: Text([
-              if (i.subject != null) '${i.subject!.typeLabel}: ${i.subject!.name}',
-              if (i.target.isNotEmpty) 'Target: ${i.target}',
-              if (i.notes.isNotEmpty) i.notes,
-            ].join('\n')),
-            trailing: i.tripCount > 0 ? Chip(label: Text('${i.tripCount} trip${i.tripCount == 1 ? '' : 's'}')) : null,
+            subtitle: Text(
+              [
+                if (i.subject != null) '${i.subject!.typeLabel}: ${i.subject!.name}',
+                if (i.target.isNotEmpty) t('Target: {target}', {'target': i.target}),
+                if (i.notes.isNotEmpty) i.notes,
+              ].join('\n'),
+            ),
+            trailing: i.tripCount > 0
+                ? Chip(label: Text(i.tripCount == 1 ? t('1 trip') : t('{count} trips', {'count': i.tripCount})))
+                : null,
           ),
         ),
         const SizedBox(height: 8),

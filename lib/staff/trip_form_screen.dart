@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../auth/user.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
@@ -23,19 +24,19 @@ Map<String, String> validateTrip({
   final errors = <String, String>{};
   final digits = amountText.replaceAll(RegExp(r'[,\s]'), '');
   final amount = RegExp(r'^\d{1,7}$').hasMatch(digits) ? int.parse(digits) : null;
-  if (transport == null || transport.isEmpty) errors['transport'] = 'Choose how you travelled.';
+  if (transport == null || transport.isEmpty) errors['transport'] = t('Choose how you travelled.');
   if (amount == null) {
-    errors['amount'] = digits.isEmpty ? 'Enter the amount you paid.' : 'Enter whole shillings, numbers only.';
+    errors['amount'] = digits.isEmpty ? t('Enter the amount you paid.') : t('Enter whole shillings, numbers only.');
   } else if (amount > options.maxAmount) {
-    errors['amount'] = 'The amount must be at most ${ugx(options.maxAmount)}.';
+    errors['amount'] = t('The amount must be at most {amount}.', {'amount': ugx(options.maxAmount)});
   } else if (amount == 0 && !OutreachOptions.zeroAmountTransport.contains(transport)) {
-    errors['amount'] = 'Enter what you paid.';
+    errors['amount'] = t('Enter what you paid.');
   }
-  if (destination.trim().isEmpty) errors['destination'] = 'Enter where you went.';
+  if (destination.trim().isEmpty) errors['destination'] = t('Enter where you went.');
   if (tripAt.isAfter(now.add(const Duration(minutes: 15)))) {
-    errors['trip_at'] = 'The trip time cannot be in the future.';
+    errors['trip_at'] = t('The trip time cannot be in the future.');
   } else if (tripAt.isBefore(now.subtract(Duration(days: options.maxAgeDays)))) {
-    errors['trip_at'] = 'Trips older than ${options.maxAgeDays} days cannot be logged here. Tell your supervisor.';
+    errors['trip_at'] = t('Trips older than {days} days cannot be logged here. Tell your supervisor.', {'days': options.maxAgeDays});
   }
   return errors;
 }
@@ -172,10 +173,10 @@ class _TripFormScreenState extends State<TripFormScreen> {
       initialDate: _tripAt.isAfter(now) ? now : _tripAt,
       firstDate: now.subtract(Duration(days: _options.maxAgeDays)),
       lastDate: now,
-      helpText: 'Day of the trip',
+      helpText: t('Day of the trip'),
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_tripAt), helpText: 'Time of the trip');
+    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_tripAt), helpText: t('Time of the trip'));
     if (time == null) return;
     setState(() {
       _tripAt = DateTime(date.year, date.month, date.day, time.hour, time.minute);
@@ -218,7 +219,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
     );
     setState(() {
       _errors = errors;
-      _formError = errors.isEmpty ? null : 'Please check the highlighted fields.';
+      _formError = errors.isEmpty ? null : t('Please check the highlighted fields.');
     });
     if (errors.isNotEmpty) return;
 
@@ -272,7 +273,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
   Widget build(BuildContext context) {
     final now = widget.clock();
     return Scaffold(
-      appBar: AppBar(title: Text(widget.retry == null ? 'Log a trip' : 'Fix and send trip')),
+      appBar: AppBar(title: Text(widget.retry == null ? t('Log a trip') : t('Fix and send trip'))),
       body: SafeArea(
         child: ListView(
           key: const Key('trip-form-list'),
@@ -288,11 +289,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
-              decoration: InputDecoration(
-                labelText: 'Amount paid',
-                prefixText: 'UGX ',
-                errorText: _errors['amount'],
-              ),
+              decoration: InputDecoration(labelText: t('Amount paid'), prefixText: 'UGX ', errorText: _errors['amount']),
               onChanged: (_) => setState(() => _errors.remove('amount')),
             ),
             const SizedBox(height: 8),
@@ -346,9 +343,9 @@ class _TripFormScreenState extends State<TripFormScreen> {
                 ],
               ),
             ] else if (_planLoaded && _planItemId == null && widget.retry == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 12),
-                child: Text('Nothing planned for today. You can still log the trip.', style: TextStyle(color: Brand.muted)),
+                child: Text(t('Nothing planned for today. You can still log the trip.'), style: TextStyle(color: Brand.muted)),
               ),
 
             const SectionTitle('WHERE DID YOU GO?'),
@@ -357,7 +354,12 @@ class _TripFormScreenState extends State<TripFormScreen> {
               controller: _destination,
               textCapitalization: TextCapitalization.words,
               maxLength: 150,
-              decoration: InputDecoration(labelText: 'Place', hintText: 'e.g. Nakawa market', errorText: _errors['destination'], counterText: ''),
+              decoration: InputDecoration(
+                labelText: t('Place'),
+                hintText: t('e.g. Nakawa market'),
+                errorText: _errors['destination'],
+                counterText: '',
+              ),
               onChanged: (_) => setState(() => _errors.remove('destination')),
             ),
             const SizedBox(height: 10),
@@ -371,7 +373,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
                     style: const TextStyle(fontSize: 16),
                   ),
                 ),
-                TextButton(onPressed: _pickTime, child: const Text('Change')),
+                TextButton(onPressed: _pickTime, child: Text(t('Change'))),
               ],
             ),
             if (_errors['trip_at'] != null) _FieldError(_errors['trip_at']!),
@@ -381,16 +383,12 @@ class _TripFormScreenState extends State<TripFormScreen> {
               child: Column(
                 children: [
                   ListTile(
-                    title: const Text('Who and what happened', style: TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(t('Who and what happened'), style: TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(_detailsSummary()),
                     trailing: Icon(_showDetails ? Icons.expand_less : Icons.expand_more),
                     onTap: () => setState(() => _showDetails = !_showDetails),
                   ),
-                  if (_showDetails)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: _details(),
-                    ),
+                  if (_showDetails) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: _details()),
                 ],
               ),
             ),
@@ -401,7 +399,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
               onPressed: _saving ? null : _save,
               child: _saving
                   ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                  : const Text('Save trip'),
+                  : Text(t('Save trip')),
             ),
           ],
         ),
@@ -412,10 +410,10 @@ class _TripFormScreenState extends State<TripFormScreen> {
   String _detailsSummary() {
     final parts = <String>[
       if (_subject != null) '${_subject!.typeLabel}: ${_subject!.name}',
-      if (_planItem != null) 'Planned: ${_planItem!.location}',
+      if (_planItem != null) t('Planned: {item}', {'item': _planItem!.location}),
       if (_outcome != null) _options.outcomeLabel(_outcome),
     ];
-    return parts.isEmpty ? 'Optional: client or startup, purpose, outcome' : parts.join(' · ');
+    return parts.isEmpty ? t('Optional: client or startup, purpose, outcome') : parts.join(' · ');
   }
 
   Widget _details() {
@@ -424,7 +422,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
       children: [
         OutlinedButton.icon(
           icon: const Icon(Icons.person_search),
-          label: Text(_subject == null ? 'Choose client or startup' : '${_subject!.typeLabel}: ${_subject!.name}'),
+          label: Text(_subject == null ? t('Choose client or startup') : '${_subject!.typeLabel}: ${_subject!.name}'),
           onPressed: () async {
             final s = await pickSubject(context);
             if (s != null) {
@@ -438,7 +436,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
         if (_subject != null)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(onPressed: () => setState(() => _subject = null), child: const Text('Remove client or startup')),
+            child: TextButton(onPressed: () => setState(() => _subject = null), child: Text(t('Remove client or startup'))),
           ),
         if (_errors['subject'] != null) _FieldError(_errors['subject']!),
         if (_errors['plan_item_id'] != null) _FieldError(_errors['plan_item_id']!),
@@ -446,10 +444,10 @@ class _TripFormScreenState extends State<TripFormScreen> {
         TextField(
           controller: _purpose,
           maxLength: 255,
-          decoration: InputDecoration(labelText: 'Purpose (optional)', errorText: _errors['purpose'], counterText: ''),
+          decoration: InputDecoration(labelText: t('Purpose (optional)'), errorText: _errors['purpose'], counterText: ''),
         ),
         const SizedBox(height: 4),
-        const Text('Outcome', style: TextStyle(fontWeight: FontWeight.w600)),
+        Text(t('Outcome'), style: TextStyle(fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -470,7 +468,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
           minLines: 2,
           maxLines: 4,
           maxLength: 1000,
-          decoration: const InputDecoration(labelText: 'Notes on the outcome (optional)', counterText: ''),
+          decoration: InputDecoration(labelText: t('Notes on the outcome (optional)'), counterText: ''),
         ),
       ],
     );
@@ -482,9 +480,9 @@ class _FieldError extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 6, left: 4),
-        child: Text(text, style: const TextStyle(color: Brand.error, fontSize: 13)),
-      );
+    padding: const EdgeInsets.only(top: 6, left: 4),
+    child: Text(text, style: const TextStyle(color: Brand.error, fontSize: 13)),
+  );
 }
 
 /// Shown after Save: clearly says whether the server has the trip.
@@ -511,14 +509,14 @@ class TripSavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(saved ? 'Trip saved' : 'Pending sync'), automaticallyImplyLeading: false),
+      appBar: AppBar(title: Text(saved ? t('Trip saved') : t('Pending sync')), automaticallyImplyLeading: false),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Icon(saved ? Icons.check_circle : Icons.cloud_upload_outlined, size: 72, color: saved ? Brand.greenDark : Brand.warning),
           const SizedBox(height: 12),
           Text(
-            saved ? 'Saved' : 'Saved on this phone',
+            saved ? t('Saved') : t('Saved on this phone'),
             key: const Key('trip-result-title'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
@@ -526,9 +524,11 @@ class TripSavedScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             saved
-                ? 'The office has your trip.'
-                : 'Not on the server yet${reason != null ? ': $reason' : '.'} '
-                    'It will be sent automatically when you are online. You can also tap "Send now" on the home screen.',
+                ? t('The office has your trip.')
+                : [
+                    reason != null ? t('Not on the server yet: {reason}', {'reason': reason}) : t('Not on the server yet.'),
+                    t('It will be sent automatically when you are online. You can also tap "Send now" on the home screen.'),
+                  ].join(' '),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, color: Brand.muted),
           ),
@@ -552,10 +552,10 @@ class TripSavedScreen extends StatelessWidget {
           FilledButton(
             key: const Key('log-another'),
             onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => TripFormScreen(user: user))),
-            child: const Text('Log another trip'),
+            child: Text(t('Log another trip')),
           ),
           const SizedBox(height: 10),
-          OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+          OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(t('Done'))),
         ],
       ),
     );

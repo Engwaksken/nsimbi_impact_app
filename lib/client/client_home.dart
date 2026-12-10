@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import '../ui/language_menu.dart';
+
 import '../api/api_client.dart';
 import '../auth/user.dart';
 import '../services.dart';
@@ -29,7 +32,7 @@ class _ClientHomeState extends State<ClientHome> {
   int _tab = 0;
   final Set<int> _visited = {0};
 
-  static const _titles = ['Nsimbi Impact', 'My books', 'Credit score'];
+  List<String> get _titles => ['Nsimbi Impact', t('My books'), t('Credit score')];
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +40,8 @@ class _ClientHomeState extends State<ClientHome> {
       appBar: AppBar(
         title: Text(_titles[_tab]),
         actions: [
-          IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
+          const LanguageMenu(),
+          IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
         ],
       ),
       body: IndexedStack(
@@ -55,10 +59,20 @@ class _ClientHomeState extends State<ClientHome> {
           _tab = i;
           _visited.add(i);
         }),
-        destinations: const [
-          NavigationDestination(key: Key('tab-home'), icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(key: Key('tab-books'), icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Books'),
-          NavigationDestination(key: Key('tab-credit'), icon: Icon(Icons.speed_outlined), selectedIcon: Icon(Icons.speed), label: 'Credit'),
+        destinations: [
+          NavigationDestination(key: Key('tab-home'), icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: t('Home')),
+          NavigationDestination(
+            key: Key('tab-books'),
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: t('Books'),
+          ),
+          NavigationDestination(
+            key: Key('tab-credit'),
+            icon: Icon(Icons.speed_outlined),
+            selectedIcon: Icon(Icons.speed),
+            label: t('Credit'),
+          ),
         ],
       ),
     );
@@ -134,24 +148,31 @@ class _LoansTabState extends State<LoansTab> {
           Row(
             children: [
               Expanded(
-                child: Text('Hello, ${widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}',
-                    key: const Key('client-greeting'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                child: Text(
+                  t('Hello, {name}', {'name': widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}),
+                  key: const Key('client-greeting'),
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                ),
               ),
               if (c != null)
                 TextButton.icon(
                   key: const Key('action-profile'),
                   onPressed: () => _open(ProfileScreen(client: c)),
                   icon: const Icon(Icons.person_outline),
-                  label: const Text('My details'),
+                  label: Text(t('My details')),
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
+          if (_error != null)
+            MessageBox(
+              text: _error!,
+              action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+            ),
           if (_noProfile)
-            const MessageBox(
+            MessageBox(
               kind: MessageKind.info,
-              text: 'Your member details are not available in the app yet. Please contact the Nsimbi office.',
+              text: t('Your member details are not available in the app yet. Please contact the Nsimbi office.'),
             ),
           if (_loading && c == null) const Loading(),
           if (c != null) ...[
@@ -159,17 +180,20 @@ class _LoansTabState extends State<LoansTab> {
             const SizedBox(height: 12),
             ..._actions(c),
             const SectionTitle('LOAN HISTORY'),
-            if (_loans.isEmpty) const Text('No loans yet.'),
+            if (_loans.isEmpty) Text(t('No loans yet.')),
             for (final l in _loans) ...[
               Card(
                 child: ListTile(
                   title: Text(ugx(asInt(l['loan_amount']))),
-                  subtitle: Text([
-                    LoanStatus.label(asString(l['loan_status'])),
-                    if (parseDate(asString(l['loan_start_date'])) != null) 'Started ${shortDate(parseDate(asString(l['loan_start_date']))!)}',
-                  ].join(' · ')),
+                  subtitle: Text(
+                    [
+                      LoanStatus.label(asString(l['loan_status'])),
+                      if (parseDate(asString(l['loan_start_date'])) != null)
+                        t('Started {date}', {'date': shortDate(parseDate(asString(l['loan_start_date']))!)}),
+                    ].join(' · '),
+                  ),
                   trailing: _owes(asString(l['loan_status'])) && asInt(l['loan_balance']) > 0
-                      ? Text('Balance\n${ugx(asInt(l['loan_balance']))}', textAlign: TextAlign.end)
+                      ? Text('${t('Balance')}\n${ugx(asInt(l['loan_balance']))}', textAlign: TextAlign.end)
                       : null,
                 ),
               ),
@@ -191,35 +215,43 @@ class _LoansTabState extends State<LoansTab> {
     Widget gap(Widget w) => Padding(padding: const EdgeInsets.only(bottom: 8), child: w);
     return [
       if (status == LoanStatus.offered && offer != null)
-        gap(FilledButton.icon(
-          key: const Key('action-offer'),
-          onPressed: () => _open(OfferScreen(offer: offer)),
-          icon: const Icon(Icons.mark_email_unread_outlined),
-          label: Text('See your offer of ${ugx(offer.approvedAmount)}'),
-        )),
+        gap(
+          FilledButton.icon(
+            key: const Key('action-offer'),
+            onPressed: () => _open(OfferScreen(offer: offer)),
+            icon: const Icon(Icons.mark_email_unread_outlined),
+            label: Text(t('See your offer of {amount}', {'amount': ugx(offer.approvedAmount)})),
+          ),
+        ),
       if (LoanStatus.canPay(status, balance))
-        gap(FilledButton.icon(
-          key: const Key('action-pay'),
-          onPressed: () => _open(PayScreen(
-            loanId: asInt(c['loan_id']),
-            balance: balance,
-            pendingTotal: asInt(c['pending_payment_total']),
-            installment: asInt(c['monthly_installment']),
-          )),
-          icon: const Icon(Icons.payments_outlined),
-          label: const Text('Pay loan'),
-        )),
+        gap(
+          FilledButton.icon(
+            key: const Key('action-pay'),
+            onPressed: () => _open(
+              PayScreen(
+                loanId: asInt(c['loan_id']),
+                balance: balance,
+                pendingTotal: asInt(c['pending_payment_total']),
+                installment: asInt(c['monthly_installment']),
+              ),
+            ),
+            icon: const Icon(Icons.payments_outlined),
+            label: Text(t('Pay loan')),
+          ),
+        ),
       if (LoanStatus.canApply(status))
-        gap(FilledButton.icon(
-          key: const Key('action-apply'),
-          onPressed: () => _open(ApplyScreen(loanLimit: asInt(c['loan_limit']))),
-          icon: const Icon(Icons.request_quote_outlined),
-          label: const Text('Apply for a loan'),
-        )),
+        gap(
+          FilledButton.icon(
+            key: const Key('action-apply'),
+            onPressed: () => _open(ApplyScreen(loanLimit: asInt(c['loan_limit']))),
+            icon: const Icon(Icons.request_quote_outlined),
+            label: Text(t('Apply for a loan')),
+          ),
+        ),
       if (LoanStatus.underReview(status))
-        gap(const MessageBox(kind: MessageKind.info, text: 'Your application is being reviewed. Your offer will appear here.')),
+        gap(MessageBox(kind: MessageKind.info, text: t('Your application is being reviewed. Your offer will appear here.'))),
       if (status == LoanStatus.approved)
-        gap(const MessageBox(kind: MessageKind.info, text: 'You accepted the offer. The money is being sent to you.')),
+        gap(MessageBox(kind: MessageKind.info, text: t('You accepted the offer. The money is being sent to you.'))),
     ];
   }
 
@@ -237,25 +269,37 @@ class _LoansTabState extends State<LoansTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Current loan', style: TextStyle(color: Brand.muted)),
+            Text(t('Current loan'), style: TextStyle(color: Brand.muted)),
             const SizedBox(height: 4),
-            Text(LoanStatus.label(status), key: const Key('loan-status'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              LoanStatus.label(status),
+              key: const Key('loan-status'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             if (owing) ...[
               const SizedBox(height: 8),
-              Text('Balance ${ugx(balance)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Brand.blue)),
-              if (due != null) Text('Due by ${shortDate(due)}'),
+              Text(
+                t('Balance {amount}', {'amount': ugx(balance)}),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Brand.blue),
+              ),
+              if (due != null) Text(t('Due by {date}', {'date': shortDate(due)})),
             ],
             if (pending > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('${ugx(pending)} sent and waiting for a loan officer to check',
-                    key: const Key('pending-payments'), style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w600)),
+                child: Text(
+                  t('{amount} sent and waiting for a loan officer to check', {'amount': ugx(pending)}),
+                  key: const Key('pending-payments'),
+                  style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w600),
+                ),
               ),
             const Divider(height: 24),
             Row(
               children: [
-                Expanded(child: Text('Loan limit\n${ugx(asInt(c['loan_limit']))}')),
-                Expanded(child: Text('Credit score\n${asString(score).isEmpty ? '–' : '${asDouble(score).toStringAsFixed(1)} / 10'}')),
+                Expanded(child: Text('${t('Loan limit')}\n${ugx(asInt(c['loan_limit']))}')),
+                Expanded(
+                  child: Text('${t('Credit score')}\n${asString(score).isEmpty ? '–' : '${asDouble(score).toStringAsFixed(1)} / 10'}'),
+                ),
               ],
             ),
           ],

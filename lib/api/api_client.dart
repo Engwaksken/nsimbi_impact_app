@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../l10n/l10n.dart';
+
 /// A raw HTTP answer, so tests can stand in for the network.
 class RawResponse {
   const RawResponse(this.statusCode, this.body);
@@ -14,7 +16,7 @@ typedef HttpPost = Future<RawResponse> Function(Uri uri, Map<String, String> hea
 /// The request did not reach the server, or no answer came back in time.
 /// The server may or may not have acted on it.
 class NetworkException implements Exception {
-  const NetworkException([this.message = 'No connection to the server. Check your internet and try again.']);
+  NetworkException([String? message]) : message = message ?? t('No connection to the server. Check your internet and try again.');
   final String message;
   @override
   String toString() => message;
@@ -45,8 +47,7 @@ class ApiException implements Exception {
 /// Talks to the PHP backend: POST {base}api.php with a JSON body holding
 /// `action`, and the bearer token when signed in.
 class ApiClient {
-  ApiClient({required this.endpoint, HttpPost? post, this.timeout = const Duration(seconds: 30)})
-      : _post = post ?? _ioPost;
+  ApiClient({required this.endpoint, HttpPost? post, this.timeout = const Duration(seconds: 30)}) : _post = post ?? _ioPost;
 
   final Uri endpoint;
   final Duration timeout;
@@ -66,13 +67,13 @@ class ApiClient {
     try {
       res = await _post(endpoint, headers, payload).timeout(timeout ?? this.timeout);
     } on TimeoutException {
-      throw const NetworkException('The server took too long to answer. Try again.');
+      throw NetworkException(t('The server took too long to answer. Try again.'));
     } on SocketException {
-      throw const NetworkException();
+      throw NetworkException();
     } on HttpException {
-      throw const NetworkException();
+      throw NetworkException();
     } on HandshakeException {
-      throw const NetworkException('A secure connection to the server could not be made.');
+      throw NetworkException(t('A secure connection to the server could not be made.'));
     }
 
     Map<String, dynamic> json;
@@ -90,7 +91,7 @@ class ApiClient {
       return json;
     }
     if (ok && json.isEmpty) {
-      throw ApiException(res.statusCode, 'The server sent an answer the app could not read.', code: 'server');
+      throw ApiException(res.statusCode, t('The server sent an answer the app could not read.'), code: 'server');
     }
 
     final errors = <String, String>{};
@@ -110,10 +111,10 @@ class ApiClient {
 
   static String _messageFor(int status, String? message) {
     if (message != null && message.trim().isNotEmpty) return message;
-    if (status == 401) return 'Please sign in again.';
-    if (status == 403) return 'This account cannot use this feature.';
-    if (status >= 500) return 'Something went wrong on the server. Please try again.';
-    return 'The request was not accepted (error $status).';
+    if (status == 401) return t('Please sign in again.');
+    if (status == 403) return t('This account cannot use this feature.');
+    if (status >= 500) return t('Something went wrong on the server. Please try again.');
+    return t('The request was not accepted (error {code}).', {'code': status});
   }
 
   static Future<RawResponse> _ioPost(Uri uri, Map<String, String> headers, String body) async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../staff/models.dart' show ugx;
 import '../theme.dart';
@@ -51,7 +52,7 @@ class _PayScreenState extends State<PayScreen> {
     );
     setState(() {
       _errors = errors;
-      _formError = errors.isEmpty ? null : 'Please check the highlighted fields.';
+      _formError = errors.isEmpty ? null : t('Please check the highlighted fields.');
       _uncertain = false;
     });
     if (errors.isNotEmpty) return;
@@ -67,18 +68,20 @@ class _PayScreenState extends State<PayScreen> {
         slip: _slip!,
       );
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<bool>(
-        builder: (_) => DoneScreen(
-          title: 'Payment sent for review',
-          message: message.isNotEmpty ? message : 'A loan officer will check your slip and update your balance.',
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<bool>(
+          builder: (_) => DoneScreen(
+            title: t('Payment sent for review'),
+            message: message.isNotEmpty ? message : t('A loan officer will check your slip and update your balance.'),
+          ),
         ),
-      ));
+      );
     } on NetworkException catch (e) {
       // The upload may have reached the server before the line dropped.
       if (mounted) {
         setState(() {
-          _formError = '${e.message} Your payment may or may not have been received. '
-              'Pull down on the home screen to refresh: if it shows as waiting for review, do not send it again.';
+          _formError =
+              '${e.message} ${t('Your payment may or may not have been received. Pull down on the home screen to refresh: if it shows as waiting for review, do not send it again.')}';
           _uncertain = true;
         });
       }
@@ -92,19 +95,25 @@ class _PayScreenState extends State<PayScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pay loan')),
+      appBar: AppBar(title: Text(t('Pay loan'))),
       body: ListView(
         key: const Key('pay-form-list'),
         padding: const EdgeInsets.all(20),
         children: [
-          const MessageBox(
+          MessageBox(
             kind: MessageKind.info,
-            text: 'First pay by mobile money, bank or at the office. Then record it here with a photo of the slip or payment message.',
+            text: t('First pay by mobile money, bank or at the office. Then record it here with a photo of the slip or payment message.'),
           ),
           const SizedBox(height: 12),
-          Text('Balance ${ugx(widget.balance)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.blue)),
+          Text(
+            t('Balance {amount}', {'amount': ugx(widget.balance)}),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.blue),
+          ),
           if (widget.pendingTotal > 0)
-            Text('${ugx(widget.pendingTotal)} already sent and waiting for review', style: const TextStyle(color: Brand.warning)),
+            Text(
+              t('{amount} already sent and waiting for review', {'amount': ugx(widget.pendingTotal)}),
+              style: const TextStyle(color: Brand.warning),
+            ),
           const SizedBox(height: 16),
           if (_formError != null) ...[
             MessageBox(text: _formError!, kind: _uncertain ? MessageKind.warning : MessageKind.error),
@@ -117,7 +126,7 @@ class _PayScreenState extends State<PayScreen> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            decoration: InputDecoration(labelText: 'Amount you paid', prefixText: 'UGX ', errorText: _errors['amount']),
+            decoration: InputDecoration(labelText: t('Amount you paid'), prefixText: 'UGX ', errorText: _errors['amount']),
             onChanged: (_) => setState(() => _errors.remove('amount')),
           ),
           if (widget.installment > 0 && widget.installment <= widget.balance)
@@ -125,11 +134,11 @@ class _PayScreenState extends State<PayScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: _sending ? null : () => setState(() => _amount.text = '${widget.installment}'),
-                child: Text('Use instalment ${ugx(widget.installment)}'),
+                child: Text(t('Use instalment {amount}', {'amount': ugx(widget.installment)})),
               ),
             ),
           const SizedBox(height: 12),
-          const Text('How did you pay?', style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(t('How did you pay?'), style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -150,15 +159,15 @@ class _PayScreenState extends State<PayScreen> {
             controller: _reference,
             enabled: !_sending,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(
-              labelText: 'Transaction ID (optional)',
-              helperText: 'From the mobile money message or bank slip',
+            decoration: InputDecoration(
+              labelText: t('Transaction ID (optional)'),
+              helperText: t('From the mobile money message or bank slip'),
             ),
           ),
           const SizedBox(height: 16),
           PhotoField(
-            label: 'Payment slip',
-            hint: 'A clear photo of the slip, receipt or payment message.',
+            label: t('Payment slip'),
+            hint: t('A clear photo of the slip, receipt or payment message.'),
             photo: _slip,
             enabled: !_sending,
             errorText: _errors['slip'],
@@ -173,7 +182,7 @@ class _PayScreenState extends State<PayScreen> {
             onPressed: _sending ? null : _send,
             child: _sending
                 ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                : const Text('Send payment for review'),
+                : Text(t('Send payment for review')),
           ),
         ],
       ),
@@ -199,11 +208,16 @@ class DoneScreen extends StatelessWidget {
             const SizedBox(height: 24),
             const Icon(Icons.check_circle, color: Brand.greenDark, size: 72),
             const SizedBox(height: 16),
-            Text(title, key: const Key('done-title'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            Text(
+              title,
+              key: const Key('done-title'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 12),
             Text(message, key: const Key('done-message'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
             const Spacer(),
-            FilledButton(key: const Key('done-ok'), onPressed: () => Navigator.of(context).pop(true), child: const Text('Done')),
+            FilledButton(key: const Key('done-ok'), onPressed: () => Navigator.of(context).pop(true), child: Text(t('Done'))),
           ],
         ),
       ),

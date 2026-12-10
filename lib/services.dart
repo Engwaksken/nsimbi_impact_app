@@ -5,16 +5,24 @@ import 'auth/auth_controller.dart';
 import 'client/client_api.dart';
 import 'client/photo_source.dart';
 import 'client/speech.dart';
+import 'l10n/l10n.dart';
 import 'staff/outreach_api.dart';
 import 'staff/trip_queue.dart';
 
 /// The app's shared objects, made available to every screen.
 class Services {
-  Services({required this.api, required this.auth, required this.trips, PhotoSource? photos, SpeechInput? speech})
-      : outreach = OutreachApi(api),
-        client = ClientApi(api),
-        photos = photos ?? DevicePhotoSource(),
-        speech = speech ?? DeviceSpeechInput();
+  Services({
+    required this.api,
+    required this.auth,
+    required this.trips,
+    PhotoSource? photos,
+    SpeechInput? speech,
+    LanguageController? language,
+  }) : outreach = OutreachApi(api),
+       language = language ?? LanguageController(),
+       client = ClientApi(api),
+       photos = photos ?? DevicePhotoSource(),
+       speech = speech ?? DeviceSpeechInput();
 
   final ApiClient api;
   final AuthController auth;
@@ -23,14 +31,14 @@ class Services {
   final ClientApi client;
   final PhotoSource photos;
   final SpeechInput speech;
+  final LanguageController language;
 }
 
 class ServicesScope extends InheritedWidget {
   const ServicesScope({super.key, required this.services, required super.child});
   final Services services;
 
-  static Services of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<ServicesScope>()!.services;
+  static Services of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ServicesScope>()!.services;
 
   @override
   bool updateShouldNotify(ServicesScope oldWidget) => services != oldWidget.services;

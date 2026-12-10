@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 import '../services.dart';
@@ -8,12 +9,8 @@ import 'models.dart';
 
 /// Lets the officer pick one of their own clients or startups. The server
 /// only returns records in the officer's scope.
-Future<Subject?> pickSubject(BuildContext context) => showModalBottomSheet<Subject>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const _SubjectPicker(),
-    );
+Future<Subject?> pickSubject(BuildContext context) =>
+    showModalBottomSheet<Subject>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const _SubjectPicker());
 
 class _SubjectPicker extends StatefulWidget {
   const _SubjectPicker();
@@ -73,18 +70,22 @@ class _SubjectPickerState extends State<_SubjectPicker> {
               child: TextField(
                 controller: _q,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Search your clients and startups', prefixIcon: Icon(Icons.search)),
+                decoration: InputDecoration(labelText: t('Search your clients and startups'), prefixIcon: Icon(Icons.search)),
                 onChanged: (_) {
                   _debounce?.cancel();
                   _debounce = Timer(const Duration(milliseconds: 350), _search);
                 },
               ),
             ),
-            if (_error != null) Padding(padding: const EdgeInsets.all(16), child: MessageBox(text: _error!)),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: MessageBox(text: _error!),
+              ),
             if (_loading) const LinearProgressIndicator(),
             Expanded(
               child: _results.isEmpty && !_loading && _error == null
-                  ? const Center(child: Text('No matching clients or startups.'))
+                  ? Center(child: Text(t('No matching clients or startups.')))
                   : ListView.builder(
                       itemCount: _results.length,
                       itemBuilder: (_, i) {

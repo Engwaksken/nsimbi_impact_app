@@ -1,0 +1,345 @@
+english,luganda,swahili,source,used_in
+1 entry,,,,client/books_screen.dart
+1 pending trip was sent and saved.,,,,staff/staff_home.dart
+1 trip,,,,staff/plan_screen.dart
+1 trip is pending sync.,,,,staff/staff_home.dart
+1 trip is still on this phone and not saved on the server. It stays here and is sent when you sign in again.,,,,staff/staff_home.dart
+"A clear photo of the slip, receipt or payment message.",,,,client/pay_screen.dart
+A loan officer will check your slip and update your balance.,,,,client/pay_screen.dart
+A secure connection to the server could not be made.,,,,api/api_client.dart
+Accept,,,,client/offer_screen.dart
+Accept offer,,,,client/offer_screen.dart
+Accept this loan?,,,,client/offer_screen.dart
+Accepted – money being sent to you,,,,client/models.dart
+Account not supported,,,,ui/info_screen.dart
+Active loan,,,,client/models.dart
+Activity,,,,staff/plan_edit_screen.dart
+Add a day or visit,,,,staff/plan_edit_screen.dart
+"Add a document. Staff check it, then your score and limit are updated.",,,,client/credit_screen.dart
+Add a photo of your payment slip or the payment message.,,,,client/models.dart
+Add at least one planned day.,,,,staff/plan_edit_screen.dart
+Add to my books,,,,client/books_screen.dart
+"Admin and accountant work is done on the Nsimbi website, including officers' travel logs.",,,,ui/info_screen.dart
+Amount,,,,client/books_screen.dart
+Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
+Amount you paid,,,,client/pay_screen.dart
+Application being reviewed,,,,client/models.dart
+Application sent,,,,client/apply_screen.dart
+Apply for a loan,Saba Loan,Omba Mkopo,android app: apply_for_loan,client/apply_screen.dart client/client_home.dart
+Back-office account,,,,ui/info_screen.dart
+Balance,,,,client/client_home.dart
+Balance {amount},,,,client/client_home.dart client/pay_screen.dart
+Bank deposit,,,,client/models.dart
+BIGGEST ITEMS,,,,client/books_screen.dart
+Boda boda,,,,staff/models.dart
+Books,Bbuku,Vitabu,android app: books,client/client_home.dart
+Bus,,,,staff/models.dart
+Business,,,,client/profile_screen.dart
+Business type,Ekika ky’Obusuubuzi,Aina ya Biashara,android app: bus_type,client/profile_screen.dart
+Cash at office,,,,client/models.dart
+Change,,,,staff/trip_form_screen.dart
+Change plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
+Changing your details in the app is not available yet. Please contact the Nsimbi office.,,,,client/profile_screen.dart
+Check before saving,,,,client/books_screen.dart
+Check Your documents before sending it again.,,,,client/credit_screen.dart
+Choose a loan.,,,,client/models.dart
+Choose an activity.,,,,staff/plan_edit_screen.dart
+Choose client or startup,,,,staff/trip_form_screen.dart
+Choose date,,,,client/books_screen.dart
+Choose how you travelled.,,,,staff/trip_form_screen.dart
+Choose photo,,,,client/photo_field.dart
+"Choose sale, stock bought or expense.",,,,client/models.dart
+Client,,,,staff/models.dart staff/trips_screen.dart
+Client or startup (optional),,,,staff/plan_edit_screen.dart
+Client visit,,,,staff/models.dart
+Coming week,,,,staff/plan_screen.dart
+CONTACT,,,,client/profile_screen.dart
+Could not send.,,,,staff/trips_screen.dart
+Credit,,,,client/client_home.dart
+Credit score,Credit Score,Historia ya Mikopo,"android app: credit_score_ — Swahili there means ""loan history"": please check",client/client_home.dart client/credit_screen.dart
+Current loan,,,,client/client_home.dart
+DAY,,,,staff/plan_edit_screen.dart
+Day of the trip,,,,staff/trip_form_screen.dart
+Decline,,,,client/offer_screen.dart
+Decline this offer?,,,,client/offer_screen.dart
+Delete,,,,client/books_screen.dart
+Delete this entry?,,,,client/books_screen.dart
+Discard,,,,client/books_screen.dart
+District,,,,client/profile_screen.dart
+Document received. Staff will check it.,,,,client/credit_screen.dart
+Done,Maliriza,Maliza,android app: done,client/credit_screen.dart client/pay_screen.dart staff/plan_edit_screen.dart staff/trip_form_screen.dart
+Due by {date},,,,client/client_home.dart
+e.g. 3 new applications,,,,staff/plan_edit_screen.dart
+e.g. Nakawa market,,,,staff/plan_edit_screen.dart staff/trip_form_screen.dart
+"e.g. Sold 3 bags of sugar for 15000, paid rent 50000",,,,client/books_screen.dart
+Earlier,,,,client/books_screen.dart
+Email (optional),,,,client/profile_screen.dart
+"Email, phone number or username","Email, essimu oba erinnya ly’okukozesa","Barua pepe, namba ya simu au jina la mtumiaji",android app: login_identifier_hint,ui/login_screen.dart
+Empowering Women in Business,Okuyamba Abakazi mu Busuubuzi,Kuwawezesha Wanawake Katika Biashara,android app: app_tagline,ui/login_screen.dart
+"Enter a valid email address, or leave it empty.",,,,client/models.dart
+"Enter a valid phone number, e.g. 0772 123456.",,,,client/models.dart
+"Enter a valid phone number, or leave it empty.",,,,client/models.dart
+Enter the amount in shillings.,,,,client/models.dart
+"Enter the amount you paid, in whole shillings.",,,,client/models.dart
+Enter the amount you paid.,,,,staff/trip_form_screen.dart
+"Enter the amount you want to borrow, in whole shillings.",,,,client/models.dart
+Enter what it was.,,,,client/models.dart
+Enter what you paid.,,,,staff/trip_form_screen.dart
+Enter where you went.,,,,staff/trip_form_screen.dart
+Enter where you will go.,,,,staff/plan_edit_screen.dart
+"Enter whole shillings, numbers only.",,,,staff/trip_form_screen.dart
+"Enter your email, phone number or username",,,,ui/login_screen.dart
+Enter your password,Yingizamu pasiwadi yo,Weka Nenosiri,android app: enter_your_password,ui/login_screen.dart
+Enter your phone number.,,,,client/models.dart
+Entry saved to your books.,,,,client/books_screen.dart
+ESO features are not in the app yet. Please use the Nsimbi website to see the startups you have referred.,,,,ui/info_screen.dart
+ESO partner account,,,,ui/info_screen.dart
+Expense,Ensaasaanya,Matumizi,android app: expense,client/models.dart
+Expenses,Ensaasaanya,Matumizi,android app: reports_expenses,client/books_screen.dart
+"First pay by mobile money, bank or at the office. Then record it here with a photo of the slip or payment message.",,,,client/pay_screen.dart
+Fix,,,,staff/trips_screen.dart
+Fix and send trip,,,,staff/trip_form_screen.dart
+From the mobile money message or bank slip,,,,client/pay_screen.dart
+Go back,,,,client/offer_screen.dart
+Go back and refresh to see whether your answer was received.,,,,client/offer_screen.dart
+"Hello, {name}",,,,client/client_home.dart staff/staff_home.dart ui/info_screen.dart
+Hide password,,,,ui/login_screen.dart
+Home,Awaka,Nyumbani,android app: home,client/client_home.dart
+How did you pay?,,,,client/pay_screen.dart
+HOW DID YOU TRAVEL?,,,,staff/trip_form_screen.dart
+How much do you want to borrow?,,,,client/apply_screen.dart
+If you pay late,,,,client/offer_screen.dart
+Interest,Amagoba,Riba,android app: interest,client/offer_screen.dart
+Interest total,,,,client/offer_screen.dart
+"It will be sent automatically when you are online. You can also tap ""Send now"" on the home screen.",,,,staff/trip_form_screen.dart
+Keep,,,,client/books_screen.dart staff/trips_screen.dart
+KEPT BY THE NSIMBI OFFICE,,,,client/profile_screen.dart
+Language,,,,ui/language_menu.dart
+Later,,,,client/books_screen.dart
+Loan application follow-up,,,,staff/models.dart
+Loan application started,,,,staff/models.dart
+LOAN HISTORY,Ebyafaayo bya Loan,Historia ya Mikopo,"android app: loan_history (two versions there; the one without ""Yo"")",client/client_home.dart
+Loan limit,,,,client/client_home.dart client/credit_screen.dart
+Loan officer,,,,staff/staff_home.dart
+Loan period,Ebbanga lya Loan,Muda wa Mkopo,android app: loan_period,client/offer_screen.dart
+Location / village,,,,client/profile_screen.dart
+Log a trip,,,,staff/staff_home.dart staff/trip_form_screen.dart
+Log another trip,,,,staff/trip_form_screen.dart
+Make plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
+Meeting with an ESO,,,,staff/models.dart
+Met the client or startup,,,,staff/models.dart
+Mobile Money,Mobile Money,Pesa ya Simu,android app: mobile_money,client/models.dart
+Money in,Ssente eziyingira,Pesa zilizoingia,android app: money_in,client/books_screen.dart
+Money out,Ssente eziyifuluma,Pesa zilizotoka,android app: money_out,client/books_screen.dart
+Month,Omwezi,Mwezi,android app: reports_month,client/books_screen.dart
+More information requested,,,,client/models.dart
+My books,,,,client/client_home.dart
+My details,,,,client/client_home.dart client/profile_screen.dart
+My trips,,,,staff/staff_home.dart staff/trips_screen.dart
+Name,,,,client/profile_screen.dart
+Needs fixing,,,,ui/common.dart
+New client or startup recruited,,,,staff/models.dart
+Next month,,,,staff/trips_screen.dart
+NEXT OF KIN,Omuntu Ow’okumpi,Wapendwa,"android app: next_of_kin — Swahili there means ""loved ones"": please check",client/profile_screen.dart
+Next week,,,,staff/plan_screen.dart
+No activity chosen,,,,staff/plan_edit_screen.dart
+No connection to the server. Check your internet and try again.,,,,api/api_client.dart
+No current loan,,,,client/models.dart
+No loans are open for applications right now. Please try again later.,,,,client/apply_screen.dart
+No loans yet.,,,,client/client_home.dart
+No matching clients or startups.,,,,staff/subject_picker.dart
+No place,,,,staff/plan_edit_screen.dart
+"No plan for this week yet. Tap ""Make plan"" to add the places and people you will visit.",,,,staff/plan_screen.dart
+No plan was made for this week.,,,,staff/plan_screen.dart
+No trips saved this month.,,,,staff/trips_screen.dart
+None yet.,,,,client/credit_screen.dart
+Not approved,,,,client/models.dart
+Not on the server yet.,,,,staff/trip_form_screen.dart
+Not on the server yet: {reason},,,,staff/trip_form_screen.dart
+NOTES,,,,staff/plan_screen.dart
+Notes (optional),,,,staff/plan_edit_screen.dart
+Notes for the week (optional),,,,staff/plan_edit_screen.dart
+Notes on the outcome (optional),,,,staff/trip_form_screen.dart
+Nothing planned for today. You can still log the trip.,,,,staff/trip_form_screen.dart
+Nothing recorded in this period.,,,,client/books_screen.dart
+Nothing recorded yet.,,,,client/books_screen.dart
+"Nothing to record was found. Try e.g. ""sold 3 bags of sugar for 15000"".",,,,client/books_screen.dart
+"Nothing was heard. Try again, or type it.",,,,client/books_screen.dart
+"Nothing was heard. {language} speech may not be available on this phone: try English, or type it.",,,,client/books_screen.dart
+Nsimbi field work,,,,staff/staff_home.dart
+Numbers only.,,,,client/models.dart
+Offer accepted,,,,client/offer_screen.dart
+Offer declined,,,,client/models.dart client/offer_screen.dart
+Offer waiting for your answer,,,,client/models.dart
+"ON THIS PHONE, NOT YET SAVED",,,,staff/trips_screen.dart
+"Optional: client or startup, purpose, outcome",,,,staff/trip_form_screen.dart
+Other,,,,client/models.dart staff/models.dart
+Outcome,,,,staff/trip_form_screen.dart
+Overdue,,,,client/models.dart
+Own vehicle (fuel),,,,staff/models.dart
+Paid in full,,,,client/models.dart
+Password,Password,Nenosiri,android app: password,ui/login_screen.dart
+Past week,,,,staff/plan_screen.dart
+Pay loan,,,,client/client_home.dart client/pay_screen.dart
+Payment sent for review,,,,client/pay_screen.dart
+Payment slip,,,,client/pay_screen.dart
+PDF statements can be uploaded on the Nsimbi website.,,,,client/credit_screen.dart
+Pending sync,,,,staff/trip_form_screen.dart ui/common.dart
+Phone number,Ennamba y’Essimu,Namba ya Simu,android app: phone_number,client/profile_screen.dart
+Photo added: {name},,,,client/photo_field.dart
+Place,,,,staff/plan_edit_screen.dart staff/trip_form_screen.dart
+Plan saved,,,,staff/plan_screen.dart
+Planned visit,,,,staff/plan_edit_screen.dart
+Planned: {item},,,,staff/trip_form_screen.dart staff/trips_screen.dart
+Please check the amount.,,,,client/apply_screen.dart
+Please check the highlighted fields.,,,,client/pay_screen.dart client/profile_screen.dart staff/trip_form_screen.dart
+Please check the highlighted lines.,,,,client/books_screen.dart
+Please fix the items marked in red.,,,,staff/plan_edit_screen.dart
+Please sign in again.,,,,api/api_client.dart
+Previous month,,,,staff/trips_screen.dart
+Previous week,,,,staff/plan_screen.dart
+Processing fee,,,,client/offer_screen.dart
+Processing fee {amount},,,,client/apply_screen.dart
+Profit,,,,client/books_screen.dart
+Purpose (optional),,,,staff/trip_form_screen.dart
+Quantity (optional),,,,client/books_screen.dart
+RAISE YOUR SCORE,,,,client/credit_screen.dart
+RECENT ENTRIES,,,,client/books_screen.dart
+Recruiting new clients,,,,staff/models.dart
+"Refresh the home screen before trying again: if it shows your application being reviewed, it was received.",,,,client/apply_screen.dart
+"Relationship, e.g. sister",,,,client/profile_screen.dart
+Remove,,,,staff/plan_edit_screen.dart staff/trips_screen.dart
+Remove client or startup,,,,staff/plan_edit_screen.dart staff/trip_form_screen.dart
+Remove photo,,,,client/photo_field.dart
+Remove this trip?,,,,staff/trips_screen.dart
+Repayment collected or confirmed,,,,staff/models.dart
+Repayment follow-up,,,,staff/models.dart
+Repayments,,,,client/offer_screen.dart
+Reports,Lipoota,Ripoti,android app: reports,client/books_screen.dart
+Retry,Ddamu ogezeeko,Jaribu tena,android app: voice_retry,client/apply_screen.dart client/books_screen.dart client/client_home.dart client/credit_screen.dart staff/plan_screen.dart staff/trips_screen.dart
+Sale,Kutunda,Mauzo,android app: sale,client/models.dart
+Sales (money in),,,,client/books_screen.dart
+Save,,,,client/books_screen.dart client/profile_screen.dart
+Save all {count},,,,client/books_screen.dart
+Save plan,,,,staff/plan_edit_screen.dart
+Save trip,,,,staff/trip_form_screen.dart
+Saved,Kitegekeddwa,Imehifadhiwa,android app: entry_saved_title,staff/trip_form_screen.dart
+Saved on the server. Trips still on this phone are not counted.,,,,staff/trips_screen.dart
+Saved on this phone,,,,staff/trip_form_screen.dart
+"Say what you sold, bought or spent",,,,client/books_screen.dart
+Search your clients and startups,,,,staff/subject_picker.dart
+See your offer of {amount},,,,client/client_home.dart
+Send application,,,,client/apply_screen.dart
+Send now,,,,staff/staff_home.dart staff/trips_screen.dart
+Send payment for review,,,,client/pay_screen.dart
+Sent to you,,,,client/offer_screen.dart
+Show more,,,,client/books_screen.dart staff/trips_screen.dart
+Show password,,,,ui/login_screen.dart
+Sign in,,,,ui/login_screen.dart
+Sign out,,,,client/client_home.dart staff/staff_home.dart ui/info_screen.dart
+Something went wrong on the server. Please try again.,,,,api/api_client.dart
+Something went wrong. Please try again.,Wabaddewo ensobi. Ddamu ogezeeko.,Hitilafu imetokea. Tafadhali jaribu tena.,android app: something_went_wrong_please_try_again,ui/common.dart
+Speak,,,,client/books_screen.dart
+Special hire,,,,staff/models.dart
+Speech could not be started. Please type it.,,,,client/books_screen.dart
+Spent on travel,,,,staff/trips_screen.dart
+"Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.",,,,client/apply_screen.dart
+Started {date},,,,client/client_home.dart
+Startup,,,,staff/models.dart staff/trips_screen.dart
+Startup account,,,,ui/info_screen.dart
+Startup features are not in the app yet. Please use the Nsimbi website to see your application and documents.,,,,ui/info_screen.dart
+Startup visit,,,,staff/models.dart
+Stay signed in,,,,staff/staff_home.dart
+Stock bought,,,,client/books_screen.dart client/models.dart
+Take or choose a photo of the document.,,,,client/credit_screen.dart
+Take photo,,,,client/photo_field.dart
+Target (optional),,,,staff/plan_edit_screen.dart
+Target: {target},,,,staff/plan_edit_screen.dart staff/plan_screen.dart
+Taxi (matatu),,,,staff/models.dart
+That is more than your balance of {amount}.,,,,client/models.dart
+The amount must be at most {amount}.,,,,staff/trip_form_screen.dart
+"The camera could not be opened. Allow camera access for Nsimbi Impact in your phone settings, or choose a photo instead.",,,,client/photo_field.dart
+The day must be in this week.,,,,staff/plan_edit_screen.dart
+The offer is closed.,,,,client/offer_screen.dart
+The offer will be closed. You can apply again later.,,,,client/offer_screen.dart
+The office has your trip.,,,,staff/trip_form_screen.dart
+The photo is too large (max 10 MB). Take it again.,,,,client/credit_screen.dart
+The photo is too large (max 5 MB). Take it again.,,,,client/models.dart
+The request was not accepted (error {code}).,,,,api/api_client.dart
+The server did not complete the sign-in. Please try again.,,,,auth/auth_controller.dart
+The server sent an answer the app could not read.,,,,api/api_client.dart
+The server took too long to answer. Try again.,,,,api/api_client.dart
+The trip time cannot be in the future.,,,,staff/trip_form_screen.dart
+"They are on this phone, not yet on the server.",,,,staff/staff_home.dart
+They were not available,,,,staff/models.dart
+This account cannot use this feature.,,,,api/api_client.dart
+This account type cannot use the app. Please contact the Nsimbi office.,,,,ui/info_screen.dart
+"This day has trips logged against it, so it cannot be removed. Change it instead.",,,,staff/plan_edit_screen.dart
+This month,Omwezi Guno,Mwezi Huu,android app: books_this_month,client/books_screen.dart
+This week,Wiiki Eno,Wiki Hii,android app: books_this_week,client/books_screen.dart staff/plan_screen.dart
+This week can no longer be changed.,,,,staff/plan_screen.dart
+Time of the trip,,,,staff/trip_form_screen.dart
+"To change these, contact your loan officer or the Nsimbi office.",,,,client/profile_screen.dart
+Today,Leero,Leo,android app: books_today,client/books_screen.dart
+Training or group meeting,,,,staff/models.dart
+Training or meeting held,,,,staff/models.dart
+Transaction ID (optional),,,,client/pay_screen.dart
+Trip saved,,,,staff/trip_form_screen.dart
+Trips,,,,staff/trips_screen.dart
+Trips logged and money spent this month,,,,staff/staff_home.dart
+Trips not sent yet,,,,staff/staff_home.dart
+Trips older than {days} days cannot be logged here. Tell your supervisor.,,,,staff/trip_form_screen.dart
+"Unit, e.g. bags",,,,client/books_screen.dart
+Upload,Teeka,Pakia,android app: upload_records,client/credit_screen.dart
+Use instalment {amount},,,,client/pay_screen.dart
+Walked,,,,staff/models.dart
+We can lend you,,,,client/offer_screen.dart
+We will review it and send you an offer.,,,,client/apply_screen.dart
+Week,Wiiki,Wiki,android app: reports_week,client/books_screen.dart
+Week of {week},,,,staff/plan_edit_screen.dart
+Weekly plan,,,,staff/plan_screen.dart
+What,,,,client/books_screen.dart
+"What did you sell, buy or spend?",,,,client/books_screen.dart
+WHERE DID YOU GO?,,,,staff/trip_form_screen.dart
+Where you will go and who you will see,,,,staff/staff_home.dart
+Which loan?,,,,client/apply_screen.dart
+Who and what happened,,,,staff/trip_form_screen.dart
+"Write what you sold, bought or spent.",,,,client/books_screen.dart
+You accepted the offer. The money is being sent to you.,,,,client/client_home.dart
+You are offline. Trips you log are kept on this phone and sent when you are back online.,,,,staff/staff_home.dart
+You asked for {amount},,,,client/offer_screen.dart
+You can also sign in with this number,,,,client/profile_screen.dart
+You can have one application or loan at a time.,,,,client/apply_screen.dart
+You repay in total,,,,client/offer_screen.dart
+You will receive {received} and repay {repay}.,,,,client/offer_screen.dart
+Your application is being reviewed. Your offer will appear here.,,,,client/client_home.dart
+Your changes were not saved; the saved plan is shown below.,,,,staff/plan_edit_screen.dart
+Your details are not saved yet.,,,,client/profile_screen.dart
+Your details are saved.,,,,client/profile_screen.dart
+YOUR DOCUMENTS,,,,client/credit_screen.dart
+Your entries are not saved yet. Try again.,,,,client/books_screen.dart
+Your loan is being sent to you.,,,,client/offer_screen.dart
+Your loan limit is {amount},,,,client/apply_screen.dart
+Your loan offer,,,,client/offer_screen.dart
+Your member details are not available in the app yet. Please contact the Nsimbi office.,,,,client/client_home.dart
+"Your payment may or may not have been received. Pull down on the home screen to refresh: if it shows as waiting for review, do not send it again.",,,,client/pay_screen.dart
+Your photos could not be opened. Allow photo access for Nsimbi Impact in your phone settings.,,,,client/photo_field.dart
+Your session has ended. Please sign in again.,,,,auth/auth_controller.dart
+{amount} already sent and waiting for review,,,,client/pay_screen.dart
+{amount} at the end of the loan,,,,client/models.dart
+{amount} at the end of {term},,,,client/models.dart
+{amount} sent and waiting for a loan officer to check,,,,client/client_home.dart
+{amount} to {place} will be removed from this phone. It was never saved on the server.,,,,staff/trips_screen.dart
+{count} entries,,,,client/books_screen.dart
+{count} entries saved to your books.,,,,client/books_screen.dart
+"{count} payments of {amount}, one each day",,,,client/models.dart
+"{count} payments of {amount}, one each month",,,,client/models.dart
+"{count} payments of {amount}, one each week",,,,client/models.dart
+{count} pending trips were sent and saved.,,,,staff/staff_home.dart
+{count} trips,,,,staff/plan_screen.dart
+{count} trips are pending sync.,,,,staff/staff_home.dart
+{count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.,,,,staff/staff_home.dart
+{product} allows at most {amount}.,,,,client/models.dart
+{product} starts at {amount}.,,,,client/models.dart
+{rate}% of the unpaid balance for every 30 days overdue,,,,client/offer_screen.dart
+{rate}% per month,,,,client/models.dart

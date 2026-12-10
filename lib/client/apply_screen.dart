@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../staff/models.dart' show ugx;
 import '../theme.dart';
@@ -60,7 +61,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
     final error = validateLoanAmount(_amount.text, _product);
     setState(() {
       _amountError = _product == null ? null : error;
-      _formError = error == null ? null : (_product == null ? error : 'Please check the amount.');
+      _formError = error == null ? null : (_product == null ? error : t('Please check the amount.'));
     });
     if (error != null) return;
 
@@ -68,16 +69,20 @@ class _ApplyScreenState extends State<ApplyScreen> {
     try {
       final message = await ServicesScope.of(context).client.requestLoan(productId: _product!.id, amount: parseShillings(_amount.text)!);
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(MaterialPageRoute<bool>(
-        builder: (_) => DoneScreen(
-          title: 'Application sent',
-          message: message.isNotEmpty ? message : 'We will review it and send you an offer.',
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<bool>(
+          builder: (_) => DoneScreen(
+            title: t('Application sent'),
+            message: message.isNotEmpty ? message : t('We will review it and send you an offer.'),
+          ),
         ),
-      ));
+      );
     } on NetworkException catch (e) {
       if (mounted) {
-        setState(() => _formError = '${e.message} Refresh the home screen before trying again: '
-            'if it shows your application being reviewed, it was received.');
+        setState(
+          () => _formError =
+              '${e.message} ${t('Refresh the home screen before trying again: if it shows your application being reviewed, it was received.')}',
+        );
       }
     } catch (e) {
       if (mounted) setState(() => _formError = describeError(context, e));
@@ -90,18 +95,22 @@ class _ApplyScreenState extends State<ApplyScreen> {
   Widget build(BuildContext context) {
     final terms = _terms;
     return Scaffold(
-      appBar: AppBar(title: const Text('Apply for a loan')),
+      appBar: AppBar(title: Text(t('Apply for a loan'))),
       body: ListView(
         key: const Key('apply-list'),
         padding: const EdgeInsets.all(20),
         children: [
-          if (_loadError != null) MessageBox(text: _loadError!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
+          if (_loadError != null)
+            MessageBox(
+              text: _loadError!,
+              action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+            ),
           if (terms == null && _loadError == null) const Loading(),
           if (terms != null && terms.products.isEmpty)
-            const MessageBox(kind: MessageKind.info, text: 'No loans are open for applications right now. Please try again later.'),
+            MessageBox(kind: MessageKind.info, text: t('No loans are open for applications right now. Please try again later.')),
           if (terms != null && terms.products.isNotEmpty) ...[
             if (_formError != null) ...[MessageBox(text: _formError!), const SizedBox(height: 12)],
-            const Text('Which loan?', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(t('Which loan?'), style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             RadioGroup<int>(
               groupValue: _product?.id,
@@ -121,12 +130,14 @@ class _ApplyScreenState extends State<ApplyScreen> {
                         key: Key('product-${p.id}'),
                         value: p.id,
                         title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text([
-                          '${p.termLabel} · ${p.rateLabel}',
-                          p.rangeLabel,
-                          if (p.processingFee > 0) 'Processing fee ${ugx(p.processingFee)}',
-                          if (p.description.isNotEmpty) p.description,
-                        ].join('\n')),
+                        subtitle: Text(
+                          [
+                            '${p.termLabel} · ${p.rateLabel}',
+                            p.rangeLabel,
+                            if (p.processingFee > 0) t('Processing fee {amount}', {'amount': ugx(p.processingFee)}),
+                            if (p.description.isNotEmpty) p.description,
+                          ].join('\n'),
+                        ),
                         isThreeLine: true,
                       ),
                     ),
@@ -142,10 +153,10 @@ class _ApplyScreenState extends State<ApplyScreen> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
               decoration: InputDecoration(
-                labelText: 'How much do you want to borrow?',
+                labelText: t('How much do you want to borrow?'),
                 prefixText: 'UGX ',
                 errorText: _amountError,
-                helperText: widget.loanLimit > 0 ? 'Your loan limit is ${ugx(widget.loanLimit)}' : null,
+                helperText: widget.loanLimit > 0 ? t('Your loan limit is {amount}', {'amount': ugx(widget.loanLimit)}) : null,
               ),
               onChanged: (_) => setState(() => _amountError = null),
             ),
@@ -153,7 +164,9 @@ class _ApplyScreenState extends State<ApplyScreen> {
             MessageBox(
               kind: MessageKind.info,
               text: [
-                'Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.',
+                t(
+                  'Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.',
+                ),
                 if (terms.feeNote.isNotEmpty) terms.feeNote,
               ].join('\n\n'),
             ),
@@ -163,10 +176,14 @@ class _ApplyScreenState extends State<ApplyScreen> {
               onPressed: _sending ? null : _send,
               child: _sending
                   ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                  : const Text('Send application'),
+                  : Text(t('Send application')),
             ),
             const SizedBox(height: 8),
-            const Text('You can have one application or loan at a time.', textAlign: TextAlign.center, style: TextStyle(color: Brand.muted)),
+            Text(
+              t('You can have one application or loan at a time.'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Brand.muted),
+            ),
           ],
         ],
       ),

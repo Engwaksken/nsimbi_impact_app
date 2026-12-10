@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import '../ui/language_menu.dart';
+
 import '../auth/user.dart';
 import '../services.dart';
 import '../theme.dart';
@@ -49,7 +52,9 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
     }
     setState(() {
       if (r.saved > 0) {
-        _syncMessage = r.saved == 1 ? '1 pending trip was sent and saved.' : '${r.saved} pending trips were sent and saved.';
+        _syncMessage = r.saved == 1
+            ? t('1 pending trip was sent and saved.')
+            : t('{count} pending trips were sent and saved.', {'count': r.saved});
       } else if (!quiet && r.stoppedBy != null) {
         _syncMessage = r.stoppedBy!.error;
       } else {
@@ -65,14 +70,18 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          title: const Text('Trips not sent yet'),
+          title: Text(t('Trips not sent yet')),
           content: Text(
-            '$waiting ${waiting == 1 ? 'trip is' : 'trips are'} still on this phone and not saved on the server. '
-            'They stay here and are sent when you sign in again.',
+            waiting == 1
+                ? t('1 trip is still on this phone and not saved on the server. It stays here and is sent when you sign in again.')
+                : t(
+                    '{count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.',
+                    {'count': waiting},
+                  ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Stay signed in')),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sign out')),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('Stay signed in'))),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Sign out'))),
           ],
         ),
       );
@@ -86,9 +95,10 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
     final s = ServicesScope.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nsimbi field work'),
+        title: Text(t('Nsimbi field work')),
         actions: [
-          IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout), onPressed: _signOut),
+          const LanguageMenu(),
+          IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: _signOut),
         ],
       ),
       body: RefreshIndicator(
@@ -96,15 +106,17 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text('Hello, ${widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}',
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            Text(
+              t('Hello, {name}', {'name': widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 4),
-            const Text('Loan officer', style: TextStyle(color: Brand.muted)),
+            Text(t('Loan officer'), style: TextStyle(color: Brand.muted)),
             if (s.auth.startedOffline) ...[
               const SizedBox(height: 14),
-              const MessageBox(
+              MessageBox(
                 kind: MessageKind.warning,
-                text: 'You are offline. Trips you log are kept on this phone and sent when you are back online.',
+                text: t('You are offline. Trips you log are kept on this phone and sent when you are back online.'),
               ),
             ],
             ListenableBuilder(
@@ -123,11 +135,12 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
                   padding: const EdgeInsets.only(top: 14),
                   child: MessageBox(
                     kind: MessageKind.warning,
-                    text: '$waiting ${waiting == 1 ? 'trip is' : 'trips are'} pending sync. '
-                        '${_syncMessage ?? 'They are on this phone, not yet on the server.'}',
+                    text:
+                        '${waiting == 1 ? t('1 trip is pending sync.') : t('{count} trips are pending sync.', {'count': waiting})} '
+                        '${_syncMessage ?? t('They are on this phone, not yet on the server.')}',
                     action: s.trips.syncing
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : TextButton(onPressed: () => _sync(), child: const Text('Send now')),
+                        : TextButton(onPressed: () => _sync(), child: Text(t('Send now'))),
                   ),
                 );
               },
@@ -135,23 +148,26 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
             const SizedBox(height: 22),
             FilledButton.icon(
               key: const Key('log-trip'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(72), textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(72),
+                textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+              ),
               icon: const Icon(Icons.two_wheeler, size: 28),
-              label: const Text('Log a trip'),
+              label: Text(t('Log a trip')),
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripFormScreen(user: widget.user))),
             ),
             const SizedBox(height: 14),
             _HomeTile(
               icon: Icons.event_note,
               title: "This week's plan",
-              subtitle: 'Where you will go and who you will see',
+              subtitle: t('Where you will go and who you will see'),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanScreen())),
             ),
             const SizedBox(height: 10),
             _HomeTile(
               icon: Icons.receipt_long,
-              title: 'My trips',
-              subtitle: 'Trips logged and money spent this month',
+              title: t('My trips'),
+              subtitle: t('Trips logged and money spent this month'),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripsScreen(user: widget.user))),
             ),
           ],
@@ -170,13 +186,16 @@ class _HomeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          leading: CircleAvatar(backgroundColor: Brand.blueTint, child: Icon(icon, color: Brand.blue)),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-          subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
-        ),
-      );
+    child: ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      leading: CircleAvatar(
+        backgroundColor: Brand.blueTint,
+        child: Icon(icon, color: Brand.blue),
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    ),
+  );
 }

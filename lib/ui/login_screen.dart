@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+import 'language_menu.dart';
+
 import '../api/api_client.dart';
 import '../services.dart';
 import '../theme.dart';
@@ -61,27 +64,31 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: LanguageMenu(color: Brand.blue),
+                      ),
                       Image.asset('assets/images/logo.png', height: 64, semanticLabel: 'Nsimbi'),
                       const SizedBox(height: 8),
-                      const Text('Empowering Women in Business',
-                          textAlign: TextAlign.center, style: TextStyle(color: Brand.muted)),
+                      Text(
+                        t('Empowering Women in Business'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Brand.muted),
+                      ),
                       const SizedBox(height: 32),
                       if (notice != null && _error == null) ...[
                         MessageBox(text: notice, kind: MessageKind.info),
                         const SizedBox(height: 16),
                       ],
-                      if (_error != null) ...[
-                        MessageBox(text: _error!),
-                        const SizedBox(height: 16),
-                      ],
+                      if (_error != null) ...[MessageBox(text: _error!), const SizedBox(height: 16)],
                       TextFormField(
                         key: const Key('login-field'),
                         controller: _login,
-                        decoration: const InputDecoration(labelText: 'Email, phone number or username'),
+                        decoration: InputDecoration(labelText: t('Email, phone number or username')),
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.username],
-                        validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your email, phone number or username' : null,
+                        validator: (v) => (v ?? '').trim().isEmpty ? t('Enter your email, phone number or username') : null,
                       ),
                       const SizedBox(height: 14),
                       TextFormField(
@@ -89,9 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _password,
                         obscureText: _hidePassword,
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: t('Password'),
                           suffixIcon: IconButton(
-                            tooltip: _hidePassword ? 'Show password' : 'Hide password',
+                            tooltip: _hidePassword ? t('Show password') : t('Hide password'),
                             icon: Icon(_hidePassword ? Icons.visibility : Icons.visibility_off),
                             onPressed: () => setState(() => _hidePassword = !_hidePassword),
                           ),
@@ -99,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
                         onFieldSubmitted: (_) => _submit(),
-                        validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your password' : null,
+                        validator: (v) => (v ?? '').trim().isEmpty ? t('Enter your password') : null,
                       ),
                       const SizedBox(height: 24),
                       FilledButton(
@@ -107,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         onPressed: _busy ? null : _submit,
                         child: _busy
                             ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                            : const Text('Sign in'),
+                            : Text(t('Sign in')),
                       ),
                     ],
                   ),

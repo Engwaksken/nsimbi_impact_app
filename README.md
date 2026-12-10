@@ -68,6 +68,14 @@ need a connection. Nothing is shown as done until the server confirms it.
 
 Photos are scaled to at most 2000 px and sent as base64 in the JSON body.
 
+## Languages
+
+The app can be shown in English, Luganda or Kiswahili. The language button is on
+the sign-in screen and on each home screen, and the choice is kept on the phone.
+Phrases not yet translated show in English. All phrases and their translations
+are in `docs/translations.csv`; see `docs/translations.md` for translators and
+for adding phrases. No extra package is used.
+
 ## Packages
 
 Three packages were added, all approved:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import 'photo_source.dart';
@@ -31,11 +32,17 @@ class PhotoField extends StatelessWidget {
       final p = await source.pick(camera: camera);
       if (p != null) onChanged(p);
     } catch (_) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(camera
-            ? 'The camera could not be opened. Allow camera access for Nsimbi Impact in your phone settings, or choose a photo instead.'
-            : 'Your photos could not be opened. Allow photo access for Nsimbi Impact in your phone settings.'),
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            camera
+                ? t(
+                    'The camera could not be opened. Allow camera access for Nsimbi Impact in your phone settings, or choose a photo instead.',
+                  )
+                : t('Your photos could not be opened. Allow photo access for Nsimbi Impact in your phone settings.'),
+          ),
+        ),
+      );
     }
   }
 
@@ -46,7 +53,11 @@ class PhotoField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        if (hint != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(hint!, style: const TextStyle(color: Brand.muted))),
+        if (hint != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(hint!, style: const TextStyle(color: Brand.muted)),
+          ),
         const SizedBox(height: 8),
         if (p != null) ...[
           ClipRRect(
@@ -62,15 +73,11 @@ class PhotoField extends StatelessWidget {
                 height: 72,
                 color: Brand.surface,
                 alignment: Alignment.center,
-                child: Text('Photo added: ${p.name}'),
+                child: Text(t('Photo added: {name}', {'name': p.name})),
               ),
             ),
           ),
-          TextButton.icon(
-            onPressed: enabled ? () => onChanged(null) : null,
-            icon: const Icon(Icons.close),
-            label: const Text('Remove photo'),
-          ),
+          TextButton.icon(onPressed: enabled ? () => onChanged(null) : null, icon: const Icon(Icons.close), label: Text(t('Remove photo'))),
         ] else
           Row(
             children: [
@@ -79,7 +86,7 @@ class PhotoField extends StatelessWidget {
                   key: const Key('photo-camera'),
                   onPressed: enabled ? () => _pick(context, true) : null,
                   icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text('Take photo'),
+                  label: Text(t('Take photo')),
                 ),
               ),
               const SizedBox(width: 8),
@@ -88,7 +95,7 @@ class PhotoField extends StatelessWidget {
                   key: const Key('photo-gallery'),
                   onPressed: enabled ? () => _pick(context, false) : null,
                   icon: const Icon(Icons.photo_library_outlined),
-                  label: const Text('Choose photo'),
+                  label: Text(t('Choose photo')),
                 ),
               ),
             ],

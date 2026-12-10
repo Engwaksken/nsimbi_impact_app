@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
@@ -12,10 +13,10 @@ Map<String, String> validatePlanItem(PlanItem item, DateTime weekStart) {
   final errors = <String, String>{};
   final day = dateOnly(item.plannedDate);
   if (day.isBefore(weekStart) || day.isAfter(weekStart.add(const Duration(days: 6)))) {
-    errors['planned_date'] = 'The day must be in this week.';
+    errors['planned_date'] = t('The day must be in this week.');
   }
-  if (item.location.trim().isEmpty) errors['location'] = 'Enter where you will go.';
-  if (item.activity.isEmpty) errors['activity'] = 'Choose an activity.';
+  if (item.location.trim().isEmpty) errors['location'] = t('Enter where you will go.');
+  if (item.activity.isEmpty) errors['activity'] = t('Choose an activity.');
   return errors;
 }
 
@@ -46,9 +47,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
   }
 
   Future<void> _editItem([int? index]) async {
-    final start = index == null
-        ? PlanItem(plannedDate: _defaultDay(), location: '', activity: '')
-        : _items[index].copy();
+    final start = index == null ? PlanItem(plannedDate: _defaultDay(), location: '', activity: '') : _items[index].copy();
     final result = await showModalBottomSheet<PlanItem>(
       context: context,
       isScrollControlled: true,
@@ -77,9 +76,9 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
   Future<void> _removeItem(int index) async {
     final item = _items[index];
     if (item.tripCount > 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This day has trips logged against it, so it cannot be removed. Change it instead.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t('This day has trips logged against it, so it cannot be removed. Change it instead.'))));
       return;
     }
     setState(() => _items.removeAt(index));
@@ -88,7 +87,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
   Future<void> _save() async {
     if (_saving) return;
     if (_items.isEmpty) {
-      setState(() => _formError = 'Add at least one planned day.');
+      setState(() => _formError = t('Add at least one planned day.'));
       return;
     }
     final local = <String, String>{};
@@ -98,7 +97,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
     if (local.isNotEmpty) {
       setState(() {
         _errors = local;
-        _formError = 'Please fix the items marked in red.';
+        _formError = t('Please fix the items marked in red.');
       });
       return;
     }
@@ -119,7 +118,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
         final week = await api.getPlan(widget.weekStart).catchError((_) => WeekPlan(weekStart: widget.weekStart, editable: true));
         if (!mounted) return;
         setState(() {
-          _formError = '${e.message} Your changes were not saved; the saved plan is shown below.';
+          _formError = '${e.message} ${t('Your changes were not saved; the saved plan is shown below.')}';
           if (week.plan != null) {
             _planId = week.plan!.id;
             _items = [for (final i in week.plan!.items) i.copy()];
@@ -142,12 +141,16 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_planId == null ? 'Make plan' : 'Change plan')),
+      appBar: AppBar(title: Text(_planId == null ? t('Make plan') : t('Change plan'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           children: [
-            Text('Week of ${weekLabel(widget.weekStart)}', key: const Key('edit-week'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              t('Week of {week}', {'week': weekLabel(widget.weekStart)}),
+              key: const Key('edit-week'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 12),
             if (_formError != null) ...[MessageBox(text: _formError!), const SizedBox(height: 12)],
             if (_errors['week_start'] != null) ...[MessageBox(text: _errors['week_start']!), const SizedBox(height: 12)],
@@ -169,7 +172,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
               key: const Key('add-item'),
               onPressed: () => _editItem(),
               icon: const Icon(Icons.add),
-              label: const Text('Add a day or visit'),
+              label: Text(t('Add a day or visit')),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -177,7 +180,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
               minLines: 2,
               maxLines: 5,
               maxLength: 2000,
-              decoration: const InputDecoration(labelText: 'Notes for the week (optional)', counterText: ''),
+              decoration: InputDecoration(labelText: t('Notes for the week (optional)'), counterText: ''),
             ),
             const SizedBox(height: 20),
             FilledButton(
@@ -185,7 +188,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
               onPressed: _saving ? null : _save,
               child: _saving
                   ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                  : const Text('Save plan'),
+                  : Text(t('Save plan')),
             ),
           ],
         ),
@@ -207,17 +210,22 @@ class _ItemCard extends StatelessWidget {
     return Card(
       shape: errors.isEmpty
           ? null
-          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Brand.error, width: 1.5)),
+          : RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: const BorderSide(color: Brand.error, width: 1.5),
+            ),
       child: ListTile(
         onTap: onTap,
-        title: Text('${shortDay(item.plannedDate)} · ${item.location.isEmpty ? 'No place' : item.location}'),
-        subtitle: Text([
-          item.activity.isEmpty ? 'No activity chosen' : options.activityLabel(item.activity),
-          if (item.subject != null) '${item.subject!.typeLabel}: ${item.subject!.name}',
-          if (item.target.isNotEmpty) 'Target: ${item.target}',
-          ...errors.values,
-        ].join('\n')),
-        trailing: IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline), onPressed: onRemove),
+        title: Text('${shortDay(item.plannedDate)} · ${item.location.isEmpty ? t('No place') : item.location}'),
+        subtitle: Text(
+          [
+            item.activity.isEmpty ? t('No activity chosen') : options.activityLabel(item.activity),
+            if (item.subject != null) '${item.subject!.typeLabel}: ${item.subject!.name}',
+            if (item.target.isNotEmpty) t('Target: {target}', {'target': item.target}),
+            ...errors.values,
+          ].join('\n'),
+        ),
+        trailing: IconButton(tooltip: t('Remove'), icon: const Icon(Icons.delete_outline), onPressed: onRemove),
       ),
     );
   }
@@ -271,7 +279,7 @@ class _ItemSheetState extends State<_ItemSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Planned visit', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(t('Planned visit'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SectionTitle('DAY'),
             Wrap(
               spacing: 6,
@@ -292,20 +300,27 @@ class _ItemSheetState extends State<_ItemSheet> {
               controller: _location,
               textCapitalization: TextCapitalization.words,
               maxLength: 150,
-              decoration: InputDecoration(labelText: 'Place', hintText: 'e.g. Nakawa market', errorText: _errors['location'], counterText: ''),
+              decoration: InputDecoration(
+                labelText: t('Place'),
+                hintText: t('e.g. Nakawa market'),
+                errorText: _errors['location'],
+                counterText: '',
+              ),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               key: const Key('item-activity'),
               initialValue: _item.activity.isEmpty ? null : _item.activity,
-              decoration: InputDecoration(labelText: 'Activity', errorText: _errors['activity']),
+              decoration: InputDecoration(labelText: t('Activity'), errorText: _errors['activity']),
               items: [for (final a in widget.options.activities) DropdownMenuItem(value: a.code, child: Text(a.label))],
               onChanged: (v) => setState(() => _item.activity = v ?? ''),
             ),
             const SizedBox(height: 14),
             OutlinedButton.icon(
               icon: const Icon(Icons.person_search),
-              label: Text(_item.subject == null ? 'Client or startup (optional)' : '${_item.subject!.typeLabel}: ${_item.subject!.name}'),
+              label: Text(
+                _item.subject == null ? t('Client or startup (optional)') : '${_item.subject!.typeLabel}: ${_item.subject!.name}',
+              ),
               onPressed: () async {
                 final s = await pickSubject(context);
                 if (s != null) setState(() => _item.subject = s);
@@ -314,13 +329,13 @@ class _ItemSheetState extends State<_ItemSheet> {
             if (_item.subject != null)
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton(onPressed: () => setState(() => _item.subject = null), child: const Text('Remove client or startup')),
+                child: TextButton(onPressed: () => setState(() => _item.subject = null), child: Text(t('Remove client or startup'))),
               ),
             const SizedBox(height: 10),
             TextField(
               controller: _target,
               maxLength: 255,
-              decoration: const InputDecoration(labelText: 'Target (optional)', hintText: 'e.g. 3 new applications', counterText: ''),
+              decoration: InputDecoration(labelText: t('Target (optional)'), hintText: t('e.g. 3 new applications'), counterText: ''),
             ),
             const SizedBox(height: 10),
             TextField(
@@ -328,10 +343,10 @@ class _ItemSheetState extends State<_ItemSheet> {
               minLines: 1,
               maxLines: 3,
               maxLength: 1000,
-              decoration: const InputDecoration(labelText: 'Notes (optional)', counterText: ''),
+              decoration: InputDecoration(labelText: t('Notes (optional)'), counterText: ''),
             ),
             const SizedBox(height: 18),
-            FilledButton(key: const Key('item-done'), onPressed: _done, child: const Text('Done')),
+            FilledButton(key: const Key('item-done'), onPressed: _done, child: Text(t('Done'))),
           ],
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
@@ -42,7 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final errors = validateContact(values);
     setState(() {
       _errors = errors;
-      _formError = errors.isEmpty ? null : 'Please check the highlighted fields.';
+      _formError = errors.isEmpty ? null : t('Please check the highlighted fields.');
     });
     if (errors.isNotEmpty) return;
 
@@ -50,13 +51,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       await ServicesScope.of(context).client.updateContact(values);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your details are saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('Your details are saved.'))));
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.statusCode == 400 && e.message.toLowerCase().contains('invalid action')) {
         // The server has not been updated with this action yet.
-        setState(() => _formError = 'Changing your details in the app is not available yet. Please contact the Nsimbi office.');
+        setState(() => _formError = t('Changing your details in the app is not available yet. Please contact the Nsimbi office.'));
         return;
       }
       setState(() {
@@ -64,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _formError = describeError(context, e);
       });
     } on NetworkException catch (e) {
-      if (mounted) setState(() => _formError = '${e.message} Your details are not saved yet.');
+      if (mounted) setState(() => _formError = '${e.message} ${t('Your details are not saved yet.')}');
     } catch (e) {
       if (mounted) setState(() => _formError = describeError(context, e));
     } finally {
@@ -73,55 +74,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _field(String key, String label, {TextInputType? keyboard, String? helper}) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
-          key: Key('profile-$key'),
-          controller: _c[key],
-          enabled: !_saving,
-          keyboardType: keyboard,
-          textCapitalization: keyboard == null ? TextCapitalization.words : TextCapitalization.none,
-          decoration: InputDecoration(labelText: label, helperText: helper, errorText: _errors[key]),
-          onChanged: (_) => setState(() => _errors.remove(key)),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      key: Key('profile-$key'),
+      controller: _c[key],
+      enabled: !_saving,
+      keyboardType: keyboard,
+      textCapitalization: keyboard == null ? TextCapitalization.words : TextCapitalization.none,
+      decoration: InputDecoration(labelText: label, helperText: helper, errorText: _errors[key]),
+      onChanged: (_) => setState(() => _errors.remove(key)),
+    ),
+  );
 
   Widget _fixed(String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: const TextStyle(color: Brand.muted))),
-            Flexible(child: Text(value.isEmpty ? '–' : value, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w600))),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: const TextStyle(color: Brand.muted)),
         ),
-      );
+        Flexible(
+          child: Text(
+            value.isEmpty ? '–' : value,
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final c = widget.client;
     final name = '${asString(c['fname'])} ${asString(c['lname'])}'.trim();
     return Scaffold(
-      appBar: AppBar(title: const Text('My details')),
+      appBar: AppBar(title: Text(t('My details'))),
       body: ListView(
         key: const Key('profile-list'),
         padding: const EdgeInsets.all(20),
         children: [
           if (_formError != null) ...[MessageBox(text: _formError!), const SizedBox(height: 12)],
           const SectionTitle('CONTACT'),
-          _field('phone', 'Phone number', keyboard: TextInputType.phone, helper: 'You can also sign in with this number'),
-          _field('email', 'Email (optional)', keyboard: TextInputType.emailAddress),
-          _field('district', 'District'),
-          _field('location', 'Location / village'),
+          _field('phone', t('Phone number'), keyboard: TextInputType.phone, helper: t('You can also sign in with this number')),
+          _field('email', t('Email (optional)'), keyboard: TextInputType.emailAddress),
+          _field('district', t('District')),
+          _field('location', t('Location / village')),
           const SectionTitle('NEXT OF KIN'),
-          _field('nok_name', 'Name'),
-          _field('nok_tel', 'Phone number', keyboard: TextInputType.phone),
-          _field('nok_rel', 'Relationship, e.g. sister'),
+          _field('nok_name', t('Name')),
+          _field('nok_tel', t('Phone number'), keyboard: TextInputType.phone),
+          _field('nok_rel', t('Relationship, e.g. sister')),
           const SizedBox(height: 8),
           FilledButton(
             key: const Key('profile-save'),
             onPressed: _saving ? null : _save,
             child: _saving
                 ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                : const Text('Save'),
+                : Text(t('Save')),
           ),
           const SectionTitle('KEPT BY THE NSIMBI OFFICE'),
           Card(
@@ -129,17 +138,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(14),
               child: Column(
                 children: [
-                  _fixed('Name', name),
+                  _fixed(t('Name'), name),
                   _fixed('NIN', asString(c['nin'])),
-                  _fixed('Business', asString(c['business_name'])),
-                  _fixed('Business type', asString(c['business_type'])),
+                  _fixed(t('Business'), asString(c['business_name'])),
+                  _fixed(t('Business type'), asString(c['business_type'])),
                 ],
               ),
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 6),
-            child: Text('To change these, contact your loan officer or the Nsimbi office.', style: TextStyle(color: Brand.muted)),
+            child: Text(t('To change these, contact your loan officer or the Nsimbi office.'), style: TextStyle(color: Brand.muted)),
           ),
         ],
       ),

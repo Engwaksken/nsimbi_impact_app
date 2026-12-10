@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 
@@ -30,7 +31,9 @@ class MessageBox extends StatelessWidget {
           children: [
             Icon(icon, color: fg),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: TextStyle(color: fg, fontSize: 15))),
+            Expanded(
+              child: Text(text, style: TextStyle(color: fg, fontSize: 15)),
+            ),
             ?action,
           ],
         ),
@@ -51,12 +54,9 @@ class PendingChip extends StatelessWidget {
     final color = rejected ? Brand.error : Brand.warning;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: rejected ? const Color(0xFFFDECEA) : Brand.warningTint,
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: rejected ? const Color(0xFFFDECEA) : Brand.warningTint, borderRadius: BorderRadius.circular(20)),
       child: Text(
-        rejected ? 'Needs fixing' : 'Pending sync',
+        rejected ? t('Needs fixing') : t('Pending sync'),
         style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
       ),
     );
@@ -71,7 +71,7 @@ String describeError(BuildContext context, Object e) {
   }
   if (e is NetworkException) return e.message;
   if (e is ApiException) return e.message;
-  return 'Something went wrong. Please try again.';
+  return t('Something went wrong. Please try again.');
 }
 
 class SectionTitle extends StatelessWidget {
@@ -80,15 +80,18 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.muted, letterSpacing: .4)),
-      );
+    padding: const EdgeInsets.only(top: 18, bottom: 8),
+    child: Text(
+      t(text).toUpperCase(),
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Brand.muted, letterSpacing: .4),
+    ),
+  );
 }
 
 class Loading extends StatelessWidget {
   const Loading({super.key});
   @override
   Widget build(BuildContext context) => const Center(
-        child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
-      );
+    child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
+  );
 }

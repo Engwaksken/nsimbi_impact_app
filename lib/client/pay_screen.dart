@@ -15,9 +15,15 @@ import 'photo_source.dart';
 /// and attach the slip. The server stores it as waiting for review; the
 /// balance changes only when a loan officer approves the slip. Returns true
 /// to the caller when the server accepted it.
+typedef PaySubmit = Future<String> Function({required int amount, required String method, required String reference, required PickedPhoto slip});
+
 class PayScreen extends StatefulWidget {
-  const PayScreen({super.key, required this.loanId, required this.balance, this.pendingTotal = 0, this.installment = 0});
+  const PayScreen({super.key, required this.loanId, required this.balance, this.pendingTotal = 0, this.installment = 0, this.submit});
   final int loanId;
+
+  /// Sends the payment and returns the server's message. Defaults to the
+  /// member's pay_loan; startups pass their own.
+  final PaySubmit? submit;
   final int balance;
   final int pendingTotal;
   final int installment;
@@ -60,8 +66,10 @@ class _PayScreenState extends State<PayScreen> {
     setState(() => _sending = true);
     final api = ServicesScope.of(context).client;
     try {
-      final message = await api.payLoan(
-        loanId: widget.loanId,
+      final submit = widget.submit ??
+          ({required int amount, required String method, required String reference, required PickedPhoto slip}) =>
+              api.payLoan(loanId: widget.loanId, amount: amount, method: method, reference: reference, slip: slip);
+      final message = await submit(
         amount: parseShillings(_amount.text)!,
         method: _method,
         reference: _reference.text,

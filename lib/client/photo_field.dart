@@ -16,6 +16,7 @@ class PhotoField extends StatelessWidget {
     this.hint,
     this.errorText,
     this.enabled = true,
+    this.keyPrefix = '',
   });
 
   final String label;
@@ -24,6 +25,9 @@ class PhotoField extends StatelessWidget {
   final ValueChanged<PickedPhoto?> onChanged;
   final String? errorText;
   final bool enabled;
+
+  /// Put before the widget keys, when one screen has several photo fields.
+  final String keyPrefix;
 
   Future<void> _pick(BuildContext context, bool camera) async {
     final source = ServicesScope.of(context).photos;
@@ -64,7 +68,7 @@ class PhotoField extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: Image.memory(
               p.bytes,
-              key: const Key('photo-preview'),
+              key: Key('${keyPrefix}photo-preview'),
               height: 180,
               width: double.infinity,
               fit: BoxFit.cover,
@@ -83,7 +87,7 @@ class PhotoField extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  key: const Key('photo-camera'),
+                  key: Key('${keyPrefix}photo-camera'),
                   onPressed: enabled ? () => _pick(context, true) : null,
                   icon: const Icon(Icons.photo_camera_outlined),
                   label: Text(t('Take photo')),
@@ -92,7 +96,7 @@ class PhotoField extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  key: const Key('photo-gallery'),
+                  key: Key('${keyPrefix}photo-gallery'),
                   onPressed: enabled ? () => _pick(context, false) : null,
                   icon: const Icon(Icons.photo_library_outlined),
                   label: Text(t('Choose photo')),

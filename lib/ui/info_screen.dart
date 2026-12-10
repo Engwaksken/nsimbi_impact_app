@@ -8,8 +8,8 @@ import '../config.dart';
 import '../services.dart';
 import '../theme.dart';
 
-/// For audiences with no app features yet (startups and ESOs in v1) and for
-/// back-office accounts. Shows nothing from the server beyond their own name.
+/// For back-office accounts and account types the app does not support.
+/// Shows nothing from the server beyond their own name.
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key, required this.user});
   final AppUser user;
@@ -17,14 +17,6 @@ class InfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (title, body) = switch (user.audience) {
-      Audience.startup => (
-        t('Startup account'),
-        t('Startup features are not in the app yet. Please use the Nsimbi website to see your application and documents.'),
-      ),
-      Audience.eso => (
-        t('ESO partner account'),
-        t('ESO features are not in the app yet. Please use the Nsimbi website to see the startups you have referred.'),
-      ),
       Audience.backOffice => (
         t('Back-office account'),
         t('Admin and accountant work is done on the Nsimbi website, including officers\' travel logs.'),

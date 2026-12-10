@@ -9,6 +9,7 @@ import 'l10n/l10n.dart';
 import 'staff/outreach_api.dart';
 import 'staff/phone_dialer.dart';
 import 'staff/trip_queue.dart';
+import 'startup/startup_api.dart';
 
 /// The app's shared objects, made available to every screen.
 class Services {
@@ -23,6 +24,8 @@ class Services {
   }) : outreach = OutreachApi(api),
        language = language ?? LanguageController(),
        client = ClientApi(api),
+       startup = StartupApi(api),
+       eso = EsoApi(api),
        photos = photos ?? DevicePhotoSource(),
        speech = speech ?? DeviceSpeechInput(),
        dialer = dialer ?? DevicePhoneDialer();
@@ -32,6 +35,8 @@ class Services {
   final TripQueue trips;
   final OutreachApi outreach;
   final ClientApi client;
+  final StartupApi startup;
+  final EsoApi eso;
   final PhotoSource photos;
   final SpeechInput speech;
   final LanguageController language;

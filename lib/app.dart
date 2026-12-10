@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'auth/auth_controller.dart';
 import 'auth/user.dart';
 import 'client/client_home.dart';
+import 'eso/eso_home.dart';
 import 'services.dart';
 import 'staff/staff_home.dart';
+import 'startup/startup_home.dart';
 import 'theme.dart';
 import 'ui/info_screen.dart';
 import 'ui/login_screen.dart';
@@ -74,6 +76,8 @@ class AudienceRouter extends StatelessWidget {
           AuthStatus.signedIn => switch (user!.audience) {
               Audience.staff => StaffHome(key: ValueKey('staff-${user.id}'), user: user),
               Audience.client => ClientHome(key: ValueKey('client-${user.id}'), user: user),
+              Audience.startup => StartupHome(key: ValueKey('startup-${user.id}'), user: user),
+              Audience.eso => EsoHome(key: ValueKey('eso-${user.id}'), user: user),
               _ => InfoScreen(key: ValueKey('info-${user.id}'), user: user),
             },
         };

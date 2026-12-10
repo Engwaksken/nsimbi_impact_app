@@ -14,7 +14,8 @@ The server sends each account's `audience` at sign-in (`login`, `whoami`):
 |---|---|---|
 | 2 loan officer | staff | Log a trip, weekly outreach plan, my trips |
 | 3 client, 4 staff borrower | client | Loan summary and history, apply for a loan, accept or decline an offer, pay with a slip photo, books, credit score and documents |
-| 5 startup, 7 ESO | startup / eso | Information screen pointing to the website (features to be agreed) |
+| 5 startup | startup | Loans with balance and payments, pay with a slip photo, apply (standard, LPO or asset financing, with document photos), contact details |
+| 7 ESO | eso | Its own startups (no loan information), register a new startup with documents |
 | 1 admin, 6 accountant | back_office | Information screen: use the website (Finance → Travel Logs) |
 
 All access rules are enforced by the server; the app only hides screens a user
@@ -79,7 +80,23 @@ need a connection. Nothing is shown as done until the server confirms it.
 
 Photos are scaled to at most 2000 px and sent as base64 in the JSON body.
 
-## Languages
+## Startups and ESOs
+
+Startups (`startup_*` actions) see only their own loans, the way the startup
+portal on the website does: balance, what is paid and what is waiting for
+review, and every repayment with its review status. They pay with a slip photo
+(saved as waiting for review, like members), apply as on the website's new
+application page (one open application at a time, only once the team has
+approved the startup), and change their phone, email, location and district.
+Offers are made by the team directly, so there is no offer screen.
+
+ESOs (`eso_*` actions) see the startups linked to their organisation with
+founder contact, place and approval status, and **no loan or repayment
+information**: the startups have not agreed to share it. They register a
+startup with the website's full form (NIN, TIN, bank details, the founder's
+username and password, and document photos); it waits for the team's
+approval, and the founder signs in after that.
+
 
 The app can be shown in English, Luganda or Kiswahili. The language button is on
 the sign-in screen and on each home screen, and the choice is kept on the phone.
@@ -116,7 +133,8 @@ flutter test        # unit and widget tests (fake backend)
 ```
 
 Contract tests run the app's real API code against a running backend that
-holds the fixtures from `nsimbi-loans/tests/outreach_api_test.php`:
+holds the fixtures from `nsimbi-loans/tests/outreach_api_test.php` and
+`tests/startup_eso_api_test.php` (run both first):
 
 ```
 flutter test test/backend_contract_test.dart --dart-define=BACKEND_URL=http://127.0.0.1:8098/api.php
@@ -130,9 +148,8 @@ that file.
 
 - iOS has not been built or run. That needs a Mac with Xcode (`flutter build
   ios`). Set the bundle ID and signing team in Xcode first.
-- Most Luganda and Kiswahili phrases wait for a translator (32 of 344 are
+- Most Luganda and Kiswahili phrases wait for a translator (32 of 496 are
   done, reused from the existing app). See `docs/translations.md`.
 - Voice entry on iOS (needs Apple's Speech framework and a Mac).
 - The iOS app icon is still Flutter's default (the Android icon is the Nsimbi
   icon from the existing app). iOS needs a 1024 px square source image.
-- Startup and ESO features wait for agreement on what each may do and see.

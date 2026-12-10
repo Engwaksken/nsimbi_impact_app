@@ -1,6 +1,7 @@
 // Runs the app's real API code against a running backend.
 // Skipped unless BACKEND_URL is set. The database must hold the fixtures
-// made by tests/outreach_api_test.php in the backend repo, e.g.:
+// made by tests/outreach_api_test.php and tests/startup_eso_api_test.php in
+// the backend repo (run both first), e.g.:
 //   flutter test test/backend_contract_test.dart --dart-define=BACKEND_URL=http://127.0.0.1:8098/api.php
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nsimbi_impact/api/api_client.dart';
@@ -10,6 +11,12 @@ import 'package:nsimbi_impact/auth/user.dart';
 import 'package:nsimbi_impact/staff/models.dart';
 import 'package:nsimbi_impact/staff/outreach_api.dart';
 import 'package:nsimbi_impact/staff/trip_queue.dart';
+import 'package:nsimbi_impact/startup/startup_api.dart';
+import 'package:nsimbi_impact/startup/models.dart';
+import 'package:nsimbi_impact/client/models.dart' show asMap, asMapList;
+import 'package:nsimbi_impact/client/photo_source.dart';
+
+import 'fakes.dart' show FakePhotoSource;
 
 const backendUrl = String.fromEnvironment('BACKEND_URL');
 
@@ -126,5 +133,67 @@ void main() {
         throwsA(isA<ApiException>().having((e) => e.isForbidden, '403', true)),
       );
     }
+  }, skip: skip);
+
+  Matcher apiError(int code) => throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', code));
+
+  test('startup: its own loans, the website rules, contact details', () async {
+    final (api, auth) = await signIn('startupa_se_test');
+    expect(auth.user!.audience, Audience.startup);
+    final startup = StartupApi(api);
+    final d = await startup.load();
+    expect(d.companyName, 'Alpha Ltd');
+    expect(d.approved, isTrue);
+    expect(d.loans.first.status, 'PENDING', reason: 'the PHP test leaves an LPO application');
+    expect(d.loans.first.loanType, 'lpo');
+    expect(d.loans.map((l) => l.typeLabel), everyElement(isNotEmpty));
+    expect(d.canApply, isFalse);
+    expect(d.inReview?.id, d.loans.first.id);
+    expect(d.periods, hasLength(36));
+    expect(d.periods[11].rate, closeTo(33.6, 0.001));
+    expect(d.financingTypes.map((f) => f.code), ['standard', 'lpo', 'asset']);
+    expect(d.districts, contains('Wakiso'));
+
+    // One open application at a time, as on the website.
+    await expectLater(
+      startup.requestLoan(amount: 200000, months: 3, loanType: 'standard', financingParty: '', notes: '', attachments: const []),
+      apiError(422),
+    );
+    // Nothing is owed on the pending application, so there is nothing to pay.
+    await expectLater(
+      startup.payLoan(loanId: d.loans.first.id, amount: 1000, method: 'mobile_money', reference: '', slip: PickedPhoto(FakePhotoSource.onePixelPng, 'slip.png')),
+      apiError(422),
+    );
+    final values = {for (final f in startupContactFields) f: asString(d.profile[f])};
+    await startup.updateContact(values);
+    expect((await startup.load()).profile['email'], values['email']);
+
+    await expectLater(EsoApi(api).load(), apiError(403));
+  }, skip: skip);
+
+  test('ESO: only its own startups, no loan information, the form is checked', () async {
+    final (api, auth) = await signIn('esox_se_test');
+    expect(auth.user!.audience, Audience.eso);
+    final eso = EsoApi(api);
+    final d = await eso.load();
+    expect(d.name, 'ESO X');
+    expect(d.startups.map((s) => s.companyName), containsAll(['Alpha Ltd', 'App Registered Ltd']));
+    expect(d.startups.map((s) => s.companyName), isNot(contains('Beta Ltd')));
+    expect(d.documentTypes.where((x) => x.required).map((x) => x.code), ['startup_national_id', 'startup_authority']);
+    expect(d.passwordMinLength, 8);
+
+    final raw = await api.call('eso_get');
+    final keys = {for (final s in asMapList(asMap(raw['data'])['startups'])) ...s.keys};
+    expect(keys.where((k) => k.contains('loan') || k.contains('balance') || k.contains('amount')), isEmpty);
+
+    try {
+      await eso.addStartup({'company_name': 'Contract Ltd'}, const {});
+      fail('an incomplete registration must be refused');
+    } on ApiException catch (e) {
+      expect(e.statusCode, 422);
+      expect(e.fieldErrors.keys, containsAll(['ceo_name', 'ceo_nin', 'username', 'password', 'doc_startup_national_id']));
+    }
+
+    await expectLater(StartupApi(api).load(), apiError(403));
   }, skip: skip);
 }

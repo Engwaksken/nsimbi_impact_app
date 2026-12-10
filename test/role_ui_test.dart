@@ -88,8 +88,6 @@ void main() {
   });
 
   for (final c in [
-    (role: 5, audience: 'startup', title: 'Startup account'),
-    (role: 7, audience: 'eso', title: 'ESO partner account'),
     (role: 1, audience: 'back_office', title: 'Back-office account'),
     (role: 6, audience: 'back_office', title: 'Back-office account'),
   ]) {
@@ -117,9 +115,9 @@ void main() {
   testWidgets('an account whose role changed follows the server', (tester) async {
     final saved = StoredSession('t', AppUser.fromJson(FakeBackend.user(10, 2, 'staff')));
     await startApp(tester, session: saved, setup: (b) {
-      b.handlers['whoami'] = (_) => FakeBackend.ok(FakeBackend.user(10, 7, 'eso'));
+      b.handlers['whoami'] = (_) => FakeBackend.ok(FakeBackend.user(10, 6, 'back_office'));
     });
-    expect(find.text('ESO partner account'), findsOneWidget);
+    expect(find.text('Back-office account'), findsOneWidget);
     expect(find.byKey(const Key('log-trip')), findsNothing);
   });
 

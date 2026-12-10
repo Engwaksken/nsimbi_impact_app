@@ -55,6 +55,22 @@ sees the welcome screen ("What you can do", **Click Here**) before the home;
 opening the app with a saved sign-in goes straight to the home. The old
 app's "no internet" stop on the splash is left out: officers work offline.
 
+## Sign up (new members)
+
+**Sign Up** on the sign-in screen opens the data consent, as in the existing
+app, then three steps: personal details; business, income, next of kin and
+NIN; photos (selfie with the front camera, ID front and back, two business
+photos, optional trading licence) and a password. Each step is checked
+before the next opens, with the server's rules: the choices, districts and
+password minimum (8) come from `register_options`; the NIN must be 14
+letters and numbers; members must be 18 to 100. Photos are scaled to
+1200 px. Nothing is sent until **Submit Now** (`add_client`, no sign-in), and
+the account exists only when the server says so; then the sign-in box holds
+the new username. A refusal opens the step with the field. If the
+connection drops while sending, the app says the account may have been
+created and to try signing in first. Needs the backend from `nsimbi-loans`
+branch `register-checks`.
+
 ## Client features
 
 The screens follow the existing Android app's design (blue header with the

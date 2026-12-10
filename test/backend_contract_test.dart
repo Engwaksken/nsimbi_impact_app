@@ -15,6 +15,7 @@ import 'package:nsimbi_impact/startup/startup_api.dart';
 import 'package:nsimbi_impact/startup/models.dart';
 import 'package:nsimbi_impact/client/models.dart' show asMap, asMapList;
 import 'package:nsimbi_impact/client/photo_source.dart';
+import 'package:nsimbi_impact/register/register_api.dart';
 
 import 'fakes.dart' show FakePhotoSource;
 
@@ -214,5 +215,31 @@ void main() {
     await again.signIn('rules_pw_test', 'Contract-pass-2');
     expect(again.user, isNotNull);
     await api.call('change_password', {'current_password': 'Contract-pass-2', 'new_password': 'Long-enough-1', 'confirm_password': 'Long-enough-1'});
+  }, skip: skip);
+
+  test('sign-up: the choices load, and a refusal comes back by field without creating anything', () async {
+    final reg = RegisterApi(ApiClient(endpoint: Uri.parse(backendUrl)));
+    final o = await reg.options();
+    expect(o.passwordMinLength, 8);
+    expect(o.districts, contains('Wakiso'));
+    expect(o.businessTypes, contains('Retail Shop'));
+    expect(o.revenueRanges, isNotEmpty);
+
+    final fields = {
+      'fname': 'Contract', 'lname': 'Test', 'username': 'reg_test_contract', 'gender': 'Female', 'dob': '15-06-1990',
+      'phone': '+256772000111', 'business_name': 'Shop', 'business_type': o.businessTypes.first, 'location': 'Nansana',
+      'district': 'Wakiso', 'business_period': o.businessPeriods.first, 'amount_last': o.revenueRanges.first,
+      'amount_this': o.revenueRanges.first, 'nok_name': 'Sara', 'nok_tel': '+256701000000', 'nok_rel': 'Sister',
+      'nin': 'CM12345678ABCD', 'password': 'short12',
+    };
+    await expectLater(
+      reg.register(fields, {}),
+      throwsA(isA<ApiException>().having((e) => e.fieldErrors.keys, 'fields', contains('password'))),
+    );
+    await expectLater(
+      reg.register({...fields, 'password': 'Secret-pass1'}, {}),
+      throwsA(isA<ApiException>().having((e) => e.fieldErrors.keys, 'fields', contains('id_front'))),
+      reason: 'photos are required; nothing is saved',
+    );
   }, skip: skip);
 }

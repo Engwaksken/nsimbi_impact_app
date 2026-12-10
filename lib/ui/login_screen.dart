@@ -6,6 +6,7 @@ import '../services.dart';
 import '../theme.dart';
 import 'brand.dart';
 import 'common.dart';
+import '../register/consent_screen.dart';
 
 /// Sign-in, laid out like the existing app's activity_login: a blue header
 /// with the language choice, and the sign-in card overlapping it.
@@ -29,6 +30,17 @@ class _LoginScreenState extends State<LoginScreen> {
     _login.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  /// Sign-up; a new account's username is put in the sign-in box.
+  Future<void> _signUp() async {
+    final username = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const ConsentScreen()));
+    if (username != null && mounted) {
+      setState(() {
+        _login.text = username;
+        _error = null;
+      });
+    }
   }
 
   Future<void> _submit() async {
@@ -228,6 +240,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                           const Icon(Icons.arrow_forward),
                                         ],
                                       ),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Flexible(child: Text(t('Have no account?'), style: const TextStyle(color: Brand.muted))),
+                                  TextButton(
+                                    key: const Key('sign-up'),
+                                    onPressed: _busy ? null : _signUp,
+                                    child: Text(t('Sign Up'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

@@ -5,6 +5,7 @@ import 'package:nsimbi_impact/api/api_client.dart';
 import 'package:nsimbi_impact/auth/auth_controller.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
 import 'package:nsimbi_impact/client/photo_source.dart';
+import 'package:nsimbi_impact/client/speech.dart';
 import 'package:nsimbi_impact/services.dart';
 import 'package:nsimbi_impact/staff/trip_queue.dart';
 
@@ -85,13 +86,14 @@ class TestRig {
   TestRig({StoredSession? session}) {
     store.session = session;
     api = ApiClient(endpoint: Uri.parse('https://test.invalid/api.php'), post: backend.post);
-    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos);
+    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech);
   }
 
   final backend = FakeBackend();
   final store = MemorySessionStore();
   final queueStorage = MemoryQueueStorage();
   final photos = FakePhotoSource();
+  final speech = FakeSpeech();
   late final ApiClient api;
   late final Services services;
 }
@@ -107,6 +109,22 @@ class FakePhotoSource implements PhotoSource {
   @override
   Future<PickedPhoto?> pick({required bool camera}) async {
     requests.add(camera);
+    return next;
+  }
+}
+
+/// Stands in for the phone's speech screen.
+class FakeSpeech implements SpeechInput {
+  bool isAvailable = true;
+  String? next = 'sold 2 bags of rice 20000';
+  final List<String> locales = [];
+
+  @override
+  Future<bool> available() async => isAvailable;
+
+  @override
+  Future<String?> listen({required String locale, String? prompt}) async {
+    locales.add(locale);
     return next;
   }
 }

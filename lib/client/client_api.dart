@@ -78,8 +78,9 @@ class ClientApi {
 
   /// Reads a typed sentence such as "sold 3 bags of sugar 15000" into draft
   /// lines, which the client checks before saving.
-  Future<({int bookInputId, List<BookEntry> drafts})> parseBookInput(String text) async {
-    final d = asMap((await api.call('parse_book_input', {'raw_text': text.trim(), 'client_date': _now()}, uploadTimeout))['data']);
+  /// [language]: en, lg or sw, the language the words are in.
+  Future<({int bookInputId, List<BookEntry> drafts})> parseBookInput(String text, {String language = 'en'}) async {
+    final d = asMap((await api.call('parse_book_input', {'raw_text': text.trim(), 'language': language, 'client_date': _now()}, uploadTimeout))['data']);
     return (
       bookInputId: asInt(d['book_input_id']),
       drafts: [for (final e in asMapList(d['entries'])) BookEntry.fromJson(e)],

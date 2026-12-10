@@ -7,6 +7,7 @@ import '../staff/models.dart' show ugx, parseDate, parseDateTime, shortDate, for
 import '../theme.dart';
 import '../ui/common.dart';
 import 'models.dart';
+import 'speech.dart';
 
 /// Simple business books: type what was sold, bought or spent in plain words;
 /// the server reads it into lines the client checks before saving.
@@ -25,13 +26,55 @@ class _BooksTabState extends State<BooksTab> {
   bool _hasMore = false;
   bool _loading = true;
   bool _reading = false;
+  bool _listening = false;
+  bool _canSpeak = false;
+  BookLanguage _language = BookLanguage.all.first;
   String? _error;
   String? _inputError;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _load();
+      _checkSpeech();
+    });
+  }
+
+  Future<void> _checkSpeech() async {
+    final ok = await ServicesScope.of(context).speech.available();
+    if (mounted) setState(() => _canSpeak = ok);
+  }
+
+  /// Opens the phone's speech screen and adds what was heard to the box,
+  /// where the client can check it before it is read into lines.
+  Future<void> _speak() async {
+    setState(() {
+      _listening = true;
+      _inputError = null;
+    });
+    try {
+      final heard = await ServicesScope.of(context).speech.listen(
+            locale: _language.speechLocale,
+            prompt: 'Say what you sold, bought or spent',
+          );
+      if (!mounted) return;
+      if (heard == null) {
+        setState(() => _inputError = _language.code == 'en'
+            ? 'Nothing was heard. Try again, or type it.'
+            : 'Nothing was heard. ${_language.label} speech may not be available on this phone: try English, or type it.');
+        return;
+      }
+      final current = _input.text.trim();
+      _input.text = current.isEmpty ? heard : '$current, $heard';
+      _input.selection = TextSelection.collapsed(offset: _input.text.length);
+    } on SpeechUnavailable {
+      if (mounted) setState(() => _canSpeak = false);
+    } catch (_) {
+      if (mounted) setState(() => _inputError = 'Speech could not be started. Please type it.');
+    } finally {
+      if (mounted) setState(() => _listening = false);
+    }
   }
 
   @override
@@ -99,7 +142,7 @@ class _BooksTabState extends State<BooksTab> {
     });
     final api = ServicesScope.of(context).client;
     try {
-      final parsed = await api.parseBookInput(text);
+      final parsed = await api.parseBookInput(text, language: _language.code);
       if (!mounted) return;
       if (parsed.drafts.isEmpty) {
         setState(() => _inputError = 'Nothing to record was found. Try e.g. "sold 3 bags of sugar for 15000".');
@@ -150,10 +193,23 @@ class _BooksTabState extends State<BooksTab> {
         key: const Key('books-list'),
         padding: const EdgeInsets.all(20),
         children: [
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final l in BookLanguage.all)
+                ChoiceChip(
+                  key: Key('books-lang-${l.code}'),
+                  label: Text(l.label),
+                  selected: _language == l,
+                  onSelected: _reading || _listening ? null : (_) => setState(() => _language = l),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
           TextField(
             key: const Key('books-input'),
             controller: _input,
-            enabled: !_reading,
+            enabled: !_reading && !_listening,
             minLines: 2,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
@@ -162,6 +218,16 @@ class _BooksTabState extends State<BooksTab> {
               hintText: 'e.g. Sold 3 bags of sugar for 15000, paid rent 50000',
               errorText: _inputError,
               errorMaxLines: 3,
+              suffixIcon: _canSpeak
+                  ? IconButton(
+                      key: const Key('books-speak'),
+                      tooltip: 'Speak',
+                      onPressed: _reading || _listening ? null : _speak,
+                      icon: _listening
+                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.mic, color: Brand.blue),
+                    )
+                  : null,
             ),
           ),
           const SizedBox(height: 8),

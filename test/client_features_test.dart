@@ -322,6 +322,64 @@ void main() {
       expect(rig.backend.sent('get_book_entries').length, 2, reason: 'list reloads after saving');
     });
 
+    testWidgets('speaking fills the box in the chosen language; nothing is sent until the client reads it', (tester) async {
+      final rig = await openClient(tester, _client('NONE'), setup: (b) {
+        books(b);
+        b.handlers['parse_book_input'] = (_) => FakeBackend.ok({
+              'book_input_id': 12,
+              'entries': [
+                {'id': 201, 'type': 'sale', 'item_name': 'Omuceere', 'amount': 20000, 'entry_date': '2026-12-10 09:00:00'},
+              ],
+            });
+      });
+      rig.speech.next = 'natunze omuceere 20000';
+      await tester.tap(find.byKey(const Key('tab-books')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('books-lang-lg')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('books-speak')));
+      await tester.pumpAndSettle();
+      expect(rig.speech.locales, ['lg-UG']);
+      expect(find.text('natunze omuceere 20000'), findsOneWidget);
+      expect(rig.backend.sent('parse_book_input'), isEmpty);
+
+      await tester.tap(find.byKey(const Key('books-read')));
+      await tester.pumpAndSettle();
+      final body = rig.backend.sent('parse_book_input').single.body;
+      expect(body['raw_text'], 'natunze omuceere 20000');
+      expect(body['language'], 'lg');
+      expect(find.text('Check before saving'), findsOneWidget);
+    });
+
+    testWidgets('nothing heard: says so and suggests English for other languages', (tester) async {
+      final rig = await openClient(tester, _client('NONE'), setup: books);
+      rig.speech.next = null;
+      await tester.tap(find.byKey(const Key('tab-books')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('books-lang-sw')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('books-speak')));
+      await tester.pumpAndSettle();
+      expect(rig.speech.locales, ['sw-KE']);
+      expect(find.textContaining('Swahili speech may not be available'), findsOneWidget);
+    });
+
+    testWidgets('no mic button when the phone has no speech recogniser', (tester) async {
+      final rig = TestRig(session: _clientSession);
+      rig.speech.isAvailable = false;
+      rig.backend.loginAs(3, 3, 'client', 'Amina');
+      rig.backend.handlers['get_client'] = (_) => FakeBackend.ok(_client('NONE'));
+      rig.backend.handlers['get_loans'] = (_) => FakeBackend.json(200, {'status': 'success', 'loans': []});
+      books(rig.backend);
+      rig.services.auth.start();
+      await tester.pumpWidget(NsimbiApp(services: rig.services));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tab-books')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('books-speak')), findsNothing);
+      expect(find.byKey(const Key('books-input')), findsOneWidget);
+    });
+
     testWidgets('discarding throws the drafts away on the server', (tester) async {
       final rig = await openClient(tester, _client('NONE'), setup: (b) {
         books(b);

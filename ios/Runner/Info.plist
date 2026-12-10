@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of a payment slip or a document to send to Nsimbi.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo of a payment slip or a document to send to Nsimbi.</string>
 </dict>
 </plist>

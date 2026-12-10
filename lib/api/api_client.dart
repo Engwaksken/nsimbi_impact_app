@@ -53,7 +53,8 @@ class ApiClient {
   final HttpPost _post;
   String? token;
 
-  Future<Map<String, dynamic>> call(String action, [Map<String, dynamic> body = const {}]) async {
+  /// [timeout] overrides the default, e.g. for photo uploads on a slow line.
+  Future<Map<String, dynamic>> call(String action, [Map<String, dynamic> body = const {}, Duration? timeout]) async {
     final headers = <String, String>{
       'Content-Type': 'application/json; charset=utf-8',
       'Accept': 'application/json',
@@ -63,7 +64,7 @@ class ApiClient {
 
     RawResponse res;
     try {
-      res = await _post(endpoint, headers, payload).timeout(timeout);
+      res = await _post(endpoint, headers, payload).timeout(timeout ?? this.timeout);
     } on TimeoutException {
       throw const NetworkException('The server took too long to answer. Try again.');
     } on SocketException {

@@ -6,12 +6,16 @@ import '../services.dart';
 import '../staff/models.dart' show ugx, parseDate, shortDate;
 import '../theme.dart';
 import '../ui/common.dart';
+import 'apply_screen.dart';
+import 'books_screen.dart';
+import 'credit_screen.dart';
+import 'models.dart';
+import 'offer_screen.dart';
+import 'pay_screen.dart';
 
-/// Client (member) home: the client's own profile summary, current loan and
-/// loan history, read from the same endpoints as the existing Android app
-/// (get_client, get_loans). The server returns only the signed-in client's
-/// records. Applying, paying and bookkeeping stay in the existing Android app
-/// until they are rebuilt here.
+/// Client (member) experience: loan summary and actions, books, and credit.
+/// Every request is answered for the signed-in client only; the server takes
+/// the client from the token.
 class ClientHome extends StatefulWidget {
   const ClientHome({super.key, required this.user});
   final AppUser user;
@@ -21,6 +25,55 @@ class ClientHome extends StatefulWidget {
 }
 
 class _ClientHomeState extends State<ClientHome> {
+  int _tab = 0;
+  final Set<int> _visited = {0};
+
+  static const _titles = ['Nsimbi Impact', 'My books', 'Credit score'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_titles[_tab]),
+        actions: [
+          IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
+        ],
+      ),
+      body: IndexedStack(
+        index: _tab,
+        children: [
+          LoansTab(user: widget.user),
+          // Built when first opened, so signing in costs two requests, not five.
+          if (_visited.contains(1)) const BooksTab() else const SizedBox.shrink(),
+          if (_visited.contains(2)) const CreditTab() else const SizedBox.shrink(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() {
+          _tab = i;
+          _visited.add(i);
+        }),
+        destinations: const [
+          NavigationDestination(key: Key('tab-home'), icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(key: Key('tab-books'), icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Books'),
+          NavigationDestination(key: Key('tab-credit'), icon: Icon(Icons.speed_outlined), selectedIcon: Icon(Icons.speed), label: 'Credit'),
+        ],
+      ),
+    );
+  }
+}
+
+/// Current loan, what the client can do next, and loan history.
+class LoansTab extends StatefulWidget {
+  const LoansTab({super.key, required this.user});
+  final AppUser user;
+
+  @override
+  State<LoansTab> createState() => _LoansTabState();
+}
+
+class _LoansTabState extends State<LoansTab> {
   Map<String, dynamic>? _client;
   List<Map<String, dynamic>> _loans = [];
   bool _loading = true;
@@ -34,22 +87,19 @@ class _ClientHomeState extends State<ClientHome> {
   }
 
   Future<void> _load() async {
-    final api = ServicesScope.of(context).api;
+    final api = ServicesScope.of(context).client;
     setState(() {
       _loading = true;
       _error = null;
       _noProfile = false;
     });
     try {
-      final c = await api.call('get_client');
-      final loans = await api.call('get_loans');
+      final c = await api.client();
+      final loans = await api.loans();
       if (!mounted) return;
       setState(() {
-        _client = (c['data'] is Map) ? (c['data'] as Map).cast<String, dynamic>() : {};
-        _loans = [
-          for (final l in (loans['loans'] as List? ?? const []))
-            if (l is Map) l.cast<String, dynamic>(),
-        ];
+        _client = c;
+        _loans = loans;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -65,64 +115,107 @@ class _ClientHomeState extends State<ClientHome> {
     }
   }
 
+  /// Opens a screen, then refreshes: whatever it did changes the loan.
+  Future<void> _open(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = _client;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nsimbi Impact'),
-        actions: [
-          IconButton(tooltip: 'Sign out', icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text('Hello, ${widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}',
-                key: const Key('client-greeting'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
-            if (_noProfile)
-              const MessageBox(
-                kind: MessageKind.info,
-                text: 'Your member details are not available in the app yet. Please contact the Nsimbi office.',
-              ),
-            if (_loading) const Loading(),
-            if (!_loading && c != null) ...[
-              _summary(c),
-              const SectionTitle('LOAN HISTORY'),
-              if (_loans.isEmpty) const Text('No loans yet.'),
-              for (final l in _loans) ...[
-                Card(
-                  child: ListTile(
-                    title: Text(ugx(asInt(l['loan_amount']))),
-                    subtitle: Text([
-                      _statusLabel(asString(l['loan_status'])),
-                      if (parseDate(asString(l['loan_start_date'])) != null) 'Started ${shortDate(parseDate(asString(l['loan_start_date']))!)}',
-                    ].join(' · ')),
-                    trailing: asInt(l['loan_balance']) > 0 ? Text('Balance\n${ugx(asInt(l['loan_balance']))}', textAlign: TextAlign.end) : null,
-                  ),
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        key: const Key('client-home-list'),
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text('Hello, ${widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}',
+              key: const Key('client-greeting'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 16),
+          if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
+          if (_noProfile)
+            const MessageBox(
+              kind: MessageKind.info,
+              text: 'Your member details are not available in the app yet. Please contact the Nsimbi office.',
+            ),
+          if (_loading && c == null) const Loading(),
+          if (c != null) ...[
+            _summary(c),
+            const SizedBox(height: 12),
+            ..._actions(c),
+            const SectionTitle('LOAN HISTORY'),
+            if (_loans.isEmpty) const Text('No loans yet.'),
+            for (final l in _loans) ...[
+              Card(
+                child: ListTile(
+                  title: Text(ugx(asInt(l['loan_amount']))),
+                  subtitle: Text([
+                    LoanStatus.label(asString(l['loan_status'])),
+                    if (parseDate(asString(l['loan_start_date'])) != null) 'Started ${shortDate(parseDate(asString(l['loan_start_date']))!)}',
+                  ].join(' · ')),
+                  trailing: _owes(asString(l['loan_status'])) && asInt(l['loan_balance']) > 0
+                      ? Text('Balance\n${ugx(asInt(l['loan_balance']))}', textAlign: TextAlign.end)
+                      : null,
                 ),
-                const SizedBox(height: 8),
-              ],
-              const SizedBox(height: 16),
-              const MessageBox(
-                kind: MessageKind.info,
-                text: 'To apply for a loan, pay or keep your books, use the Nsimbi Impact app you have now. Those features are coming to this app.',
               ),
+              const SizedBox(height: 8),
             ],
           ],
-        ),
+        ],
       ),
     );
+  }
+
+  /// A pending application carries a provisional balance; it is not owed yet.
+  static bool _owes(String status) => const {LoanStatus.outstanding, LoanStatus.overdue}.contains(status.toUpperCase());
+
+  List<Widget> _actions(Map<String, dynamic> c) {
+    final status = asString(c['loan_status']).toUpperCase();
+    final balance = asInt(c['loan_balance']);
+    final offer = c['offer'] is Map ? LoanOffer(asMap(c['offer'])) : null;
+    Widget gap(Widget w) => Padding(padding: const EdgeInsets.only(bottom: 8), child: w);
+    return [
+      if (status == LoanStatus.offered && offer != null)
+        gap(FilledButton.icon(
+          key: const Key('action-offer'),
+          onPressed: () => _open(OfferScreen(offer: offer)),
+          icon: const Icon(Icons.mark_email_unread_outlined),
+          label: Text('See your offer of ${ugx(offer.approvedAmount)}'),
+        )),
+      if (LoanStatus.canPay(status, balance))
+        gap(FilledButton.icon(
+          key: const Key('action-pay'),
+          onPressed: () => _open(PayScreen(
+            loanId: asInt(c['loan_id']),
+            balance: balance,
+            pendingTotal: asInt(c['pending_payment_total']),
+            installment: asInt(c['monthly_installment']),
+          )),
+          icon: const Icon(Icons.payments_outlined),
+          label: const Text('Pay loan'),
+        )),
+      if (LoanStatus.canApply(status))
+        gap(FilledButton.icon(
+          key: const Key('action-apply'),
+          onPressed: () => _open(ApplyScreen(loanLimit: asInt(c['loan_limit']))),
+          icon: const Icon(Icons.request_quote_outlined),
+          label: const Text('Apply for a loan'),
+        )),
+      if (LoanStatus.underReview(status))
+        gap(const MessageBox(kind: MessageKind.info, text: 'Your application is being reviewed. Your offer will appear here.')),
+      if (status == LoanStatus.approved)
+        gap(const MessageBox(kind: MessageKind.info, text: 'You accepted the offer. The money is being sent to you.')),
+    ];
   }
 
   Widget _summary(Map<String, dynamic> c) {
     final status = asString(c['loan_status']);
     final balance = asInt(c['loan_balance']);
+    final owing = _owes(status) && balance > 0;
+    final pending = asInt(c['pending_payment_total']);
     final due = parseDate(asString(c['next_payment']).isNotEmpty ? asString(c['next_payment']) : asString(c['due_date']));
+    final score = c['credit_score_exact'] ?? c['credit_score'];
     return Card(
       color: Brand.blueTint,
       child: Padding(
@@ -132,43 +225,28 @@ class _ClientHomeState extends State<ClientHome> {
           children: [
             const Text('Current loan', style: TextStyle(color: Brand.muted)),
             const SizedBox(height: 4),
-            Text(_statusLabel(status), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            if (balance > 0) ...[
+            Text(LoanStatus.label(status), key: const Key('loan-status'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            if (owing) ...[
               const SizedBox(height: 8),
               Text('Balance ${ugx(balance)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Brand.blue)),
+              if (due != null) Text('Due by ${shortDate(due)}'),
             ],
-            if (due != null && balance > 0) Text('Next payment by ${shortDate(due)}'),
+            if (pending > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('${ugx(pending)} sent and waiting for a loan officer to check',
+                    key: const Key('pending-payments'), style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w600)),
+              ),
             const Divider(height: 24),
             Row(
               children: [
                 Expanded(child: Text('Loan limit\n${ugx(asInt(c['loan_limit']))}')),
-                Expanded(child: Text('Credit score\n${asString(c['credit_score']).isEmpty ? '–' : asString(c['credit_score'])}')),
+                Expanded(child: Text('Credit score\n${asString(score).isEmpty ? '–' : '${asDouble(score).toStringAsFixed(1)} / 10'}')),
               ],
             ),
           ],
         ),
       ),
     );
-  }
-
-  static String _statusLabel(String s) {
-    switch (s.toUpperCase()) {
-      case 'OUTSTANDING':
-        return 'Active loan';
-      case 'OVERDUE':
-        return 'Overdue';
-      case 'CLEARED':
-        return 'Paid in full';
-      case 'PENDING':
-        return 'Application being reviewed';
-      case 'OFFERED':
-        return 'Offer waiting for your answer';
-      case 'REJECTED':
-        return 'Not approved';
-      case '':
-      case 'NONE':
-        return 'No current loan';
-    }
-    return s[0].toUpperCase() + s.substring(1).toLowerCase();
   }
 }

@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../api/api_client.dart';
+import '../services.dart';
+import '../staff/models.dart' show ugx;
+import '../theme.dart';
+import '../ui/common.dart';
+import 'models.dart';
+import 'photo_field.dart';
+import 'photo_source.dart';
+
+/// Record a repayment the client has already made (mobile money, bank, cash)
+/// and attach the slip. The server stores it as waiting for review; the
+/// balance changes only when a loan officer approves the slip. Returns true
+/// to the caller when the server accepted it.
+class PayScreen extends StatefulWidget {
+  const PayScreen({super.key, required this.loanId, required this.balance, this.pendingTotal = 0, this.installment = 0});
+  final int loanId;
+  final int balance;
+  final int pendingTotal;
+  final int installment;
+
+  @override
+  State<PayScreen> createState() => _PayScreenState();
+}
+
+class _PayScreenState extends State<PayScreen> {
+  final _amount = TextEditingController();
+  final _reference = TextEditingController();
+  String _method = PaymentMethod.all.first.value;
+  PickedPhoto? _slip;
+  Map<String, String> _errors = {};
+  String? _formError;
+  bool _uncertain = false;
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _reference.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final errors = validatePayment(
+      amountText: _amount.text,
+      balance: widget.balance,
+      hasSlip: _slip != null,
+      slipBytes: _slip?.bytes.length ?? 0,
+    );
+    setState(() {
+      _errors = errors;
+      _formError = errors.isEmpty ? null : 'Please check the highlighted fields.';
+      _uncertain = false;
+    });
+    if (errors.isNotEmpty) return;
+
+    setState(() => _sending = true);
+    final api = ServicesScope.of(context).client;
+    try {
+      final message = await api.payLoan(
+        loanId: widget.loanId,
+        amount: parseShillings(_amount.text)!,
+        method: _method,
+        reference: _reference.text,
+        slip: _slip!,
+      );
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<bool>(
+        builder: (_) => DoneScreen(
+          title: 'Payment sent for review',
+          message: message.isNotEmpty ? message : 'A loan officer will check your slip and update your balance.',
+        ),
+      ));
+    } on NetworkException catch (e) {
+      // The upload may have reached the server before the line dropped.
+      if (mounted) {
+        setState(() {
+          _formError = '${e.message} Your payment may or may not have been received. '
+              'Pull down on the home screen to refresh: if it shows as waiting for review, do not send it again.';
+          _uncertain = true;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _formError = describeError(context, e));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pay loan')),
+      body: ListView(
+        key: const Key('pay-form-list'),
+        padding: const EdgeInsets.all(20),
+        children: [
+          const MessageBox(
+            kind: MessageKind.info,
+            text: 'First pay by mobile money, bank or at the office. Then record it here with a photo of the slip or payment message.',
+          ),
+          const SizedBox(height: 12),
+          Text('Balance ${ugx(widget.balance)}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Brand.blue)),
+          if (widget.pendingTotal > 0)
+            Text('${ugx(widget.pendingTotal)} already sent and waiting for review', style: const TextStyle(color: Brand.warning)),
+          const SizedBox(height: 16),
+          if (_formError != null) ...[
+            MessageBox(text: _formError!, kind: _uncertain ? MessageKind.warning : MessageKind.error),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            key: const Key('pay-amount'),
+            controller: _amount,
+            enabled: !_sending,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            decoration: InputDecoration(labelText: 'Amount you paid', prefixText: 'UGX ', errorText: _errors['amount']),
+            onChanged: (_) => setState(() => _errors.remove('amount')),
+          ),
+          if (widget.installment > 0 && widget.installment <= widget.balance)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _sending ? null : () => setState(() => _amount.text = '${widget.installment}'),
+                child: Text('Use instalment ${ugx(widget.installment)}'),
+              ),
+            ),
+          const SizedBox(height: 12),
+          const Text('How did you pay?', style: TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final m in PaymentMethod.all)
+                ChoiceChip(
+                  key: Key('pay-method-${m.value}'),
+                  label: Text(m.label),
+                  selected: _method == m.value,
+                  onSelected: _sending ? null : (_) => setState(() => _method = m.value),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('pay-reference'),
+            controller: _reference,
+            enabled: !_sending,
+            textCapitalization: TextCapitalization.characters,
+            decoration: const InputDecoration(
+              labelText: 'Transaction ID (optional)',
+              helperText: 'From the mobile money message or bank slip',
+            ),
+          ),
+          const SizedBox(height: 16),
+          PhotoField(
+            label: 'Payment slip',
+            hint: 'A clear photo of the slip, receipt or payment message.',
+            photo: _slip,
+            enabled: !_sending,
+            errorText: _errors['slip'],
+            onChanged: (p) => setState(() {
+              _slip = p;
+              _errors.remove('slip');
+            }),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            key: const Key('pay-send'),
+            onPressed: _sending ? null : _send,
+            child: _sending
+                ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                : const Text('Send payment for review'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A clear confirmation after the server accepted something.
+class DoneScreen extends StatelessWidget {
+  const DoneScreen({super.key, required this.title, required this.message});
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(automaticallyImplyLeading: false, title: Text(title)),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 24),
+            const Icon(Icons.check_circle, color: Brand.greenDark, size: 72),
+            const SizedBox(height: 16),
+            Text(title, key: const Key('done-title'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            Text(message, key: const Key('done-message'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            const Spacer(),
+            FilledButton(key: const Key('done-ok'), onPressed: () => Navigator.of(context).pop(true), child: const Text('Done')),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:nsimbi_impact/api/api_client.dart';
 import 'package:nsimbi_impact/auth/auth_controller.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
+import 'package:nsimbi_impact/client/photo_source.dart';
 import 'package:nsimbi_impact/services.dart';
 import 'package:nsimbi_impact/staff/trip_queue.dart';
 
@@ -84,12 +85,28 @@ class TestRig {
   TestRig({StoredSession? session}) {
     store.session = session;
     api = ApiClient(endpoint: Uri.parse('https://test.invalid/api.php'), post: backend.post);
-    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage));
+    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos);
   }
 
   final backend = FakeBackend();
   final store = MemorySessionStore();
   final queueStorage = MemoryQueueStorage();
+  final photos = FakePhotoSource();
   late final ApiClient api;
   late final Services services;
+}
+
+/// Hands back a small fixed "photo" instead of opening the camera.
+class FakePhotoSource implements PhotoSource {
+  PickedPhoto? next = PickedPhoto(onePixelPng, 'slip.png');
+
+  /// A real 1x1 PNG, so previews decode.
+  static final onePixelPng = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+  final List<bool> requests = [];
+
+  @override
+  Future<PickedPhoto?> pick({required bool camera}) async {
+    requests.add(camera);
+    return next;
+  }
 }

@@ -2,17 +2,24 @@ import 'package:flutter/widgets.dart';
 
 import 'api/api_client.dart';
 import 'auth/auth_controller.dart';
+import 'client/client_api.dart';
+import 'client/photo_source.dart';
 import 'staff/outreach_api.dart';
 import 'staff/trip_queue.dart';
 
 /// The app's shared objects, made available to every screen.
 class Services {
-  Services({required this.api, required this.auth, required this.trips}) : outreach = OutreachApi(api);
+  Services({required this.api, required this.auth, required this.trips, PhotoSource? photos})
+      : outreach = OutreachApi(api),
+        client = ClientApi(api),
+        photos = photos ?? DevicePhotoSource();
 
   final ApiClient api;
   final AuthController auth;
   final TripQueue trips;
   final OutreachApi outreach;
+  final ClientApi client;
+  final PhotoSource photos;
 }
 
 class ServicesScope extends InheritedWidget {

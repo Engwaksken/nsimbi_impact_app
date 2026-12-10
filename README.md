@@ -13,7 +13,7 @@ The server sends each account's `audience` at sign-in (`login`, `whoami`):
 | Role | Audience | In the app |
 |---|---|---|
 | 2 loan officer | staff | Log a trip, weekly outreach plan, my trips |
-| 3 client, 4 staff borrower | client | Own profile summary, current loan, loan history (read-only) |
+| 3 client, 4 staff borrower | client | Loan summary and history, apply for a loan, accept or decline an offer, pay with a slip photo, books, credit score and documents |
 | 5 startup, 7 ESO | startup / eso | Information screen pointing to the website (features to be agreed) |
 | 1 admin, 6 accountant | back_office | Information screen: use the website (Finance → Travel Logs) |
 
@@ -34,12 +34,40 @@ cannot use. See `nsimbi-loans/docs/mobile-api-outreach.md` for the API.
   that officer is signed in.
 - Weekly plans need a connection.
 
+## Client features
+
+All of these use the same `api.php` actions as the existing Android app, and
+need a connection. Nothing is shown as done until the server confirms it.
+
+- **Apply:** choose a loan product (`get_loan_terms`) and an amount; the app
+  checks the product's minimum and maximum, then sends `request_loan`. Staff
+  answer with an offer.
+- **Offer:** what the client receives after the fee, what they repay and how;
+  accept or decline after a confirmation (`respond_loan_offer`).
+- **Pay:** amount, method, optional transaction ID and a required slip photo
+  (`pay_loan`). The payment waits for a loan officer to check the slip; the
+  balance does not change until then, and the home screen shows the amount
+  waiting. If the connection drops while sending, the app says the payment may
+  have arrived and to refresh before sending again.
+- **Books:** type what was sold, bought or spent; the server reads it into
+  lines (`parse_book_input`) that the client checks and fixes before saving
+  (`confirm_book_entries`) or discards. Today / week / month totals, recent
+  entries with delete, and week or month reports. Typed only: voice entry
+  needs a speech package that has not been approved.
+- **Credit:** score, loan limit, and photo uploads of a mobile money
+  statement, utility bill or business records (`upload_credit_evidence`).
+  PDFs are uploaded on the website.
+
+Photos are scaled to at most 2000 px and sent as base64 in the JSON body.
+
 ## Packages
 
-Only two packages were added, both approved:
+Three packages were added, all approved:
 - `flutter_secure_storage`: keeps the sign-in token in the Android Keystore or
   iOS Keychain.
 - `path_provider`: finds the app's folder for the pending-trips file.
+- `image_picker`: takes or chooses photos of payment slips and documents.
+  iOS asks with the texts in `ios/Runner/Info.plist`.
 
 HTTP uses Dart's built-in `HttpClient`.
 
@@ -67,13 +95,17 @@ holds the fixtures from `nsimbi-loans/tests/outreach_api_test.php`:
 flutter test test/backend_contract_test.dart --dart-define=BACKEND_URL=http://127.0.0.1:8098/api.php
 ```
 
+`test/client_contract_test.dart` does the same for the client features and
+also needs a `MYSQL` command line for the throwaway database; see the top of
+that file.
+
 ## Not done yet
 
 - iOS has not been built or run. That needs a Mac with Xcode (`flutter build
   ios`). Set the bundle ID and signing team in Xcode first.
 - English only. The existing app also has Luganda and Swahili, and its
   translations and voice prompts need to be carried over.
-- The client screens are read-only. Applying, paying and bookkeeping are still
-  in the existing Android app.
+- Client features not carried over yet: voice entry for books, editing the
+  profile (`update_client`).
 - Startup and ESO features wait for agreement on what each may do and see.
 - The launcher icon is still Flutter's default.

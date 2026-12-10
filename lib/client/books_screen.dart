@@ -13,7 +13,10 @@ import 'speech.dart';
 /// Simple business books: type what was sold, bought or spent in plain words;
 /// the server reads it into lines the client checks before saving.
 class BooksTab extends StatefulWidget {
-  const BooksTab({super.key});
+  const BooksTab({super.key, this.speakRequests});
+
+  /// Each change starts listening, as if Speak were tapped (home's "Speak to record").
+  final Listenable? speakRequests;
 
   @override
   State<BooksTab> createState() => _BooksTabState();
@@ -36,15 +39,32 @@ class _BooksTabState extends State<BooksTab> {
   @override
   void initState() {
     super.initState();
+    widget.speakRequests?.addListener(_speakRequested);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load();
       _checkSpeech();
     });
   }
 
+  bool _speakPending = false;
+
+  void _speakRequested() {
+    if (_listening) return;
+    if (_canSpeak) {
+      _speak();
+    } else {
+      _speakPending = true; // started once the speech check has answered
+    }
+  }
+
   Future<void> _checkSpeech() async {
     final ok = await ServicesScope.of(context).speech.available();
-    if (mounted) setState(() => _canSpeak = ok);
+    if (!mounted) return;
+    setState(() => _canSpeak = ok);
+    if (_speakPending) {
+      _speakPending = false;
+      if (ok) _speak();
+    }
   }
 
   /// Opens the phone's speech screen and adds what was heard to the box,
@@ -83,6 +103,7 @@ class _BooksTabState extends State<BooksTab> {
 
   @override
   void dispose() {
+    widget.speakRequests?.removeListener(_speakRequested);
     _input.dispose();
     super.dispose();
   }

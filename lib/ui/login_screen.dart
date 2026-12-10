@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../l10n/l10n.dart';
-import 'language_menu.dart';
-
 import '../api/api_client.dart';
+import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
+import 'brand.dart';
 import 'common.dart';
 
+/// Sign-in, laid out like the existing app's activity_login: a blue header
+/// with the language choice, and the sign-in card overlapping it.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -49,79 +50,195 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final notice = ServicesScope.of(context).auth.notice;
+    final services = ServicesScope.of(context);
+    final notice = services.auth.notice;
+    final language = services.language;
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _form,
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Align(
-                        alignment: Alignment.centerRight,
-                        child: LanguageMenu(color: Brand.blue),
-                      ),
-                      Image.asset('assets/images/logo.png', height: 64, semanticLabel: 'Nsimbi'),
-                      const SizedBox(height: 8),
-                      Text(
-                        t('Empowering Women in Business'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Brand.muted),
-                      ),
-                      const SizedBox(height: 32),
-                      if (notice != null && _error == null) ...[
-                        MessageBox(text: notice, kind: MessageKind.info),
-                        const SizedBox(height: 16),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          children: [
+            BrandHeader(
+              padding: const EdgeInsets.fromLTRB(20, 32, 20, 56),
+              child: Column(
+                children: [
+                  BrandEyebrow(t('Select your language')),
+                  const SizedBox(height: 12),
+                  // The language pill (bg_language_pill) with three choices.
+                  Container(
+                    key: const Key('language-menu'),
+                    padding: const EdgeInsets.fromLTRB(4, 2, 10, 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0x1FFFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        for (final l in AppLanguage.values)
+                          InkWell(
+                            key: Key('language-${l.name}'),
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: () => language.choose(l),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    l == language.language
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_unchecked,
+                                    size: 20,
+                                    color: l == language.language
+                                        ? Brand.green
+                                        : Brand.onBlueMuted,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l.nativeName,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                       ],
-                      if (_error != null) ...[MessageBox(text: _error!), const SizedBox(height: 16)],
-                      TextFormField(
-                        key: const Key('login-field'),
-                        controller: _login,
-                        decoration: InputDecoration(labelText: t('Email, phone number or username')),
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.username],
-                        validator: (v) => (v ?? '').trim().isEmpty ? t('Enter your email, phone number or username') : null,
-                      ),
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        key: const Key('password-field'),
-                        controller: _password,
-                        obscureText: _hidePassword,
-                        decoration: InputDecoration(
-                          labelText: t('Password'),
-                          suffixIcon: IconButton(
-                            tooltip: _hidePassword ? t('Show password') : t('Hide password'),
-                            icon: Icon(_hidePassword ? Icons.visibility : Icons.visibility_off),
-                            onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    t('Empowering Women in Business'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Brand.onBlueMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -32),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: HeroCard(
+                      padding: const EdgeInsets.all(24),
+                      child: Form(
+                        key: _form,
+                        child: AutofillGroup(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                t('Login to your Account'),
+                                style: const TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                  color: Brand.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              if (notice != null && _error == null) ...[
+                                MessageBox(
+                                  text: notice,
+                                  kind: MessageKind.info,
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+                              if (_error != null) ...[
+                                MessageBox(text: _error!),
+                                const SizedBox(height: 16),
+                              ],
+                              TextFormField(
+                                key: const Key('login-field'),
+                                controller: _login,
+                                decoration: InputDecoration(
+                                  labelText: t(
+                                    'Email, phone number or username',
+                                  ),
+                                  prefixIcon: const Icon(Icons.person_outline),
+                                ),
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.username],
+                                validator: (v) => (v ?? '').trim().isEmpty
+                                    ? t(
+                                        'Enter your email, phone number or username',
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(height: 14),
+                              TextFormField(
+                                key: const Key('password-field'),
+                                controller: _password,
+                                obscureText: _hidePassword,
+                                decoration: InputDecoration(
+                                  labelText: t('Enter your password'),
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    tooltip: _hidePassword
+                                        ? t('Show password')
+                                        : t('Hide password'),
+                                    icon: Icon(
+                                      _hidePassword
+                                          ? Icons.visibility
+                                          : Icons.visibility_off,
+                                    ),
+                                    onPressed: () => setState(
+                                      () => _hidePassword = !_hidePassword,
+                                    ),
+                                  ),
+                                ),
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.password],
+                                onFieldSubmitted: (_) => _submit(),
+                                validator: (v) => (v ?? '').trim().isEmpty
+                                    ? t('Password is required')
+                                    : null,
+                              ),
+                              const SizedBox(height: 24),
+                              FilledButton(
+                                key: const Key('sign-in'),
+                                onPressed: _busy ? null : _submit,
+                                child: _busy
+                                    ? const SizedBox(
+                                        height: 22,
+                                        width: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(t('Sign in')),
+                                          const SizedBox(width: 8),
+                                          const Icon(Icons.arrow_forward),
+                                        ],
+                                      ),
+                              ),
+                            ],
                           ),
                         ),
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        onFieldSubmitted: (_) => _submit(),
-                        validator: (v) => (v ?? '').trim().isEmpty ? t('Enter your password') : null,
                       ),
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        key: const Key('sign-in'),
-                        onPressed: _busy ? null : _submit,
-                        child: _busy
-                            ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                            : Text(t('Sign in')),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

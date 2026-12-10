@@ -48,6 +48,26 @@ Needs a connection.
 
 ## Client features
 
+The screens follow the existing Android app's design (blue header with the
+loan card, green buttons, five tabs: **Home, Loans, Books, Help, Profile**).
+Shared pieces are in `lib/ui/brand.dart`; colours and button, field and card
+styles are in `lib/theme.dart`, taken from the old app's `styles.xml`.
+
+- **Home:** the current loan in a card (balance, offer, application or none),
+  Apply for a loan (if the member can't apply now, it says why), Speak to
+  record (opens Books and starts listening), the next repayment with Pay Now,
+  and tiles for Credit Score and My loan. A new offer pops up once per visit.
+  Log out asks first.
+- **Loans:** totals (all, cleared, outstanding), a card per loan with status,
+  progress and Pay Now on the owing loan, and a details screen. A pending
+  application shows "Pending approval", not a balance.
+- **My loan:** loan status, outstanding amount, loan limit, repayment dates
+  and how to get a bigger loan.
+- **Help:** Nsimbi's phone numbers open the dialler (copied when the phone
+  can't dial); the email and address can be copied.
+- **Profile:** personal, business, banking, next of kin and loan summary,
+  read-only; **Edit** opens My details below.
+
 All of these use the same `api.php` actions as the existing Android app, and
 need a connection. Nothing is shown as done until the server confirms it.
 

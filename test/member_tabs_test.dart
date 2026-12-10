@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nsimbi_impact/app.dart';
+import 'package:nsimbi_impact/auth/session_store.dart';
+import 'package:nsimbi_impact/auth/user.dart';
+import 'package:nsimbi_impact/client/help_tab.dart';
+
+import 'client_features_test.dart' show scrollTo, tapHome;
+import 'fakes.dart';
+
+final _session = StoredSession(
+  'tok-3',
+  AppUser.fromJson(FakeBackend.user(3, 3, 'client', 'Amina')),
+);
+
+Map<String, dynamic> _loan(
+  int id,
+  String status, {
+  int amount = 300000,
+  int balance = 0,
+  int total = 345000,
+}) => {
+  'loan_id': id,
+  'loan_amount': amount,
+  'interest': 45000,
+  'interest_rate': 5,
+  'sur_charge': 0,
+  'approved_amount': total,
+  'loan_balance': balance,
+  'loan_period': 3,
+  'loan_period_unit': 'months',
+  'loan_start_date': '2026-10-01',
+  'due_date': '2027-01-01',
+  'next_payment': '2026-12-20',
+  'loan_status': status,
+  'monthly_installment': 115000,
+};
+
+Future<TestRig> open(
+  WidgetTester tester, {
+  Map<String, dynamic>? client,
+  List<Map<String, dynamic>> loans = const [],
+}) async {
+  final rig = TestRig(session: _session);
+  rig.backend.loginAs(3, 3, 'client', 'Amina');
+  rig.backend.handlers['get_client'] = (_) => FakeBackend.ok(
+    client ??
+        {
+          'loan_id': 42,
+          'fname': 'Amina',
+          'loan_status': 'OUTSTANDING',
+          'loan_balance': 230000,
+          'loan_limit': 500000,
+          'approved_amount': 345000,
+          'monthly_installment': 115000,
+        },
+  );
+  rig.backend.handlers['get_loans'] = (_) =>
+      FakeBackend.json(200, {'status': 'success', 'loans': loans});
+  rig.backend.handlers['get_book_summary'] = (_) =>
+      FakeBackend.ok({'period': 'today', 'money_in': 0, 'money_out': 0});
+  rig.backend.handlers['get_book_entries'] = (_) =>
+      FakeBackend.ok({'entries': [], 'has_more': false});
+  rig.services.auth.start();
+  await tester.pumpWidget(NsimbiApp(services: rig.services));
+  await tester.pumpAndSettle();
+  return rig;
+}
+
+void main() {
+  testWidgets('member has the five tabs of the existing app', (tester) async {
+    final rig = await open(tester);
+    for (final k in [
+      'tab-home',
+      'tab-loans',
+      'tab-books',
+      'tab-help',
+      'tab-profile',
+    ]) {
+      expect(find.byKey(Key(k)), findsOneWidget, reason: k);
+    }
+    expect(find.text('Welcome, Amina'), findsOneWidget);
+    // Signing in loads the account and loans only; Books loads when opened.
+    expect(rig.backend.sent('get_book_summary'), isEmpty);
+  });
+
+  testWidgets(
+    'loan history: totals, badges, pay only on the owing loan, details',
+    (tester) async {
+      await open(
+        tester,
+        loans: [
+          _loan(42, 'OUTSTANDING', balance: 230000),
+          _loan(30, 'CLEARED', amount: 200000, total: 230000),
+          _loan(50, 'PENDING', amount: 100000, balance: 115000, total: 115000),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('tab-loans')));
+      await tester.pumpAndSettle();
+      final summary = find.byKey(const Key('loans-summary'));
+      expect(
+        find.descendant(of: summary, matching: find.text('3')),
+        findsOneWidget,
+        reason: 'total',
+      );
+      expect(
+        find.descendant(of: summary, matching: find.text('1')),
+        findsNWidgets(2),
+        reason: 'one cleared, one owing',
+      );
+      expect(find.byKey(const Key('loan-pay-42')), findsOneWidget);
+      await scrollTo(tester, find.byKey(const Key('loan-50')), 'loans-list');
+      expect(
+        find.byKey(const Key('loan-pay-50')),
+        findsNothing,
+        reason: 'a pending application owes nothing yet',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('loan-50')),
+          matching: find.text('Pending approval'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('CLEARED'), findsOneWidget);
+
+      await scrollTo(tester, find.byKey(const Key('loan-42')), 'loans-list');
+      await tester.tap(find.text('LOAN AMOUNT').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Loan Details'), findsOneWidget);
+      expect(find.text('Loan #42'), findsOneWidget);
+      expect(
+        find.text('UGX 115,000'),
+        findsNWidgets(2),
+        reason: 'instalment, and amount paid so far',
+      );
+      expect(
+        find.text('UGX 230,000'),
+        findsWidgets,
+        reason: 'balance remaining',
+      );
+      await scrollTo(
+        tester,
+        find.byKey(const Key('details-pay')),
+        'loan-details-list',
+      );
+      expect(find.byKey(const Key('details-pay')), findsOneWidget);
+    },
+  );
+
+  testWidgets('no loans yet: an empty state with apply', (tester) async {
+    await open(
+      tester,
+      client: {'fname': 'Amina', 'loan_status': 'NONE', 'loan_limit': 500000},
+    );
+    await tester.tap(find.byKey(const Key('tab-loans')));
+    await tester.pumpAndSettle();
+    expect(find.text('No Loan History Found'), findsOneWidget);
+    expect(find.byKey(const Key('loans-apply')), findsOneWidget);
+  });
+
+  testWidgets('my loan shows the status, limit and how to get more', (
+    tester,
+  ) async {
+    await open(tester);
+    await tapHome(tester, 'action-my-loan');
+    expect(find.byKey(const Key('my-loan-status')), findsOneWidget);
+    expect(find.text('Active loan'), findsOneWidget);
+    expect(find.text('UGX 500,000'), findsOneWidget);
+    expect(find.text('How to Get a Bigger Loan'), findsOneWidget);
+    expect(
+      find.byKey(const Key('my-loan-apply')),
+      findsNothing,
+      reason: 'cannot apply with an active loan',
+    );
+  });
+
+  testWidgets(
+    'help: numbers open the dialler; when it cannot, the number is copied',
+    (tester) async {
+      final rig = await open(tester);
+      await tester.tap(find.byKey(const Key('tab-help')));
+      await tester.pumpAndSettle();
+      expect(find.text(nsimbiEmail), findsOneWidget);
+      await tester.tap(find.byKey(const Key('help-call-1')));
+      await tester.pumpAndSettle();
+      expect(rig.dialer.dialled, [nsimbiPhones[1]]);
+
+      rig.dialer.canDial = false;
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.tap(find.byKey(const Key('help-call-0')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Number copied'), findsOneWidget);
+      expect(copied, nsimbiPhones[0]);
+    },
+  );
+
+  testWidgets('speak to record opens Books and starts listening', (
+    tester,
+  ) async {
+    final rig = await open(tester);
+    rig.speech.next = 'sold sugar 15000';
+    await tapHome(tester, 'action-speak');
+    expect(find.byKey(const Key('books-input')), findsOneWidget);
+    expect(rig.speech.locales, hasLength(1));
+    expect(find.text('sold sugar 15000'), findsOneWidget);
+    expect(
+      rig.backend.sent('parse_book_input'),
+      isEmpty,
+      reason: 'the client checks the words first',
+    );
+  });
+
+  testWidgets('log out asks first', (tester) async {
+    final rig = await open(tester);
+    await tapHome(tester, 'logout');
+    expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('logout-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sign-in')), findsOneWidget);
+    expect(rig.store.session, isNull);
+  });
+
+  testWidgets(
+    'profile shows sections read-only, with Edit for contact details',
+    (tester) async {
+      await open(
+        tester,
+        client: {
+          'fname': 'Amina',
+          'lname': 'K',
+          'username': 'amina',
+          'loan_status': 'NONE',
+          'loan_limit': 500000,
+          'phone': '0772123456',
+          'nin': 'CM900',
+          'business_name': 'Amina Shop',
+          'bank_name': 'Centenary',
+          'nok_name': 'Sara',
+        },
+      );
+      await tester.tap(find.byKey(const Key('tab-profile')));
+      await tester.pumpAndSettle();
+      expect(find.text('Amina K'), findsOneWidget);
+      expect(find.text('CM900'), findsOneWidget);
+      await scrollTo(tester, find.text('Centenary'), 'profile-tab-list');
+      expect(find.text('Centenary'), findsOneWidget);
+      expect(
+        find.byType(TextField),
+        findsNothing,
+        reason: 'nothing is edited on the tab itself',
+      );
+      expect(find.byKey(const Key('action-profile')), findsOneWidget);
+    },
+  );
+}

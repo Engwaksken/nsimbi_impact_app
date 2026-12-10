@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.byKey(const Key('sign-in')));
     await tester.pump();
     expect(find.text('Enter your email, phone number or username'), findsOneWidget);
-    expect(find.text('Enter your password'), findsOneWidget);
+    expect(find.text('Password is required'), findsOneWidget);
     expect(rig.backend.requests, isEmpty);
   });
 
@@ -69,8 +69,9 @@ void main() {
       clientData(b);
     });
     await signIn(tester);
-    expect(find.text('Hello, Amina'), findsOneWidget);
-    expect(find.text('Balance UGX 120,000'), findsOneWidget);
+    expect(find.text('Welcome, Amina'), findsOneWidget);
+    expect(find.text('UGX 120,000'), findsWidgets);
+    expect(find.text('Balance to repay'), findsOneWidget);
     expect(find.byKey(const Key('log-trip')), findsNothing);
     expect(find.text("This week's plan"), findsNothing);
     expect(find.textContaining('travel'), findsNothing);

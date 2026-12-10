@@ -17,7 +17,15 @@ class PhotoField extends StatelessWidget {
     this.errorText,
     this.enabled = true,
     this.keyPrefix = '',
+    this.frontCamera = false,
+    this.maxSize = 2000,
   });
+
+  /// Open the selfie camera (registration selfie).
+  final bool frontCamera;
+
+  /// Longest side of the photo, in pixels.
+  final int maxSize;
 
   final String label;
   final String? hint;
@@ -33,7 +41,7 @@ class PhotoField extends StatelessWidget {
     final source = ServicesScope.of(context).photos;
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final p = await source.pick(camera: camera);
+      final p = await source.pick(camera: camera, front: frontCamera, maxSize: maxSize);
       if (p != null) onChanged(p);
     } catch (_) {
       messenger.showSnackBar(

@@ -109,10 +109,12 @@ class FakePhotoSource implements PhotoSource {
   /// A real 1x1 PNG, so previews decode.
   static final onePixelPng = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
   final List<bool> requests = [];
+  final List<({bool front, int maxSize})> options = [];
 
   @override
-  Future<PickedPhoto?> pick({required bool camera}) async {
+  Future<PickedPhoto?> pick({required bool camera, bool front = false, int maxSize = 2000}) async {
     requests.add(camera);
+    options.add((front: front, maxSize: maxSize));
     return next;
   }
 }

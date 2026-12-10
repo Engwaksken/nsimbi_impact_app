@@ -1,12 +1,13 @@
 english,luganda,swahili,source,used_in
 1 day overdue · {amount},,,,staff/models.dart
 1 entry,,,,client/books_screen.dart
-1 month,,,,startup/startup_home.dart
+1 month,,,,client/loans_screens.dart startup/startup_home.dart
 1 month · {rate}% interest,,,,startup/models.dart
 1 pending trip was sent and saved.,,,,staff/staff_home.dart
 1 trip,,,,staff/plan_screen.dart
 1 trip is pending sync.,,,,staff/staff_home.dart
 1 trip is still on this phone and not saved on the server. It stays here and is sent when you sign in again.,,,,staff/staff_home.dart
+1 week,,,,client/loans_screens.dart
 A clear photo of the front and back.,,,,startup/models.dart
 "A clear photo of the slip, receipt or payment message.",,,,client/pay_screen.dart
 A loan officer will check your slip and update your balance.,,,,client/pay_screen.dart
@@ -20,8 +21,8 @@ Accept this loan?,,,,client/offer_screen.dart
 Accepted – money being sent to you,,,,client/models.dart
 Account name,,,,eso/add_startup_screen.dart
 Account not supported,,,,ui/info_screen.dart
-Account number,,,,eso/add_startup_screen.dart
-Active loan,,,,client/models.dart
+Account number,,,,client/profile_tab.dart eso/add_startup_screen.dart
+Active loan,,,,client/loans_screens.dart client/models.dart
 Activity,,,,staff/plan_edit_screen.dart
 Add a day or visit,,,,staff/plan_edit_screen.dart
 "Add a document. Staff check it, then your score and limit are updated.",,,,client/credit_screen.dart
@@ -29,19 +30,23 @@ Add a photo of your payment slip or the payment message.,,,,client/models.dart
 Add another photo,,,,startup/startup_apply_screen.dart
 Add at least one planned day.,,,,staff/plan_edit_screen.dart
 Add to my books,,,,client/books_screen.dart
+Address copied,,,,client/help_tab.dart
 "Admin and accountant work is done on the Nsimbi website, including officers' travel logs.",,,,ui/info_screen.dart
 All,,,,staff/my_clients_screen.dart
 All ({count}),,,,staff/my_clients_screen.dart
 Amount,,,,client/books_screen.dart
 Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
+Amount Paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,client/loans_screens.dart
 Amount you need,,,,startup/startup_apply_screen.dart
 Amount you paid,,,,client/pay_screen.dart
 Application being reviewed,,,,client/models.dart staff/models.dart
 Application sent,,,,client/apply_screen.dart startup/startup_apply_screen.dart
 Applied {date},,,,startup/startup_home.dart
-Apply for a loan,Saba Loan,Omba Mkopo,android app: apply_for_loan,client/apply_screen.dart client/client_home.dart startup/startup_apply_screen.dart startup/startup_home.dart
+Apply for a loan,Saba Loan,Omba Mkopo,android app: apply_for_loan,client/apply_screen.dart client/client_home.dart client/loans_screens.dart startup/startup_apply_screen.dart startup/startup_home.dart
 Approved,,,,startup/models.dart
+Approved - being sent,,,,client/loans_screens.dart
 Approved – money being sent to you,,,,startup/models.dart
+Ask for the amount you need,,,,client/client_home.dart
 Asset financing,,,,startup/models.dart
 At least {count} characters,,,,eso/add_startup_screen.dart
 At least {count} characters. Use one you do not use anywhere else.,,,,ui/change_password_screen.dart
@@ -50,21 +55,28 @@ Attach the LPO the business received from its buyer.,,,,startup/models.dart
 Attach this document.,,,,eso/add_startup_screen.dart
 Attach up to {count} files.,,,,startup/models.dart
 Back-office account,,,,ui/info_screen.dart
-Balance,,,,client/client_home.dart startup/startup_home.dart
-Balance {amount},,,,client/client_home.dart client/pay_screen.dart startup/startup_home.dart
-Bank,,,,eso/add_startup_screen.dart
+Balance,,,,client/loans_screens.dart startup/startup_home.dart
+Balance Remaining,Bbalansi Esigaddeyo,Salio Lililosalia,android app: balance_remaining,client/loans_screens.dart
+Balance to repay,,,,client/client_home.dart
+Balance {amount},,,,client/pay_screen.dart startup/startup_home.dart
+Bank,,,,client/profile_tab.dart eso/add_startup_screen.dart
 BANK ACCOUNT (OPTIONAL),,,,eso/add_startup_screen.dart
 Bank deposit,,,,client/models.dart
+Banking Details,,,,client/profile_tab.dart
+Being sent to you,,,,client/client_home.dart client/loans_screens.dart
 BIGGEST ITEMS,,,,client/books_screen.dart
 Blocked,,,,startup/models.dart
 Boda boda,,,,staff/models.dart
 Books,Bbuku,Vitabu,android app: books,client/client_home.dart
 Branch,,,,eso/add_startup_screen.dart
 Bus,,,,staff/models.dart
-Business,,,,client/profile_screen.dart
-Business type,Ekika ky’Obusuubuzi,Aina ya Biashara,android app: bus_type,client/profile_screen.dart
+Business,,,,client/profile_screen.dart client/profile_tab.dart
+Business Information,Amawulire g’Obusuubuzi,Taarifa za Biashara,android app: business_information,client/profile_tab.dart
+Business period,,,,client/profile_tab.dart
+Business type,Ekika ky’Obusuubuzi,Aina ya Biashara,android app: bus_type,client/profile_screen.dart client/profile_tab.dart
 Buyer who issued the LPO,,,,startup/startup_apply_screen.dart
-Call,,,,staff/my_clients_screen.dart
+Call,Kuba Essimu,Piga Simu,android app: call,staff/my_clients_screen.dart
+Cancel,Sazaamu,Ghairi,android app: cancel,ui/brand.dart
 Cash at office,,,,client/models.dart
 Change,,,,staff/trip_form_screen.dart
 Change password,,,,ui/change_password_screen.dart
@@ -84,6 +96,7 @@ Choose how you travelled.,,,,staff/trip_form_screen.dart
 Choose photo,,,,client/photo_field.dart
 "Choose sale, stock bought or expense.",,,,client/models.dart
 Choose the type of loan.,,,,startup/models.dart
+Cleared,,,,client/loans_screens.dart
 Client,,,,staff/models.dart staff/trips_screen.dart
 Client or startup (optional),,,,staff/plan_edit_screen.dart
 Client visit,,,,staff/models.dart
@@ -94,12 +107,16 @@ Company name,,,,startup/startup_apply_screen.dart
 Confirm password,,,,eso/add_startup_screen.dart
 Confirmed,,,,startup/startup_home.dart
 CONTACT,,,,client/profile_screen.dart startup/startup_contact_screen.dart
+Contact Us,,,,client/help_tab.dart
+Contacts:,Ennamba z’Essimu:,Mawasiliano:,android app: f_line,client/help_tab.dart
 Could not send.,,,,staff/trips_screen.dart
 Create the founder's sign-in details and share them with the founder. They can change the password after signing in.,,,,eso/add_startup_screen.dart
-Credit,,,,client/client_home.dart
 Credit score,Credit Score,Historia ya Mikopo,"android app: credit_score_ — Swahili there means ""loan history"": please check",client/client_home.dart client/credit_screen.dart
-Current loan,,,,client/client_home.dart startup/startup_home.dart
+Credit Score,Credit Score,,android app: credit_score_ — Swahili there is not right for this; please translate,client/client_home.dart
+Current loan,,,,startup/startup_home.dart
 Current password,,,,ui/change_password_screen.dart
+Date of birth,Olunaku lw’Okuzaalibwa,Tarehe ya Kuzaliwa,android app: f_dob,client/profile_tab.dart
+Date Taken,Olunaku lwe Yakwatibwa,Tarehe Iliyopokelewa,android app: date_taken,client/loans_screens.dart
 DAY,,,,staff/plan_edit_screen.dart
 Day of the trip,,,,staff/trip_form_screen.dart
 Decline,,,,client/offer_screen.dart
@@ -108,12 +125,14 @@ Declined the last offer,,,,staff/models.dart
 Delete,,,,client/books_screen.dart
 Delete this entry?,,,,client/books_screen.dart
 Discard,,,,client/books_screen.dart
-District,,,,client/profile_screen.dart ui/district_field.dart
+District,,,,client/profile_screen.dart client/profile_tab.dart ui/district_field.dart
 Document received. Staff will check it.,,,,client/credit_screen.dart
 DOCUMENTS,,,,eso/add_startup_screen.dart
 Documents (optional),,,,startup/startup_apply_screen.dart
 Done,Maliriza,Maliza,android app: done,client/credit_screen.dart client/pay_screen.dart staff/plan_edit_screen.dart staff/trip_form_screen.dart
-Due by {date},,,,client/client_home.dart startup/startup_home.dart
+Due by {date},,,,startup/startup_home.dart
+Due Date,Olunaku lw’Okusasula,Tarehe ya Malipo,android app: due_date,client/client_home.dart client/loans_screens.dart
+Due: {date},,,,client/loans_screens.dart
 e.g. 0772 123456,,,,eso/add_startup_screen.dart
 e.g. 1000123456,,,,eso/add_startup_screen.dart
 e.g. 2021,,,,eso/add_startup_screen.dart
@@ -131,8 +150,11 @@ e.g. name@company.com,,,,eso/add_startup_screen.dart
 "e.g. Sold 3 bags of sugar for 15000, paid rent 50000",,,,client/books_screen.dart
 e.g. Stanbic Bank,,,,eso/add_startup_screen.dart
 Earlier,,,,client/books_screen.dart
-Email,,,,eso/add_startup_screen.dart startup/startup_contact_screen.dart
+Edit,,,,client/profile_tab.dart
+Email,Email,Barua Pepe,android app: email_f,client/profile_tab.dart eso/add_startup_screen.dart startup/startup_contact_screen.dart
 Email (optional),,,,client/profile_screen.dart
+Email address copied,,,,client/help_tab.dart
+Email Address:,Email:,Barua Pepe:,android app: s_line,client/help_tab.dart
 "Email, phone number or username","Email, essimu oba erinnya ly’okukozesa","Barua pepe, namba ya simu au jina la mtumiaji",android app: login_identifier_hint,ui/login_screen.dart
 Empowering Women in Business,Okuyamba Abakazi mu Busuubuzi,Kuwawezesha Wanawake Katika Biashara,android app: app_tagline,ui/login_screen.dart
 Enter a phone number.,,,,startup/models.dart
@@ -164,48 +186,72 @@ Enter your phone number.,,,,client/models.dart
 Entry saved to your books.,,,,client/books_screen.dart
 Expense,Ensaasaanya,Matumizi,android app: expense,client/models.dart
 Expenses,Ensaasaanya,Matumizi,android app: reports_expenses,client/books_screen.dart
+Final Due Date,Olunaku lw’Okusembayo Okusasula,Tarehe ya Mwisho ya Kulipa,android app: final_due_date,client/loans_screens.dart
 "First pay by mobile money, bank or at the office. Then record it here with a photo of the slip or payment message.",,,,client/pay_screen.dart
 Fix,,,,staff/trips_screen.dart
 Fix and send trip,,,,staff/trip_form_screen.dart
 "For example a board resolution or letter of authority signed by the directors, or the company form / business registration showing the founder as director, partner or owner.",,,,startup/models.dart
-Founder / CEO,,,,startup/startup_contact_screen.dart
+"For more information, feel free to talk to us",,,,client/help_tab.dart
 FOUNDER / CEO,,,,eso/add_startup_screen.dart
+Founder / CEO,,,,startup/startup_contact_screen.dart
 Founder / CEO NIN,,,,eso/add_startup_screen.dart
 From the mobile money message or bank slip,,,,client/pay_screen.dart
-Full name,,,,eso/add_startup_screen.dart
+Full name,Amannya Amujjuvu,Jina Kamili,android app: full_name,eso/add_startup_screen.dart
+Fully Paid,Esasuddwa Yonna,Imelipwa Kikamilifu,android app: fully_paid,client/loans_screens.dart
+Gender,Ekikula,Jinsia,android app: c_gender,client/profile_tab.dart
+Get a Bigger Loan,Yongera ku Limit Yo,Ongeza Kiwango Chako,android app: increase_your_limit,client/loans_screens.dart
 Go back,,,,client/offer_screen.dart
 Go back and refresh to see whether your answer was received.,,,,client/offer_screen.dart
-"Hello, {name}",,,,client/client_home.dart eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
+"Hello, {name}",,,,eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
+Help,Obuyambi,Msaada,android app: help,client/client_home.dart client/help_tab.dart
 Hide password,,,,eso/add_startup_screen.dart ui/change_password_screen.dart ui/login_screen.dart
 Home,Awaka,Nyumbani,android app: home,client/client_home.dart
 How did you pay?,,,,client/pay_screen.dart
 HOW DID YOU TRAVEL?,,,,staff/trip_form_screen.dart
 How much do you want to borrow?,,,,client/apply_screen.dart
+How to Get a Bigger Loan,Engeri y’Okwongera ku Limit Yo,Jinsi ya Kuongeza Kiwango Chako,android app: how_to_increase_your_limit,client/loans_screens.dart
 I confirm the information and documents are correct.,,,,startup/startup_apply_screen.dart
 If you pay late,,,,client/offer_screen.dart
+Improve on your business income to stand a chance for a higher loan amount.,,,,client/loans_screens.dart
 Inactive,,,,startup/models.dart
-Interest,Amagoba,Riba,android app: interest,client/offer_screen.dart
+Increase your business income and keep good records in Books,,,,client/loans_screens.dart
+Interest,Amagoba,Riba,android app: interest,client/loans_screens.dart client/offer_screen.dart
 Interest total,,,,client/offer_screen.dart
 "It will be sent automatically when you are online. You can also tap ""Send now"" on the home screen.",,,,staff/trip_form_screen.dart
 Keep,,,,client/books_screen.dart staff/trips_screen.dart
+Keep your profile information up to date,Kuuma amawulire ga profayiro yo nga gali ku mulembe,,android app: keep_your_profile_information_up_to_date — Swahili there is not right for this; please translate,client/loans_screens.dart
 KEPT BY THE NSIMBI OFFICE,,,,client/profile_screen.dart startup/startup_contact_screen.dart
 Language,,,,ui/language_menu.dart
 Last application not approved,,,,staff/models.dart
 Last loan paid in full,,,,staff/models.dart
-Later,,,,client/books_screen.dart
-Loan #{id},,,,startup/startup_home.dart
+Later,,,,client/books_screen.dart client/client_home.dart
+Loading...,Kikyatikkirwa...,Inapakia...,android app: loading,client/client_home.dart
+Loan #{id},,,,client/loans_screens.dart startup/startup_home.dart
+Loan Amount,,,,client/loans_screens.dart
+LOAN AMOUNT,,,,client/loans_screens.dart
 Loan application follow-up,,,,staff/models.dart
 Loan application started,,,,staff/models.dart
-LOAN HISTORY,Ebyafaayo bya Loan,Historia ya Mikopo,"android app: loan_history (two versions there; the one without ""Yo"")",client/client_home.dart
-Loan limit,,,,client/client_home.dart client/credit_screen.dart
+Loan balance,,,,client/client_home.dart client/profile_tab.dart
+Loan Details,Ebikwata ku Loan,Maelezo ya Mkopo,android app: loan_details,client/loans_screens.dart
+Loan Fully Paid,Loan Esasuddwa Yonna,Mkopo Umelipwa Kikamilifu,android app: loan_fully_paid,client/client_home.dart client/loans_screens.dart
+Loan History,Ebyafaayo bya Loan,Historia ya Mikopo,android app: loan_history,client/loans_screens.dart
+Loan limit,,,,client/credit_screen.dart client/loans_screens.dart client/profile_tab.dart
+Loan offer,,,,client/client_home.dart
 Loan officer,,,,staff/staff_home.dart
 Loan period,Ebbanga lya Loan,Muda wa Mkopo,android app: loan_period,client/offer_screen.dart startup/startup_apply_screen.dart
-LOANS,,,,startup/startup_home.dart
+Loan status,,,,client/profile_tab.dart
+Loan status:,,,,client/loans_screens.dart
+Loan Summary,,,,client/loans_screens.dart client/profile_tab.dart
+Loans,Loan,Mikopo,android app: loans,client/client_home.dart
+LOANS,Loan,Mikopo,android app: loans,startup/startup_home.dart
 Local Purchase Order (LPO),,,,startup/models.dart
-Location / village,,,,client/profile_screen.dart
+Location / village,,,,client/profile_screen.dart client/profile_tab.dart
 Log a trip,,,,staff/staff_home.dart staff/trip_form_screen.dart
 Log a trip to them,,,,staff/my_clients_screen.dart
 Log another trip,,,,staff/trip_form_screen.dart
+Log out,Fuluma,Toka,android app: logout,ui/brand.dart
+Log out?,Oyagala kufuluma?,Unataka kutoka?,android app: logout_confirm_title,ui/brand.dart
+Login to your Account,Yingira mu account yo,Ingia kwenye Akaunti yako,android app: login,ui/login_screen.dart
 LPO financing,,,,startup/models.dart
 Make plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
 Meeting with an ESO,,,,staff/models.dart
@@ -214,12 +260,13 @@ Mobile Money,Mobile Money,Pesa ya Simu,android app: mobile_money,client/models.d
 Money in,Ssente eziyingira,Pesa zilizoingia,android app: money_in,client/books_screen.dart
 Money out,Ssente eziyifuluma,Pesa zilizotoka,android app: money_out,client/books_screen.dart
 Month,Omwezi,Mwezi,android app: reports_month,client/books_screen.dart
+Monthly Installment,Okusasula kwa Buli Mwezi,Malipo ya Kila Mwezi,android app: monthly_installment,client/loans_screens.dart
 More information requested,,,,client/models.dart
-My books,,,,client/client_home.dart
 My clients,,,,staff/my_clients_screen.dart staff/staff_home.dart
-My details,,,,client/client_home.dart client/profile_screen.dart startup/startup_contact_screen.dart startup/startup_home.dart
+My details,,,,client/profile_screen.dart startup/startup_contact_screen.dart startup/startup_home.dart
+My loan,Limit ya Loan Yo,Kiwango Chako cha Mkopo,android app: your_loan_limit,client/client_home.dart client/loans_screens.dart
 My trips,,,,staff/staff_home.dart staff/trips_screen.dart
-Name,,,,client/profile_screen.dart
+Name,,,,client/profile_screen.dart client/profile_tab.dart
 Name on the account,,,,eso/add_startup_screen.dart
 "Name, business, place or phone",,,,staff/my_clients_screen.dart
 National ID of the founder / CEO,,,,startup/models.dart
@@ -227,16 +274,20 @@ Needs fixing,,,,ui/common.dart
 New client or startup recruited,,,,staff/models.dart
 New password,,,,ui/change_password_screen.dart
 Next month,,,,staff/trips_screen.dart
+Next of Kin,Omuntu Ow’okumpi,,android app: next_of_kin — Swahili there is not right for this; please translate,client/profile_tab.dart
 NEXT OF KIN,Omuntu Ow’okumpi,Wapendwa,"android app: next_of_kin — Swahili there means ""loved ones"": please check",client/profile_screen.dart
+Next Payment,Okusasula Okuddako,Malipo Yanayofuata,android app: next_payment,client/loans_screens.dart
 Next week,,,,staff/plan_screen.dart
+No active loan,,,,client/client_home.dart client/loans_screens.dart
 No activity chosen,,,,staff/plan_edit_screen.dart
 No clients are assigned to you yet.,,,,staff/my_clients_screen.dart
 No clients match.,,,,staff/my_clients_screen.dart
 No connection to the server. Check your internet and try again.,,,,api/api_client.dart
 No current loan,,,,client/models.dart
 No loan,,,,staff/models.dart
+No Loan History Found,Tewali byafaayo bya loan bizuuliddwa,Hakuna historia ya mkopo,android app: no_loan_history_found,client/loans_screens.dart
 No loans are open for applications right now. Please try again later.,,,,client/apply_screen.dart
-No loans yet.,,,,client/client_home.dart startup/startup_home.dart
+No loans yet.,,,,startup/startup_home.dart
 No matching clients or startups.,,,,staff/subject_picker.dart
 No place,,,,staff/plan_edit_screen.dart
 "No plan for this week yet. Tap ""Make plan"" to add the places and people you will visit.",,,,staff/plan_screen.dart
@@ -259,15 +310,18 @@ Nothing recorded yet.,,,,client/books_screen.dart
 "Nothing was heard. Try again, or type it.",,,,client/books_screen.dart
 "Nothing was heard. {language} speech may not be available on this phone: try English, or type it.",,,,client/books_screen.dart
 Nsimbi field work,,,,staff/staff_home.dart
+Number copied: {number},,,,client/help_tab.dart
 Number copied: {phone},,,,staff/my_clients_screen.dart
 Number of employees,,,,eso/add_startup_screen.dart
 Numbers only.,,,,client/models.dart startup/models.dart
-Offer accepted,,,,client/offer_screen.dart
+Offer accepted,,,,client/client_home.dart client/offer_screen.dart
 "Offer accepted, payout pending",,,,staff/models.dart
 Offer declined,,,,client/models.dart client/offer_screen.dart
 Offer made – we will contact you,,,,startup/models.dart
+Offer ready,,,,client/loans_screens.dart
 "Offer sent, waiting for their answer",,,,staff/models.dart
 Offer waiting for your answer,,,,client/models.dart
+Office Address:,Endagiriro y’Ofiisi:,Anwani ya Ofisi:,android app: office_address,client/help_tab.dart
 Office asked for more information,,,,staff/models.dart
 "ON THIS PHONE, NOT YET SAVED",,,,staff/trips_screen.dart
 Optional.,,,,startup/models.dart
@@ -276,8 +330,10 @@ Optional: certificate of incorporation or business name registration.,,,,startup
 Other,,,,client/models.dart staff/models.dart
 Our team will review it. The founder can sign in once it is approved.,,,,eso/add_startup_screen.dart
 Outcome,,,,staff/trip_form_screen.dart
-Overdue,,,,client/models.dart staff/my_clients_screen.dart
+Outstanding,,,,client/loans_screens.dart
+Overdue,,,,client/loans_screens.dart client/models.dart staff/my_clients_screen.dart
 Overdue ({count}),,,,staff/my_clients_screen.dart
+Overdue - please pay,,,,client/client_home.dart
 Owes {amount},,,,staff/models.dart
 Owes {amount} · due {date},,,,staff/models.dart
 Owing,,,,staff/my_clients_screen.dart
@@ -285,16 +341,22 @@ Owing ({count}),,,,staff/my_clients_screen.dart
 Own vehicle (fuel),,,,staff/models.dart
 Paid in full,,,,client/models.dart
 Paid so far {amount},,,,startup/startup_home.dart
-Password,Password,Nenosiri,android app: password,eso/add_startup_screen.dart ui/login_screen.dart
+Password,Password,Nenosiri,android app: password,eso/add_startup_screen.dart
+Password is required,,,,ui/login_screen.dart
 Past week,,,,staff/plan_screen.dart
-Pay loan,,,,client/client_home.dart client/pay_screen.dart startup/startup_home.dart
+Pay loan,,,,client/pay_screen.dart startup/startup_home.dart
+Pay Now,Sasula Kati,Lipa Sasa,android app: pay_now,client/client_home.dart client/loans_screens.dart
 Payment sent for review,,,,client/pay_screen.dart
 Payment slip,,,,client/pay_screen.dart
 PAYMENTS,,,,startup/startup_home.dart
 PDF statements can be uploaded on the Nsimbi website.,,,,client/credit_screen.dart
+Pending,,,,client/loans_screens.dart
+Pending approval,,,,client/loans_screens.dart
 Pending sync,,,,staff/trip_form_screen.dart ui/common.dart
+Period,Ebbanga,Muda,android app: period,client/loans_screens.dart
+Personal Information,Amawulire Go Ag’obuntu,Taarifa Binafsi,android app: personal_information,client/profile_tab.dart
 Phone,,,,eso/add_startup_screen.dart
-Phone number,Ennamba y’Essimu,Namba ya Simu,android app: phone_number,client/profile_screen.dart startup/startup_contact_screen.dart
+Phone number,Ennamba y’Essimu,Namba ya Simu,android app: phone_number,client/profile_screen.dart client/profile_tab.dart startup/startup_contact_screen.dart
 Photo added: {name},,,,client/photo_field.dart
 Photo of the {document},,,,startup/startup_apply_screen.dart
 Place,,,,staff/plan_edit_screen.dart staff/trip_form_screen.dart
@@ -304,35 +366,46 @@ Planned: {item},,,,staff/trip_form_screen.dart staff/trips_screen.dart
 Please check the amount.,,,,client/apply_screen.dart
 Please check the highlighted fields.,,,,client/pay_screen.dart client/profile_screen.dart eso/add_startup_screen.dart staff/trip_form_screen.dart startup/startup_apply_screen.dart startup/startup_contact_screen.dart ui/change_password_screen.dart
 Please check the highlighted lines.,,,,client/books_screen.dart
+Please clear your active loan before applying again.,,,,client/client_home.dart
 Please confirm the information is correct.,,,,startup/startup_apply_screen.dart
 Please fix the items marked in red.,,,,staff/plan_edit_screen.dart
 Please sign in again.,,,,api/api_client.dart
 Previous month,,,,staff/trips_screen.dart
 Previous week,,,,staff/plan_screen.dart
+Principal Amount,Ssente Ezakopeddwa,Kiasi Kikuu,android app: principal_amount,client/loans_screens.dart
 Processing fee,,,,client/offer_screen.dart
 Processing fee {amount},,,,client/apply_screen.dart
+Profile,Profayiro,Profaili,android app: profile,client/client_home.dart client/profile_tab.dart
 Profit,,,,client/books_screen.dart
 Proof you may borrow for this business,,,,startup/models.dart
 Purpose (optional),,,,staff/trip_form_screen.dart
 Quantity (optional),,,,client/books_screen.dart
+Quick Actions,Ebikolebwa Amangu,Vitendo Haraka,android app: quick_actions,client/client_home.dart
 RAISE YOUR SCORE,,,,client/credit_screen.dart
 RECENT ENTRIES,,,,client/books_screen.dart
+Record sales & expenses by voice,,,,client/client_home.dart
 Recruiting new clients,,,,staff/models.dart
 "Refresh the home screen before trying again: if it shows your application being reviewed, it was received.",,,,client/apply_screen.dart
 Register a startup,,,,eso/add_startup_screen.dart eso/eso_home.dart
 Register startup,,,,eso/add_startup_screen.dart
 Registered {date},,,,eso/eso_home.dart
 Registration number (optional),,,,eso/add_startup_screen.dart
+Relationship,,,,client/profile_tab.dart
 "Relationship, e.g. sister",,,,client/profile_screen.dart
 Remove,,,,staff/plan_edit_screen.dart staff/trips_screen.dart
 Remove client or startup,,,,staff/plan_edit_screen.dart staff/trip_form_screen.dart
 Remove photo,,,,client/photo_field.dart startup/startup_apply_screen.dart
 Remove this trip?,,,,staff/trips_screen.dart
+Repay your loans on time to build a good credit history,Sasula loan zo mu budde okuzimba ebyafaayo bya credit ebirungi,Lipa Mikopo Yako Kwa Wakati Ili Kujenga Historia Nzuri ya Mikopo,android app: repay_your_loans_on_time_to_build_a_good_credit_history,client/loans_screens.dart
+Repayment,Okusasula,Malipo,android app: repayment,client/client_home.dart
 Repayment collected or confirmed,,,,staff/models.dart
+Repayment Details,Ebikwata ku Kusasula,Maelezo ya Malipo,android app: repayment_details,client/loans_screens.dart
 Repayment follow-up,,,,staff/models.dart
+Repayment History,Ebyafaayo by’Okusasula,Historia ya Malipo,android app: repayment_history,client/client_home.dart
+Repayment Progress,Enkulaakulana y’Okusasula,Maendeleo ya Malipo,android app: repayment_progress,client/loans_screens.dart
 Repayments,,,,client/offer_screen.dart
 Reports,Lipoota,Ripoti,android app: reports,client/books_screen.dart
-Retry,Ddamu ogezeeko,Jaribu tena,android app: voice_retry,client/apply_screen.dart client/books_screen.dart client/client_home.dart client/credit_screen.dart eso/eso_home.dart staff/my_clients_screen.dart staff/plan_screen.dart staff/trips_screen.dart startup/startup_home.dart
+Retry,Ddamu ogezeeko,Jaribu tena,android app: voice_retry,client/apply_screen.dart client/books_screen.dart client/client_home.dart client/credit_screen.dart client/loans_screens.dart client/profile_tab.dart eso/eso_home.dart staff/my_clients_screen.dart staff/plan_screen.dart staff/trips_screen.dart startup/startup_home.dart
 Sale,Kutunda,Mauzo,android app: sale,client/models.dart
 Sales (money in),,,,client/books_screen.dart
 Save,,,,client/books_screen.dart client/profile_screen.dart startup/startup_contact_screen.dart
@@ -346,7 +419,8 @@ Say briefly what the business does.,,,,startup/models.dart
 "Say what you sold, bought or spent",,,,client/books_screen.dart
 Search your clients and startups,,,,staff/subject_picker.dart
 Sector / what you sell,,,,eso/add_startup_screen.dart
-See your offer of {amount},,,,client/client_home.dart
+See all your past payments,,,,client/client_home.dart
+Select your language,Londa olulimi lwo,Chagua Lugha Yako,android app: select_your_language,ui/login_screen.dart
 Send application,,,,client/apply_screen.dart startup/startup_apply_screen.dart
 Send now,,,,staff/staff_home.dart staff/trips_screen.dart
 Send payment for review,,,,client/pay_screen.dart
@@ -354,17 +428,17 @@ Sent to you,,,,client/offer_screen.dart
 Show more,,,,client/books_screen.dart staff/my_clients_screen.dart staff/trips_screen.dart
 Show password,,,,eso/add_startup_screen.dart ui/change_password_screen.dart ui/login_screen.dart
 Sign in,,,,ui/login_screen.dart
-Sign out,,,,client/client_home.dart eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
+Sign out,,,,eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
 SIGN-IN FOR THE FOUNDER,,,,eso/add_startup_screen.dart
 Something went wrong on the server. Please try again.,,,,api/api_client.dart
 Something went wrong. Please try again.,Wabaddewo ensobi. Ddamu ogezeeko.,Hitilafu imetokea. Tafadhali jaribu tena.,android app: something_went_wrong_please_try_again,ui/common.dart
 Speak,,,,client/books_screen.dart
+Speak to record,Yogera owandiike,Zungumza kurekodi,android app: speak_to_record,client/client_home.dart
 Special hire,,,,staff/models.dart
 Speech could not be started. Please type it.,,,,client/books_screen.dart
 Spent on travel,,,,staff/trips_screen.dart
 "Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.",,,,client/apply_screen.dart
 Standard loan,,,,startup/models.dart
-Started {date},,,,client/client_home.dart
 Startup,,,,staff/models.dart staff/trips_screen.dart startup/startup_contact_screen.dart
 Startup registered,,,,eso/add_startup_screen.dart
 Startup visit,,,,staff/models.dart
@@ -372,12 +446,17 @@ Stay signed in,,,,staff/staff_home.dart
 Stock bought,,,,client/books_screen.dart client/models.dart
 Supplier,,,,startup/startup_apply_screen.dart
 Supplier invoice or pro-forma,,,,startup/models.dart
+Surcharge,,,,client/loans_screens.dart
 Take or choose a photo of the document.,,,,client/credit_screen.dart
 Take photo,,,,client/photo_field.dart
+Tap Apply to accept or reject,,,,client/client_home.dart
+Tap to check,,,,client/client_home.dart
+Tap to improve,Nyiga okulongoosa,Gusa Kuboresha,android app: tap_to_improve,client/client_home.dart
 Target (optional),,,,staff/plan_edit_screen.dart
 Target: {target},,,,staff/plan_edit_screen.dart staff/plan_screen.dart
 Taxi (matatu),,,,staff/models.dart
 Tell us how much you need and for how long. We review every application and contact you with an offer.,,,,startup/startup_apply_screen.dart
+Thank you for your timely repayment!,Webale okusasula mu budde!,Asante kwa Kulipa kwa Wakati!,android app: thank_you_for_your_timely_repayment,client/loans_screens.dart
 That is more than your balance of {amount}.,,,,client/models.dart
 The amount must be at most {amount}.,,,,staff/trip_form_screen.dart
 THE BUSINESS,,,,eso/add_startup_screen.dart
@@ -413,8 +492,11 @@ This week's plan,,,,staff/staff_home.dart
 Time of the trip,,,,staff/trip_form_screen.dart
 "To change these or your bank details, contact the Nsimbi office.",,,,startup/startup_contact_screen.dart
 "To change these, contact your loan officer or the Nsimbi office.",,,,client/profile_screen.dart
+"To change your name, NIN, business or bank details, contact your loan officer or the Nsimbi office.",,,,client/profile_tab.dart
 Today,Leero,Leo,android app: books_today,client/books_screen.dart
 TODAY'S PLAN,,,,staff/trip_form_screen.dart
+Total,,,,client/loans_screens.dart
+Total Repayable,Omugatte Gw’Okusasula,Jumla ya Kulipwa,android app: total_repayable,client/loans_screens.dart
 "Town, street or market",,,,eso/add_startup_screen.dart
 Training or group meeting,,,,staff/models.dart
 Training or meeting held,,,,staff/models.dart
@@ -426,25 +508,32 @@ Trips not sent yet,,,,staff/staff_home.dart
 Trips older than {days} days cannot be logged here. Tell your supervisor.,,,,staff/trip_form_screen.dart
 Type of loan,,,,startup/startup_apply_screen.dart
 Type the new password again,,,,ui/change_password_screen.dart
+Under review,,,,client/loans_screens.dart
 "Unit, e.g. bags",,,,client/books_screen.dart
 Up to {count} photos.,,,,startup/startup_apply_screen.dart
+Upcoming Repayments,Okusasula Okugenda Okujja,Malipo Yanayokuja,android app: upcoming_repayments,client/client_home.dart
 Upload,Teeka,Pakia,android app: upload_records,client/credit_screen.dart
 URA TIN (optional),,,,eso/add_startup_screen.dart
 URA TIN certificate,,,,startup/models.dart
 URSB registration certificate,,,,startup/models.dart
 "Use 3 to 60 letters, numbers, dots, dashes or underscores.",,,,startup/models.dart
 Use instalment {amount},,,,client/pay_screen.dart
-Username,,,,eso/add_startup_screen.dart
+Username,Erinya ly’okukozesa,Jina la Mtumiaji,android app: username,eso/add_startup_screen.dart
+View offer,,,,client/client_home.dart
 Waiting for approval,,,,startup/models.dart
+Waiting for confirmation: {amount},,,,client/client_home.dart
 Waiting for review,,,,startup/startup_home.dart
 Walked,,,,staff/models.dart
 We buy the machine or equipment for the business. Attach the invoice or pro-forma from the supplier.,,,,startup/models.dart
 We can lend you,,,,client/offer_screen.dart
+We can offer you {amount}. Open it to accept or reject.,,,,client/client_home.dart
 We will review it and send you an offer.,,,,client/apply_screen.dart
 We will review your application and contact you.,,,,startup/startup_apply_screen.dart
+We're here to help you,,,,client/help_tab.dart
 Week,Wiiki,Wiki,android app: reports_week,client/books_screen.dart
 Week of {week},,,,staff/plan_edit_screen.dart
 Weekly plan,,,,staff/plan_screen.dart
+"Welcome, {name}",,,,client/client_home.dart
 What,,,,client/books_screen.dart
 "What did you sell, buy or spend?",,,,client/books_screen.dart
 "What does the business do, and what would financing help it achieve?",,,,eso/add_startup_screen.dart
@@ -465,9 +554,12 @@ You are offline. Trips you log are kept on this phone and sent when you are back
 You asked for {amount},,,,client/offer_screen.dart
 You can also sign in with this number,,,,client/profile_screen.dart
 You can have one application or loan at a time.,,,,client/apply_screen.dart
+You haven't taken any loans yet. Apply for a loan to get started!,Tonnafuna loan yonna. Saba loan okutandika!,Bado Hujapokea Mikopo. Omba Mkopo Kuanza!,android app: you_haven_t_taken_any_loans_yet_napply_for_a_loan_to_get_started,client/loans_screens.dart
 You repay in total,,,,client/offer_screen.dart
 "You stay signed in on this phone. Use the new password next time you sign in, here and on the website.",,,,ui/change_password_screen.dart
+You will need to sign in again to use the app.,Ojja kwetaaga okuddamu okuyingira okukozesa app.,Utahitaji kuingia tena ili kutumia programu.,android app: logout_confirm_message,ui/brand.dart
 You will receive {received} and repay {repay}.,,,,client/offer_screen.dart
+Your application,,,,client/client_home.dart
 Your application is being reviewed. Your offer will appear here.,,,,client/client_home.dart
 "Your application may or may not have been received. Pull down on the home screen to refresh: if it shows there, do not send it again.",,,,startup/startup_apply_screen.dart
 Your changes were not saved; the saved plan is shown below.,,,,staff/plan_edit_screen.dart
@@ -478,7 +570,8 @@ Your entries are not saved yet. Try again.,,,,client/books_screen.dart
 Your loan is being sent to you.,,,,client/offer_screen.dart
 Your loan limit is {amount},,,,client/apply_screen.dart
 Your loan offer,,,,client/offer_screen.dart
-Your member details are not available in the app yet. Please contact the Nsimbi office.,,,,client/client_home.dart
+Your loan offer is ready,,,,client/client_home.dart
+Your member details are not available in the app yet. Please contact the Nsimbi office.,,,,client/client_home.dart client/profile_tab.dart
 "Your password may or may not have been changed. If your old password stops working, use the new one.",,,,ui/change_password_screen.dart
 Your password was changed. Use the new one next time you sign in.,,,,ui/change_password_screen.dart
 "Your payment may or may not have been received. Pull down on the home screen to refresh: if it shows as waiting for review, do not send it again.",,,,client/pay_screen.dart
@@ -486,12 +579,15 @@ Your photos could not be opened. Allow photo access for Nsimbi Impact in your ph
 Your session has ended. Please sign in again.,,,,auth/auth_controller.dart
 Your startup is waiting for approval by our team. You can apply for a loan once it is approved.,,,,startup/startup_home.dart
 YOUR STARTUPS,,,,eso/eso_home.dart
+{amount} / month,,,,client/client_home.dart
+{amount} / week,,,,client/client_home.dart
 {amount} already sent and waiting for review,,,,client/pay_screen.dart
 {amount} at the end of the loan,,,,client/models.dart
 {amount} at the end of {term},,,,client/models.dart
-{amount} sent and waiting for a loan officer to check,,,,client/client_home.dart
+{amount} sent and waiting for a loan officer to check,,,,client/loans_screens.dart
 {amount} sent and waiting for our team to check,,,,startup/startup_home.dart
 {amount} to {place} will be removed from this phone. It was never saved on the server.,,,,staff/trips_screen.dart
+{count} days,,,,client/loans_screens.dart
 {count} entries,,,,client/books_screen.dart
 {count} entries saved to your books.,,,,client/books_screen.dart
 "{count} payments of {amount}, one each day",,,,client/models.dart
@@ -501,8 +597,9 @@ YOUR STARTUPS,,,,eso/eso_home.dart
 {count} trips,,,,staff/plan_screen.dart
 {count} trips are pending sync.,,,,staff/staff_home.dart
 {count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.,,,,staff/staff_home.dart
+{count} weeks,,,,client/loans_screens.dart
 {days} days overdue · {amount},,,,staff/models.dart
-{months} months,,,,startup/startup_home.dart
+{months} months,,,,client/loans_screens.dart startup/startup_home.dart
 {months} months · {rate}% interest,,,,startup/models.dart
 {product} allows at most {amount}.,,,,client/models.dart
 {product} starts at {amount}.,,,,client/models.dart

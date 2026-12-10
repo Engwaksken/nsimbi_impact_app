@@ -46,15 +46,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Empowering Women in Business'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('language-menu')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('language-lg')));
     await tester.pumpAndSettle();
     expect(find.text('Okuyamba Abakazi mu Busuubuzi'), findsOneWidget);
     expect(rig.languageStore.code, 'lg');
 
-    await tester.tap(find.byKey(const Key('language-menu')));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('language-sw')));
     await tester.pumpAndSettle();
     expect(find.text('Kuwawezesha Wanawake Katika Biashara'), findsOneWidget);

@@ -57,6 +57,17 @@ Future<void> scrollTo(WidgetTester tester, Finder target, String listKey) async 
   await tester.pumpAndSettle();
 }
 
+/// Taps something on the member home, scrolling to it first (the home is
+/// taller than the test screen, and the bottom bar covers its foot).
+Future<void> tapHome(WidgetTester tester, String key) async {
+  await scrollTo(tester, find.byKey(Key(key)), 'client-home-list');
+  // Bring it to the middle, clear of the bottom bar.
+  Scrollable.ensureVisible(tester.element(find.byKey(Key(key))), alignment: 0.5);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('rules', () {
     test('shillings parse with or without commas', () {
@@ -109,10 +120,14 @@ void main() {
 
   group('home actions', () {
     testWidgets('active loan: pay, not apply; pending payments shown', (tester) async {
-      await openClient(tester, _client('OUTSTANDING', balance: 180000, pending: 60000));
+      final rig = await openClient(tester, _client('OUTSTANDING', balance: 180000, pending: 60000));
       expect(find.byKey(const Key('action-pay')), findsOneWidget);
-      expect(find.byKey(const Key('action-apply')), findsNothing);
-      expect(find.textContaining('UGX 60,000 sent and waiting'), findsOneWidget);
+      expect(find.text('UGX 180,000'), findsOneWidget);
+      expect(find.text('Waiting for confirmation: UGX 60,000'), findsOneWidget);
+      // Apply is always on the home, as in the existing app, but explains instead of opening.
+      await tapHome(tester, 'action-apply');
+      expect(find.textContaining('clear your active loan'), findsOneWidget);
+      expect(rig.backend.sent('get_loan_terms'), isEmpty);
     });
 
     testWidgets('no loan: apply only', (tester) async {
@@ -122,11 +137,12 @@ void main() {
     });
 
     testWidgets('pending application: no balance, no pay, no apply', (tester) async {
-      await openClient(tester, _client('PENDING', balance: 210000));
+      final rig = await openClient(tester, _client('PENDING', balance: 210000));
       expect(find.byKey(const Key('action-pay')), findsNothing);
-      expect(find.byKey(const Key('action-apply')), findsNothing);
       expect(find.textContaining('Balance'), findsNothing);
+      await tapHome(tester, 'action-apply');
       expect(find.textContaining('being reviewed'), findsWidgets);
+      expect(rig.backend.sent('get_loan_terms'), isEmpty);
     });
 
     testWidgets('client never sees staff navigation', (tester) async {
@@ -140,8 +156,7 @@ void main() {
   group('pay loan', () {
     testWidgets('slip is required before anything is sent', (tester) async {
       final rig = await openClient(tester, _client('OUTSTANDING', balance: 180000));
-      await tester.tap(find.byKey(const Key('action-pay')));
-      await tester.pumpAndSettle();
+      await tapHome(tester, 'action-pay');
       await tester.enterText(find.byKey(const Key('pay-amount')), '60000');
       await scrollTo(tester, find.byKey(const Key('pay-send')), 'pay-form-list');
       await tester.tap(find.byKey(const Key('pay-send')));
@@ -158,8 +173,7 @@ void main() {
               'payment_status': 'PENDING',
             });
       });
-      await tester.tap(find.byKey(const Key('action-pay')));
-      await tester.pumpAndSettle();
+      await tapHome(tester, 'action-pay');
       await tester.tap(find.text('Use instalment UGX 60,000'));
       await tester.tap(find.byKey(const Key('pay-method-bank_transfer')));
       await tester.enterText(find.byKey(const Key('pay-reference')), 'TX123');
@@ -189,8 +203,7 @@ void main() {
 
     testWidgets('lost connection says the payment may have arrived', (tester) async {
       final rig = await openClient(tester, _client('OUTSTANDING', balance: 180000));
-      await tester.tap(find.byKey(const Key('action-pay')));
-      await tester.pumpAndSettle();
+      await tapHome(tester, 'action-pay');
       await tester.enterText(find.byKey(const Key('pay-amount')), '50000');
       await scrollTo(tester, find.byKey(const Key('photo-camera')), 'pay-form-list');
       await tester.tap(find.byKey(const Key('photo-camera')));
@@ -212,8 +225,7 @@ void main() {
         b.handlers['get_loan_terms'] = (_) => FakeBackend.ok({'products': [_product], 'fee_note': 'A fee is taken.'});
         b.handlers['request_loan'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Application sent. We will review it.'});
       });
-      await tester.tap(find.byKey(const Key('action-apply')));
-      await tester.pumpAndSettle();
+      await tapHome(tester, 'action-apply');
       expect(find.text('Business Loan'), findsOneWidget);
       await tester.enterText(find.byKey(const Key('apply-amount')), '20000');
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
@@ -236,8 +248,7 @@ void main() {
         b.handlers['get_loan_terms'] = (_) => FakeBackend.ok({'products': [_product]});
         b.handlers['request_loan'] = (_) => FakeBackend.json(422, {'status': 'error', 'message': 'Your loan application is still being reviewed.'});
       });
-      await tester.tap(find.byKey(const Key('action-apply')));
-      await tester.pumpAndSettle();
+      await tapHome(tester, 'action-apply');
       await tester.enterText(find.byKey(const Key('apply-amount')), '100000');
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
@@ -256,7 +267,8 @@ void main() {
       final rig = await openClient(tester, _client('OFFERED', offer: offer), setup: (b) {
         b.handlers['respond_loan_offer'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Offer accepted.'});
       });
-      await tester.tap(find.byKey(const Key('action-offer')));
+      // The offer pops up on the home, as in the existing app.
+      await tester.tap(find.byKey(const Key('offer-dialog-open')));
       await tester.pumpAndSettle();
       expect(find.text('UGX 300,000'), findsOneWidget);
       expect(find.text('You asked for UGX 400,000'), findsOneWidget);
@@ -434,8 +446,7 @@ void main() {
             });
         b.handlers['upload_credit_evidence'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Received. Staff will check it.'});
       });
-      await tester.tap(find.byKey(const Key('tab-credit')));
-      await tester.pumpAndSettle();
+      await tapHome(tester, 'tab-credit');
       expect(find.text('6.5 / 10'), findsOneWidget);
       expect(find.textContaining('Too blurry'), findsOneWidget);
 
@@ -474,6 +485,8 @@ void main() {
       final rig = await openClient(tester, withContact(), setup: (b) {
         b.handlers['update_client_contact'] = (req) => FakeBackend.ok(Map<String, dynamic>.from(req.body)..remove('action'));
       });
+      await tester.tap(find.byKey(const Key('tab-profile')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('action-profile')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('profile-location')), 'Kireka');
@@ -489,7 +502,7 @@ void main() {
       expect(body['location'], 'Kireka');
       expect(body['phone'], '0772123456');
       expect(rig.backend.sent('update_client'), isEmpty);
-      expect(find.text('My details'), findsOneWidget, reason: 'back on home, whose button says My details');
+      expect(find.byKey(const Key('profile-tab-list')), findsOneWidget, reason: 'back on the profile tab');
       expect(rig.backend.sent('get_client').length, 2);
     });
 
@@ -500,6 +513,8 @@ void main() {
               'errors': {'email': 'Another account uses this email address.'},
             });
       });
+      await tester.tap(find.byKey(const Key('tab-profile')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('action-profile')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('profile-phone')), '12');
@@ -524,6 +539,8 @@ void main() {
 
   testWidgets('my details: an older server without the action gets a plain message', (tester) async {
     await openClient(tester, {..._client('NONE'), 'phone': '0772123456'});
+    await tester.tap(find.byKey(const Key('tab-profile')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('action-profile')));
     await tester.pumpAndSettle();
     await scrollTo(tester, find.byKey(const Key('profile-save')), 'profile-list');

@@ -119,8 +119,8 @@ that file.
 
 - iOS has not been built or run. That needs a Mac with Xcode (`flutter build
   ios`). Set the bundle ID and signing team in Xcode first.
-- English only. The existing app also has Luganda and Swahili, and its
-  translations and voice prompts need to be carried over.
+- Most Luganda and Kiswahili phrases wait for a translator (32 of 344 are
+  done, reused from the existing app). See `docs/translations.md`.
 - Voice entry on iOS (needs Apple's Speech framework and a Mac).
 - The iOS app icon is still Flutter's default (the Android icon is the Nsimbi
   icon from the existing app). iOS needs a 1024 px square source image.

@@ -49,6 +49,9 @@ class LanguageController extends ChangeNotifier {
 
 AppLanguage _current = AppLanguage.en;
 
+/// The chosen language, for code without a [LanguageController] at hand.
+AppLanguage get currentLanguage => _current;
+
 /// Translates [english] into the chosen language. `{name}` placeholders are
 /// filled from [args] after translating, so translators keep them as they are.
 String t(String english, [Map<String, Object?> args = const {}]) {

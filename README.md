@@ -55,6 +55,21 @@ sees the welcome screen ("What you can do", **Click Here**) before the home;
 opening the app with a saved sign-in goes straight to the home. The old
 app's "no internet" stop on the splash is left out: officers work offline.
 
+## Voice guide
+
+As in the existing app, a speaker button turns on spoken help (off until
+tapped; remembered on the phone). It is on the sign-in screen (green), the
+consent, sign-up, welcome, home and pay screens. When on, each sign-in and
+sign-up field says what it wants as it is tapped, the consent buttons
+speak, and the welcome, home and pay screens say what they are for. The
+recordings are the existing app's (`assets/audio`, 67 clips, 3 MB), in the
+chosen language where one was recorded, otherwise English; Swahili now
+uses the Swahili clips the old app recorded but never played. To refresh
+them run `python tool/audio_clips.py <nsimbi-android>/app/src/main/res/raw`:
+it converts the 32-bit float WAVs (which some phones cannot play) to 16-bit,
+gives the MP3s named .wav their real type, and writes `lib/audio/clips.dart`.
+Uses the `audioplayers` package.
+
 ## Sign up (new members)
 
 **Sign Up** on the sign-in screen opens the data consent, as in the existing

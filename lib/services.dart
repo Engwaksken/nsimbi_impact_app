@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'api/api_client.dart';
+import 'audio/voice_guide.dart';
 import 'auth/auth_controller.dart';
 import 'auth/first_run.dart';
 import 'client/client_api.dart';
@@ -23,6 +24,7 @@ class Services {
     LanguageController? language,
     PhoneDialer? dialer,
     FirstRunController? firstRun,
+    VoiceGuide? voice,
   }) : outreach = OutreachApi(api),
        language = language ?? LanguageController(),
        client = ClientApi(api),
@@ -31,7 +33,8 @@ class Services {
        photos = photos ?? DevicePhotoSource(),
        speech = speech ?? DeviceSpeechInput(),
        dialer = dialer ?? DevicePhoneDialer(),
-       firstRun = firstRun ?? (FirstRunController(MemoryFirstRunStore())..introSeen = true);
+       firstRun = firstRun ?? (FirstRunController(MemoryFirstRunStore())..introSeen = true),
+       voice = voice ?? VoiceGuide(SilentClipPlayer());
 
   final ApiClient api;
   final AuthController auth;
@@ -45,6 +48,7 @@ class Services {
   final LanguageController language;
   final PhoneDialer dialer;
   final FirstRunController firstRun;
+  final VoiceGuide voice;
 }
 
 class ServicesScope extends InheritedWidget {

@@ -4,8 +4,8 @@
 /// Kiswahili. Key: the English phrase; value: the translation.
 const swahili = <String, String>{
   'Account Security': 'Usalama wa Akaunti',
-  'Amount Paid': 'Kiasi Kilicholipwa',
   'Amount paid': 'Kiasi Kilicholipwa',
+  'Amount Paid': 'Kiasi Kilicholipwa',
   'Apply for a loan': 'Omba Mkopo',
   'Balance Remaining': 'Salio Lililosalia',
   'Books': 'Vitabu',
@@ -16,6 +16,7 @@ const swahili = <String, String>{
   'Call': 'Piga Simu',
   'Cancel': 'Ghairi',
   'Click Here': 'Bonyeza Hapa',
+  'Click on the above Icon to Listen': 'Gusa Ikoni Hapo Juu Kusikiliza',
   'Confirm your password': 'Thibitisha Nenosiri Lako',
   'Contacts:': 'Mawasiliano:',
   'Create new Account': 'Unda Akaunti Mpya',

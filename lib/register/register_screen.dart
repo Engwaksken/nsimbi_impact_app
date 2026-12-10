@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../audio/speaker_button.dart';
 import '../client/photo_field.dart';
 import '../client/photo_source.dart';
 import '../l10n/l10n.dart';
@@ -223,7 +224,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _text(String f, String label, {IconData? icon, TextInputType? keyboard, String? helper, String? prefix, TextCapitalization caps = TextCapitalization.words}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 12),
-        child: TextField(
+        child: SpokenField(
+          prompt: f,
+          child: TextField(
           key: Key('reg-$f'),
           controller: _c[f],
           enabled: !_sending,
@@ -239,11 +242,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
           onChanged: (_) => setState(() => _errors.remove(f)),
         ),
+        ),
       );
 
   Widget _dropdown(String f, String label, List<String> items, {IconData? icon}) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: DropdownButtonFormField<String>(
+    child: SpokenTap(
+      prompt: f,
+      child: DropdownButtonFormField<String>(
       key: Key('reg-$f'),
       initialValue: _choice[f],
       isExpanded: true,
@@ -255,6 +261,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               if (v != null) _choice[f] = v;
               _errors.remove(f);
             }),
+    ),
     ),
   );
 
@@ -305,7 +312,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Widget _photo(String f, String label, {String? hint, bool front = false}) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
-    child: PhotoField(
+    child: SpokenTap(
+      prompt: f,
+      child: PhotoField(
       key: Key('reg-photo-$f'),
       keyPrefix: '$f-',
       label: label,
@@ -320,6 +329,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _errors.remove(f);
       }),
     ),
+    ),
   );
 
   List<Widget> _stepFields(RegisterOptions o) => switch (_step) {
@@ -329,7 +339,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _text('lname', t('Last name'), icon: Icons.person_outline),
         _text('username', t('Username'), icon: Icons.alternate_email, caps: TextCapitalization.none, helper: t('You can sign in with this')),
         _dropdown('gender', t('Gender'), o.genders, icon: Icons.wc),
-        Padding(
+        SpokenField(prompt: 'dob', child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: TextField(
             key: const Key('reg-dob'),
@@ -344,7 +354,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             onChanged: (_) => setState(() => _errors.remove('dob')),
           ),
-        ),
+        )),
         _text('phone', t('Phone number'), icon: Icons.phone_outlined, keyboard: TextInputType.phone, helper: t('e.g. 0772 123456'), caps: TextCapitalization.none),
         _text('email', t('Email (optional)'), icon: Icons.email_outlined, keyboard: TextInputType.emailAddress, caps: TextCapitalization.none),
       ]),
@@ -354,7 +364,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _text('business_name', t('What is your Business Name?')),
         _dropdown('business_type', t('Business sector'), o.businessTypes),
         _text('location', t('In which village or town is your business?'), icon: Icons.location_on_outlined),
-        Padding(
+        SpokenField(prompt: 'district', child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: DistrictField(
             controller: _c['district']!,
@@ -364,7 +374,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             enabled: !_sending,
             onChanged: () => setState(() => _errors.remove('district')),
           ),
-        ),
+        )),
         _dropdown('business_period', t('How long has the business run?'), o.businessPeriods),
       ]),
       _card(t('Business income'), Icons.payments_outlined, [
@@ -390,7 +400,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _photo('license', t('Trading licence (optional)')),
       ]),
       _card(t('Account Security'), Icons.lock_outline, [
-        Padding(
+        SpokenField(prompt: 'password', child: Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: TextField(
             key: const Key('reg-password'),
@@ -411,15 +421,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             onChanged: (_) => setState(() => _errors.remove('password')),
           ),
-        ),
-        TextField(
+        )),
+        SpokenField(prompt: 'confirm', child: TextField(
           key: const Key('reg-confirm'),
           controller: _confirm,
           enabled: !_sending,
           obscureText: _hidePassword,
           decoration: InputDecoration(labelText: t('Confirm your password'), prefixIcon: const Icon(Icons.lock_outline), errorText: _errors['confirm']),
           onChanged: (_) => setState(() => _errors.remove('confirm')),
-        ),
+        )),
       ]),
     ],
   };
@@ -439,6 +449,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           title: Text(titles[_step]),
           centerTitle: true,
           leading: IconButton(tooltip: t('Back'), icon: const Icon(Icons.arrow_back), onPressed: _back),
+          actions: const [SpeakerButton(intro: 'register')],
         ),
         body: Stack(
           children: [

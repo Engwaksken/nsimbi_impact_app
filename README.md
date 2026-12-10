@@ -54,6 +54,10 @@ need a connection. Nothing is shown as done until the server confirms it.
   (`confirm_book_entries`) or discards. Today / week / month totals, recent
   entries with delete, and week or month reports. Typed only: voice entry
   needs a speech package that has not been approved.
+- **My details:** clients change their phone, email, district, location and
+  next of kin (`update_client_contact`). Name, NIN and business details are
+  shown but kept by the office, because the loan limit is worked out from
+  them. This action needs the backend from `nsimbi-loans` main deployed.
 - **Credit:** score, loan limit, and photo uploads of a mobile money
   statement, utility bill or business records (`upload_credit_evidence`).
   PDFs are uploaded on the website.
@@ -105,7 +109,7 @@ that file.
   ios`). Set the bundle ID and signing team in Xcode first.
 - English only. The existing app also has Luganda and Swahili, and its
   translations and voice prompts need to be carried over.
-- Client features not carried over yet: voice entry for books, editing the
-  profile (`update_client`).
+- Client features not carried over yet: voice entry for books.
+- The iOS app icon is still Flutter's default (the Android icon is the Nsimbi
+  icon from the existing app). iOS needs a 1024 px square source image.
 - Startup and ESO features wait for agreement on what each may do and see.
-- The launcher icon is still Flutter's default.

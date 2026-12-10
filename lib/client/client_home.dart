@@ -12,6 +12,7 @@ import 'credit_screen.dart';
 import 'models.dart';
 import 'offer_screen.dart';
 import 'pay_screen.dart';
+import 'profile_screen.dart';
 
 /// Client (member) experience: loan summary and actions, books, and credit.
 /// Every request is answered for the signed-in client only; the server takes
@@ -130,8 +131,21 @@ class _LoansTabState extends State<LoansTab> {
         key: const Key('client-home-list'),
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Hello, ${widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}',
-              key: const Key('client-greeting'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          Row(
+            children: [
+              Expanded(
+                child: Text('Hello, ${widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}',
+                    key: const Key('client-greeting'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+              ),
+              if (c != null)
+                TextButton.icon(
+                  key: const Key('action-profile'),
+                  onPressed: () => _open(ProfileScreen(client: c)),
+                  icon: const Icon(Icons.person_outline),
+                  label: const Text('My details'),
+                ),
+            ],
+          ),
           const SizedBox(height: 16),
           if (_error != null) MessageBox(text: _error!, action: TextButton(onPressed: _load, child: const Text('Retry'))),
           if (_noProfile)

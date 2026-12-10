@@ -55,6 +55,12 @@ class ClientApi {
     return asString(res['message']);
   }
 
+  /// Saves contact details only (update_client_contact). The server leaves
+  /// the name, NIN, business figures, score and limit alone. Returns the
+  /// saved values.
+  Future<Map<String, dynamic>> updateContact(Map<String, String> fields) async =>
+      asMap((await api.call('update_client_contact', fields))['data']);
+
   Future<CreditInfo> creditInfo() async => CreditInfo.fromJson(asMap((await api.call('get_credit_evidence'))['data']));
 
   Future<String> uploadCreditDoc({required String docType, required PickedPhoto photo}) async {

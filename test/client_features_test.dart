@@ -47,8 +47,13 @@ Future<TestRig> openClient(WidgetTester tester, Map<String, dynamic> client, {vo
 }
 
 Future<void> scrollTo(WidgetTester tester, Finder target, String listKey) async {
+  // Close the keyboard, as a person would, so the focused field stops pulling itself into view.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   await tester.scrollUntilVisible(target, 200,
       scrollable: find.descendant(of: find.byKey(Key(listKey)), matching: find.byType(Scrollable)).first);
+  // Built and on screen: now bring it fully into view.
+  await tester.ensureVisible(target);
   await tester.pumpAndSettle();
 }
 
@@ -398,6 +403,84 @@ void main() {
       await tester.pumpAndSettle();
       expect(rig.backend.sent('get_credit_evidence').length, 2, reason: 'list reloads after upload');
     });
+  });
+
+  group('my details', () {
+    Map<String, dynamic> withContact() => {
+          ..._client('NONE'),
+          'lname': 'K', 'phone': '0772123456', 'email': 'amina@example.test', 'district': 'Wakiso', 'location': 'Nansana',
+          'nok_name': 'Sara', 'nok_tel': '0701000000', 'nok_rel': 'Sister', 'nin': 'CM900', 'business_name': 'Amina Shop', 'business_type': 'retail',
+        };
+
+    testWidgets('sends contact fields only, never name, NIN or business', (tester) async {
+      final rig = await openClient(tester, withContact(), setup: (b) {
+        b.handlers['update_client_contact'] = (req) => FakeBackend.ok(Map<String, dynamic>.from(req.body)..remove('action'));
+      });
+      await tester.tap(find.byKey(const Key('action-profile')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('profile-location')), 'Kireka');
+      await scrollTo(tester, find.text('CM900'), 'profile-list');
+      expect(find.text('CM900'), findsOneWidget, reason: 'NIN shown read-only');
+      expect(find.byKey(const Key('profile-nin')), findsNothing);
+      await scrollTo(tester, find.byKey(const Key('profile-save')), 'profile-list');
+      await tester.tap(find.byKey(const Key('profile-save')));
+      await tester.pumpAndSettle();
+
+      final body = rig.backend.sent('update_client_contact').single.body;
+      expect(body.keys.toSet(), {'action', ...contactFields});
+      expect(body['location'], 'Kireka');
+      expect(body['phone'], '0772123456');
+      expect(rig.backend.sent('update_client'), isEmpty);
+      expect(find.text('My details'), findsOneWidget, reason: 'back on home, whose button says My details');
+      expect(rig.backend.sent('get_client').length, 2);
+    });
+
+    testWidgets('checks the phone first and shows server field errors', (tester) async {
+      final rig = await openClient(tester, withContact(), setup: (b) {
+        b.handlers['update_client_contact'] = (_) => FakeBackend.json(422, {
+              'status': 'error', 'message': 'Please check the highlighted fields.',
+              'errors': {'email': 'Another account uses this email address.'},
+            });
+      });
+      await tester.tap(find.byKey(const Key('action-profile')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('profile-phone')), '12');
+      await scrollTo(tester, find.byKey(const Key('profile-save')), 'profile-list');
+      await tester.tap(find.byKey(const Key('profile-save')));
+      await tester.pumpAndSettle();
+      expect(rig.backend.sent('update_client_contact'), isEmpty);
+      await tester.scrollUntilVisible(find.textContaining('valid phone number'), -200,
+          scrollable: find.descendant(of: find.byKey(const Key('profile-list')), matching: find.byType(Scrollable)).first);
+      expect(find.textContaining('valid phone number'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('profile-phone')), '0772 123 456');
+      await scrollTo(tester, find.byKey(const Key('profile-save')), 'profile-list');
+      await tester.tap(find.byKey(const Key('profile-save')));
+      await tester.pumpAndSettle();
+      expect(rig.backend.sent('update_client_contact'), hasLength(1));
+      await tester.scrollUntilVisible(find.text('Another account uses this email address.'), -200,
+          scrollable: find.descendant(of: find.byKey(const Key('profile-list')), matching: find.byType(Scrollable)).first);
+      expect(find.text('Another account uses this email address.'), findsOneWidget);
+    });
+  });
+
+  testWidgets('my details: an older server without the action gets a plain message', (tester) async {
+    await openClient(tester, {..._client('NONE'), 'phone': '0772123456'});
+    await tester.tap(find.byKey(const Key('action-profile')));
+    await tester.pumpAndSettle();
+    await scrollTo(tester, find.byKey(const Key('profile-save')), 'profile-list');
+    await tester.tap(find.byKey(const Key('profile-save')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('not available yet'), -200,
+        scrollable: find.descendant(of: find.byKey(const Key('profile-list')), matching: find.byType(Scrollable)).first);
+    expect(find.textContaining('not available yet'), findsOneWidget);
+  });
+
+  test('contact validation', () {
+    expect(validateContact({'phone': '+256 772 123456'}), isEmpty);
+    expect(validateContact({'phone': ''}), contains('phone'));
+    expect(validateContact({'phone': '0772123456', 'email': 'nope'}), contains('email'));
+    expect(validateContact({'phone': '0772123456', 'nok_tel': 'abc'}), contains('nok_tel'));
   });
 
   test('uploads are allowed longer than normal calls', () {

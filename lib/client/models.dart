@@ -352,3 +352,33 @@ class BookReport {
   int get expenses => asDouble(_byType['expenses']).round();
   List<Map<String, dynamic>> get topItems => asMapList(j['top_items']);
 }
+
+/* ---------------------------------------------------------- profile ---- */
+
+/// The contact fields a client may change in the app.
+const contactFields = ['phone', 'email', 'district', 'location', 'nok_name', 'nok_tel', 'nok_rel'];
+
+/// A phone number as sign-in accepts it: 9 to 15 digits, optional +.
+bool looksLikePhone(String v) {
+  final t = v.trim();
+  if (!RegExp(r'^\+?[\d\s().-]+$').hasMatch(t)) return false;
+  final digits = t.replaceAll(RegExp(r'\D'), '').length;
+  return digits >= 9 && digits <= 15;
+}
+
+Map<String, String> validateContact(Map<String, String> v) {
+  final errors = <String, String>{};
+  final phone = v['phone']?.trim() ?? '';
+  if (phone.isEmpty) {
+    errors['phone'] = 'Enter your phone number.';
+  } else if (!looksLikePhone(phone)) {
+    errors['phone'] = 'Enter a valid phone number, e.g. 0772 123456.';
+  }
+  final email = v['email']?.trim() ?? '';
+  if (email.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+    errors['email'] = 'Enter a valid email address, or leave it empty.';
+  }
+  final nokTel = v['nok_tel']?.trim() ?? '';
+  if (nokTel.isNotEmpty && !looksLikePhone(nokTel)) errors['nok_tel'] = 'Enter a valid phone number, or leave it empty.';
+  return errors;
+}

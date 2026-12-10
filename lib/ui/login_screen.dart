@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
+import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
@@ -133,6 +134,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontSize: 13,
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  const SpeakerButton.fab(),
+                  const SizedBox(height: 4),
+                  Text(
+                    t('Click on the above Icon to Listen'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Brand.onBlueMuted, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -171,7 +180,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 MessageBox(text: _error!),
                                 const SizedBox(height: 16),
                               ],
-                              TextFormField(
+                              SpokenField(
+                                prompt: 'login_username',
+                                child: TextFormField(
                                 key: const Key('login-field'),
                                 controller: _login,
                                 decoration: InputDecoration(
@@ -189,8 +200,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                       )
                                     : null,
                               ),
+                              ),
                               const SizedBox(height: 14),
-                              TextFormField(
+                              SpokenField(
+                                prompt: 'login_password',
+                                child: TextFormField(
                                 key: const Key('password-field'),
                                 controller: _password,
                                 obscureText: _hidePassword,
@@ -217,6 +231,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 validator: (v) => (v ?? '').trim().isEmpty
                                     ? t('Password is required')
                                     : null,
+                              ),
                               ),
                               const SizedBox(height: 24),
                               FilledButton(

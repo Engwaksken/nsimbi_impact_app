@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../audio/speaker_button.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
@@ -103,7 +105,7 @@ class _PayScreenState extends State<PayScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Pay loan'))),
+      appBar: AppBar(title: Text(t('Pay loan')), actions: const [SpeakerButton(intro: 'loan_payment')]),
       body: ListView(
         key: const Key('pay-form-list'),
         padding: const EdgeInsets.all(20),

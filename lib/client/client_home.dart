@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../services.dart';
 import '../staff/models.dart' show ugx, parseDate, shortDate;
 import '../theme.dart';
+import '../audio/speaker_button.dart';
 import '../ui/brand.dart';
 import '../ui/change_password_screen.dart';
 import '../ui/common.dart';
@@ -292,7 +293,9 @@ class _HomeTabState extends State<HomeTab> {
         final name = widget.user.fname.isNotEmpty
             ? widget.user.fname
             : widget.user.displayName;
-        return RefreshIndicator(
+        return PromptOnOpen(
+          prompt: 'services',
+          child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
             key: const Key('client-home-list'),
@@ -314,6 +317,7 @@ class _HomeTabState extends State<HomeTab> {
                             ),
                           ),
                         ),
+                        const SpeakerButton(intro: 'services'),
                         const LanguageMenu(color: Colors.white),
                         const ChangePasswordButton(color: Colors.white),
                       ],
@@ -415,6 +419,7 @@ class _HomeTabState extends State<HomeTab> {
               ),
             ],
           ),
+        ),
         );
       },
     );

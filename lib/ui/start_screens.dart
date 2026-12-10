@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
 import 'brand.dart';
+import '../audio/speaker_button.dart';
 
 /// The splash of the existing app (activity_main), shown while the saved
 /// sign-in is checked.
@@ -125,7 +126,9 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
     const divider = Divider(height: 1, indent: 66, color: Brand.line);
-    return Scaffold(
+    return PromptOnOpen(
+      prompt: 'welcome',
+      child: Scaffold(
       key: const Key('welcome'),
       body: Column(
         children: [
@@ -137,7 +140,13 @@ class WelcomeScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
                   child: Column(
                     children: [
-                      const BrandEyebrow('NsimbiImpact'),
+                      const Row(
+                        children: [
+                          SizedBox(width: 48),
+                          Expanded(child: Center(child: BrandEyebrow('NsimbiImpact'))),
+                          SpeakerButton(intro: 'welcome'),
+                        ],
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         user.fname.isEmpty ? t('Welcome!') : t('Welcome, {name}', {'name': user.fname}),
@@ -200,6 +209,7 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

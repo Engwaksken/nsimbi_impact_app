@@ -38,8 +38,8 @@ All,,,,staff/my_clients_screen.dart
 All ({count}),,,,staff/my_clients_screen.dart
 Already a member? Log in,,,,register/register_screen.dart
 Amount,,,,client/books_screen.dart
-Amount Paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,client/loans_screens.dart
 Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
+Amount Paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,client/loans_screens.dart
 Amount you need,,,,startup/startup_apply_screen.dart
 Amount you paid,,,,client/pay_screen.dart
 Application being reviewed,,,,client/models.dart staff/models.dart
@@ -110,6 +110,7 @@ Choose photo,,,,client/photo_field.dart
 Choose the type of loan.,,,,startup/models.dart
 Cleared,,,,client/loans_screens.dart
 Click Here,Nyiga Wano,Bonyeza Hapa,android app: click_here,ui/start_screens.dart
+Click on the above Icon to Listen,Nyiga ku kabonero akali wagulu okuwulira,Gusa Ikoni Hapo Juu Kusikiliza,android app: click_on_above,ui/login_screen.dart
 Client,,,,staff/models.dart staff/trips_screen.dart
 Client or startup (optional),,,,staff/plan_edit_screen.dart
 Client visit,,,,staff/models.dart
@@ -128,8 +129,8 @@ Could not send.,,,,staff/trips_screen.dart
 Create new Account,Gulawo akawunti empya,Unda Akaunti Mpya,android app: create_new_account,register/register_screen.dart
 Create the founder's sign-in details and share them with the founder. They can change the password after signing in.,,,,eso/add_startup_screen.dart
 Credit history and payment behavior,Ebyafaayo bya credit n’engeri gy’osasulamu,Historia ya Mikopo na Tabia ya Malipo,android app: credit_history_and_payment_behavior,register/consent_screen.dart
-Credit Score,Credit Score,,android app: credit_score_ — Swahili there is not right for this; please translate,client/client_home.dart
 Credit score,Credit Score,Historia ya Mikopo,"android app: credit_score_ — Swahili there means ""loan history"": please check",client/client_home.dart client/credit_screen.dart
+Credit Score,Credit Score,,android app: credit_score_ — Swahili there is not right for this; please translate,client/client_home.dart
 Current loan,,,,startup/startup_home.dart
 Current password,,,,ui/change_password_screen.dart
 Data Consent Inform,Ffoomu yo okukiriza okufuna ebikukwatako,Ridhaa ya Data,android app: data_consent_inform,register/consent_screen.dart
@@ -218,8 +219,8 @@ Fix and send trip,,,,staff/trip_form_screen.dart
 Flexible repayment options,Enkola z’okusasula ezigenda n’embeera yo,Chaguzi Rahisi za Malipo,android app: flexible_repayment_options,ui/start_screens.dart
 "For example a board resolution or letter of authority signed by the directors, or the company form / business registration showing the founder as director, partner or owner.",,,,startup/models.dart
 "For more information, feel free to talk to us",,,,client/help_tab.dart
-FOUNDER / CEO,,,,eso/add_startup_screen.dart
 Founder / CEO,,,,startup/startup_contact_screen.dart
+FOUNDER / CEO,,,,eso/add_startup_screen.dart
 Founder / CEO NIN,,,,eso/add_startup_screen.dart
 From the mobile money message or bank slip,,,,client/pay_screen.dart
 Full name,Amannya Amujjuvu,Jina Kamili,android app: full_name,eso/add_startup_screen.dart
@@ -267,8 +268,8 @@ Last name is required,,,,register/register_api.dart
 Later,,,,client/books_screen.dart client/client_home.dart
 Loading...,Kikyatikkirwa...,Inapakia...,android app: loading,client/client_home.dart ui/start_screens.dart
 Loan #{id},,,,client/loans_screens.dart startup/startup_home.dart
-LOAN AMOUNT,,,,client/loans_screens.dart
 Loan Amount,,,,client/loans_screens.dart
+LOAN AMOUNT,,,,client/loans_screens.dart
 Loan application follow-up,,,,staff/models.dart
 Loan application started,,,,staff/models.dart
 Loan balance,,,,client/client_home.dart client/profile_tab.dart
@@ -581,6 +582,8 @@ Trips,,,,staff/trips_screen.dart
 Trips logged and money spent this month,,,,staff/staff_home.dart
 Trips not sent yet,,,,staff/staff_home.dart
 Trips older than {days} days cannot be logged here. Tell your supervisor.,,,,staff/trip_form_screen.dart
+Turn off the voice guide,,,,audio/speaker_button.dart
+Turn on the voice guide,,,,audio/speaker_button.dart
 Type of loan,,,,startup/startup_apply_screen.dart
 Type the new password again,,,,ui/change_password_screen.dart
 Under review,,,,client/loans_screens.dart

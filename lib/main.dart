@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'audio/voice_guide.dart';
 import 'auth/auth_controller.dart';
 import 'auth/first_run.dart';
 import 'auth/session_store.dart';
@@ -19,11 +20,13 @@ Future<void> main() async {
     trips: TripQueue(FileQueueStorage()),
     language: LanguageController(FileLanguageStore()),
     firstRun: FirstRunController(FileFirstRunStore()),
+    voice: VoiceGuide(DeviceClipPlayer(), FileSpeakerStore()),
   );
   // Read the language first so the first screen already shows in it.
   await services.language.load();
   services.trips.load();
   services.firstRun.load();
+  services.voice.load();
   services.auth.start(minimumSplash: const Duration(milliseconds: 1200));
   runApp(NsimbiApp(services: services));
 }

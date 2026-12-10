@@ -227,7 +227,7 @@ void main() {
 
     final fields = {
       'fname': 'Contract', 'lname': 'Test', 'username': 'reg_test_contract', 'gender': 'Female', 'dob': '15-06-1990',
-      'phone': '+256772000111', 'business_name': 'Shop', 'business_type': o.businessTypes.first, 'location': 'Nansana',
+      'phone': '+256772900417', 'business_name': 'Shop', 'business_type': o.businessTypes.first, 'location': 'Nansana',
       'district': 'Wakiso', 'business_period': o.businessPeriods.first, 'amount_last': o.revenueRanges.first,
       'amount_this': o.revenueRanges.first, 'nok_name': 'Sara', 'nok_tel': '+256701000000', 'nok_rel': 'Sister',
       'nin': 'CM12345678ABCD', 'password': 'short12',

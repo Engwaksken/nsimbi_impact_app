@@ -8,6 +8,7 @@ import 'services.dart';
 import 'staff/staff_home.dart';
 import 'startup/startup_home.dart';
 import 'theme.dart';
+import 'ui/account_actions.dart';
 import 'ui/info_screen.dart';
 import 'ui/login_screen.dart';
 import 'ui/start_screens.dart';
@@ -61,39 +62,70 @@ class _NsimbiAppState extends State<NsimbiApp> {
 
 /// Opens the experience for the signed-in account's audience. Staff-only
 /// screens are reachable only from [StaffHome], which only officers get.
-class AudienceRouter extends StatelessWidget {
+///
+/// The screens live in their own [Navigator]. The phone's back button
+/// reaches only the app's outer navigator, so it is passed on here: it goes
+/// back one screen, and closes the app only when there is nothing to go back
+/// to (home screens ask first, see BackToExit).
+class AudienceRouter extends StatefulWidget {
   const AudienceRouter({super.key});
+
+  @override
+  State<AudienceRouter> createState() => _AudienceRouterState();
+}
+
+class _AudienceRouterState extends State<AudienceRouter> {
+  String? _navFor;
+  GlobalKey<NavigatorState> _nav = GlobalKey<NavigatorState>();
+
+  Future<void> _back() async {
+    final nav = _nav.currentState;
+    if (nav != null && await nav.maybePop()) return;
+    await BackToExit.exitApp();
+  }
 
   @override
   Widget build(BuildContext context) {
     final services = ServicesScope.of(context);
     final auth = services.auth;
     final firstRun = services.firstRun;
-    return ListenableBuilder(
-      listenable: Listenable.merge([auth, firstRun]),
-      builder: (context, _) {
-        final user = auth.user;
-        final Widget screen = switch (auth.status) {
-          AuthStatus.starting => const SplashScreen(),
-          AuthStatus.signedOut when firstRun.introSeen == null => const SplashScreen(),
-          AuthStatus.signedOut when firstRun.introSeen == false => const IntroScreen(),
-          AuthStatus.signedOut => const LoginScreen(),
-          AuthStatus.signedIn => switch (user!.audience) {
-              Audience.staff => StaffHome(key: ValueKey('staff-${user.id}'), user: user),
-              Audience.client when auth.welcomePending => WelcomeScreen(user: user),
-              Audience.client => ClientHome(key: ValueKey('client-${user.id}'), user: user),
-              Audience.startup => StartupHome(key: ValueKey('startup-${user.id}'), user: user),
-              Audience.eso => EsoHome(key: ValueKey('eso-${user.id}'), user: user),
-              _ => InfoScreen(key: ValueKey('info-${user.id}'), user: user),
-            },
-        };
-        // A new sign-in or sign-out drops any screens opened on top.
-        return Navigator(
-          key: ValueKey('${auth.status}-${user?.id}'),
-          onDidRemovePage: (_) {},
-          pages: [MaterialPage(child: screen)],
-        );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
       },
+      child: ListenableBuilder(
+        listenable: Listenable.merge([auth, firstRun]),
+        builder: (context, _) {
+          final user = auth.user;
+          final Widget screen = switch (auth.status) {
+            AuthStatus.starting => const SplashScreen(),
+            AuthStatus.signedOut when firstRun.introSeen == null => const SplashScreen(),
+            AuthStatus.signedOut when firstRun.introSeen == false => const IntroScreen(),
+            AuthStatus.signedOut => const LoginScreen(),
+            AuthStatus.signedIn => switch (user!.audience) {
+                Audience.staff => StaffHome(key: ValueKey('staff-${user.id}'), user: user),
+                Audience.client when auth.welcomePending => WelcomeScreen(user: user),
+                Audience.client => ClientHome(key: ValueKey('client-${user.id}'), user: user),
+                Audience.startup => StartupHome(key: ValueKey('startup-${user.id}'), user: user),
+                Audience.eso => EsoHome(key: ValueKey('eso-${user.id}'), user: user),
+                _ => InfoScreen(key: ValueKey('info-${user.id}'), user: user),
+              },
+          };
+          // A new sign-in or sign-out drops any screens opened on top: a new
+          // navigator (with a new key) each time.
+          final navFor = '${auth.status}-${user?.id}';
+          if (navFor != _navFor) {
+            _navFor = navFor;
+            _nav = GlobalKey<NavigatorState>(debugLabel: navFor);
+          }
+          return Navigator(
+            key: _nav,
+            onDidRemovePage: (_) {},
+            pages: [MaterialPage(child: screen)],
+          );
+        },
+      ),
     );
   }
 }

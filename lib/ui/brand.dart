@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../l10n/l10n.dart';
 import '../theme.dart';
 
 /// Visual pieces of the existing Android app (res/drawable, res/values/styles),
@@ -321,42 +320,5 @@ class MenuRow extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-/// The red "Log out" button, with the old app's confirmation.
-class LogoutButton extends StatelessWidget {
-  const LogoutButton({super.key, required this.onConfirmed});
-  final VoidCallback onConfirmed;
-
-  @override
-  Widget build(BuildContext context) => FilledButton(
-    key: const Key('logout'),
-    style: FilledButton.styleFrom(
-      backgroundColor: const Color(0xFFF44336),
-      minimumSize: const Size.fromHeight(52),
-    ),
-    onPressed: () async {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(t('Log out?')),
-          content: Text(t('You will need to sign in again to use the app.')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: Text(t('Cancel')),
-            ),
-            TextButton(
-              key: const Key('logout-confirm'),
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(t('Log out')),
-            ),
-          ],
-        ),
-      );
-      if (ok == true) onConfirmed();
-    },
-    child: Text(t('Log out')),
   );
 }

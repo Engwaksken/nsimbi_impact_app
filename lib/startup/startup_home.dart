@@ -13,6 +13,7 @@ import 'models.dart';
 import 'startup_apply_screen.dart';
 import 'startup_contact_screen.dart';
 import '../ui/change_password_screen.dart';
+import '../ui/account_actions.dart';
 
 /// Startup experience: its loans and repayments, paying with a slip, applying,
 /// and contact details. Everything is the signed-in startup's own; the server
@@ -60,48 +61,50 @@ class _StartupHomeState extends State<StartupHome> {
   @override
   Widget build(BuildContext context) {
     final d = _data;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nsimbi Impact'),
-        actions: [
-          const LanguageMenu(),
-          const ChangePasswordButton(),
-          IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          key: const Key('startup-home-list'),
-          padding: const EdgeInsets.all(20),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    d != null && d.companyName.isNotEmpty ? d.companyName : t('Hello, {name}', {'name': widget.user.displayName}),
-                    key: const Key('startup-greeting'),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                if (d != null)
-                  TextButton.icon(
-                    key: const Key('action-startup-contact'),
-                    onPressed: () => _open(StartupContactScreen(data: d)),
-                    icon: const Icon(Icons.person_outline),
-                    label: Text(t('My details')),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            if (_error != null)
-              MessageBox(
-                text: _error!,
-                action: TextButton(onPressed: _load, child: Text(t('Retry'))),
-              ),
-            if (_loading && d == null) const Loading(),
-            if (d != null) ..._body(d),
+    return BackToExit(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Nsimbi Impact'),
+          actions: [
+            const LanguageMenu(),
+            const ChangePasswordButton(),
+            const LogoutAction(),
           ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(
+            key: const Key('startup-home-list'),
+            padding: const EdgeInsets.all(20),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      d != null && d.companyName.isNotEmpty ? d.companyName : t('Hello, {name}', {'name': widget.user.displayName}),
+                      key: const Key('startup-greeting'),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  if (d != null)
+                    TextButton.icon(
+                      key: const Key('action-startup-contact'),
+                      onPressed: () => _open(StartupContactScreen(data: d)),
+                      icon: const Icon(Icons.person_outline),
+                      label: Text(t('My details')),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (_error != null)
+                MessageBox(
+                  text: _error!,
+                  action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+                ),
+              if (_loading && d == null) const Loading(),
+              if (d != null) ..._body(d),
+            ],
+          ),
         ),
       ),
     );

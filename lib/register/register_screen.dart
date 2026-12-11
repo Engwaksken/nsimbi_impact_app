@@ -67,7 +67,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _loadError = null);
     try {
       final o = await RegisterApi(ServicesScope.of(context).api).options();
-      if (mounted) setState(() => _options = o);
+      if (!mounted) return;
+      setState(() {
+        _options = o;
+        // Female is chosen to start with (most members are women); it can be changed.
+        if (o.genders.contains('Female')) _choice.putIfAbsent('gender', () => 'Female');
+      });
     } catch (e) {
       if (mounted) setState(() => _loadError = describeError(context, e));
     }

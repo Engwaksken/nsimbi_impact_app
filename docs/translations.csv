@@ -37,10 +37,11 @@ Address copied,,,,client/help_tab.dart
 "Admin and accountant work is done on the Nsimbi website, including officers' travel logs.",,,,ui/info_screen.dart
 All,,,,staff/my_clients_screen.dart
 All ({count}),,,,staff/my_clients_screen.dart
+All districts,Disitulikiti zonna,Wilaya zote,draft by Claude: please check with a speaker,ui/district_field.dart
 Already a member? Log in,,,,register/register_screen.dart
 Amount,,,,client/books_screen.dart
-Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
 Amount Paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,client/loans_screens.dart
+Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
 Amount you need,,,,startup/startup_apply_screen.dart
 Amount you paid,,,,client/pay_screen.dart
 Application being reviewed,,,,client/models.dart staff/models.dart
@@ -88,7 +89,7 @@ Business sector,,,,register/register_screen.dart
 Business type,Ekika ky’Obusuubuzi,Aina ya Biashara,android app: bus_type,client/profile_screen.dart client/profile_tab.dart
 Buyer who issued the LPO,,,,startup/startup_apply_screen.dart
 Call,Kuba Essimu,Piga Simu,android app: call,staff/my_clients_screen.dart
-Cancel,Sazaamu,Ghairi,android app: cancel,register/consent_screen.dart ui/brand.dart
+Cancel,Sazaamu,Ghairi,android app: cancel,register/consent_screen.dart ui/account_actions.dart
 Cash at office,,,,client/models.dart
 Change,,,,staff/trip_form_screen.dart
 Change password,,,,ui/change_password_screen.dart
@@ -113,6 +114,7 @@ Choose photo,,,,client/photo_field.dart
 Choose the type of loan.,,,,startup/models.dart
 Choose your business sector.,,Chagua sekta ya biashara yako.,"swahili: draft by Claude, please check",audio/prompts.dart
 Choose your date of birth.,,Chagua tarehe yako ya kuzaliwa.,"swahili: draft by Claude, please check",audio/prompts.dart
+Choose your district,Londa disitulikiti yo,Chagua wilaya yako,draft by Claude: please check with a speaker,ui/district_field.dart
 Choose your district.,,Chagua wilaya yako.,"swahili: draft by Claude, please check",audio/prompts.dart
 Choose your gender.,,Chagua jinsia yako.,"swahili: draft by Claude, please check",audio/prompts.dart
 Cleared,,,,client/loans_screens.dart
@@ -155,7 +157,7 @@ Declined the last offer,,,,staff/models.dart
 Delete,,,,client/books_screen.dart
 Delete this entry?,,,,client/books_screen.dart
 Discard,,,,client/books_screen.dart
-District,,,,client/profile_screen.dart client/profile_tab.dart ui/district_field.dart
+District,Disitulikiti,Wilaya,draft by Claude: please check with a speaker,client/profile_screen.dart client/profile_tab.dart ui/district_field.dart
 Document received. Staff will check it.,,,,client/credit_screen.dart
 DOCUMENTS,,,,eso/add_startup_screen.dart
 Documents & Security,Ebiwandiiko & Obukuumi,Nyaraka na Usalama,android app: documents_security,register/register_screen.dart
@@ -313,8 +315,8 @@ Log a trip,,,,staff/staff_home.dart staff/trip_form_screen.dart
 Log a trip to them,,,,staff/my_clients_screen.dart
 Log another trip,,,,staff/trip_form_screen.dart
 Log In,,,,register/register_screen.dart
-Log out,Fuluma,Toka,android app: logout,ui/brand.dart
-Log out?,Oyagala kufuluma?,Unataka kutoka?,android app: logout_confirm_title,ui/brand.dart
+Log out,Fuluma,Toka,android app: logout,ui/account_actions.dart
+Log out?,Oyagala kufuluma?,Unataka kutoka?,android app: logout_confirm_title,ui/account_actions.dart
 Login to your Account,Yingira mu account yo,Ingia kwenye Akaunti yako,android app: login,ui/login_screen.dart
 LPO financing,,,,startup/models.dart
 Make plan,,,,staff/plan_edit_screen.dart staff/plan_screen.dart
@@ -356,6 +358,7 @@ No clients are assigned to you yet.,,,,staff/my_clients_screen.dart
 No clients match.,,,,staff/my_clients_screen.dart
 No connection to the server. Check your internet and try again.,,,,api/api_client.dart
 No current loan,,,,client/models.dart
+No district matches.,Tewali disitulikiti efaanana.,Hakuna wilaya inayolingana.,draft by Claude: please check with a speaker,ui/district_field.dart
 No loan,,,,staff/models.dart
 No Loan History Found,Tewali byafaayo bya loan bizuuliddwa,Hakuna historia ya mkopo,android app: no_loan_history_found,client/loans_screens.dart
 No loans are open for applications right now. Please try again later.,,,,client/apply_screen.dart
@@ -455,6 +458,7 @@ Please select business type,,,,register/register_api.dart
 Please select district,,,,register/register_api.dart
 Please select gender,,,,register/register_api.dart
 Please sign in again.,,,,api/api_client.dart
+Press back again to exit,Nyiga emabega nate okufuluma,Bonyeza nyuma tena ili kutoka,draft by Claude: please check with a speaker,ui/account_actions.dart
 Previous month,,,,staff/trips_screen.dart
 Previous week,,,,staff/plan_screen.dart
 Principal Amount,Ssente Ezakopeddwa,Kiasi Kikuu,android app: principal_amount,client/loans_screens.dart
@@ -506,6 +510,7 @@ Saved on the server. Trips still on this phone are not counted.,,,,staff/trips_s
 Saved on this phone,,,,staff/trip_form_screen.dart
 Say briefly what the business does.,,,,startup/models.dart
 "Say what you sold, bought or spent",,,,client/books_screen.dart
+Search districts,Noonya disitulikiti,Tafuta wilaya,draft by Claude: please check with a speaker,ui/district_field.dart
 Search your clients and startups,,,,staff/subject_picker.dart
 Sector / what you sell,,,,eso/add_startup_screen.dart
 See all your past payments,,,,client/client_home.dart
@@ -518,7 +523,6 @@ Sent to you,,,,client/offer_screen.dart
 Show more,,,,client/books_screen.dart staff/my_clients_screen.dart staff/trips_screen.dart
 Show password,,,,eso/add_startup_screen.dart register/register_screen.dart ui/change_password_screen.dart ui/login_screen.dart
 Sign in,,,,ui/login_screen.dart
-Sign out,,,,eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
 Sign Up,Wewandiise,Jisajili,android app: register_now,ui/login_screen.dart
 SIGN-IN FOR THE FOUNDER,,,,eso/add_startup_screen.dart
 Something went wrong on the server. Please try again.,,,,api/api_client.dart
@@ -534,7 +538,6 @@ Standard loan,,,,startup/models.dart
 Startup,,,,staff/models.dart staff/trips_screen.dart startup/startup_contact_screen.dart
 Startup registered,,,,eso/add_startup_screen.dart
 Startup visit,,,,staff/models.dart
-Stay signed in,,,,staff/staff_home.dart
 Step {n} of 3,,,,register/register_screen.dart
 Stock bought,,,,client/books_screen.dart client/models.dart
 Submit Now,Weereza Kati,Wasilisha Sasa,android app: submit_f,register/register_screen.dart
@@ -613,11 +616,11 @@ Transaction ID (optional),,,,client/pay_screen.dart
 Trip saved,,,,staff/trip_form_screen.dart
 Trips,,,,staff/trips_screen.dart
 Trips logged and money spent this month,,,,staff/staff_home.dart
-Trips not sent yet,,,,staff/staff_home.dart
 Trips older than {days} days cannot be logged here. Tell your supervisor.,,,,staff/trip_form_screen.dart
 Turn off the voice guide,,,,audio/speaker_button.dart
 Turn on the voice guide,,,,audio/speaker_button.dart
 Type of loan,,,,startup/startup_apply_screen.dart
+Type or choose your district,Wandiika oba londa disitulikiti yo,Andika au chagua wilaya yako,draft by Claude: please check with a speaker,ui/district_field.dart
 Type the new password again,,,,ui/change_password_screen.dart
 Type the same password again.,,Andika nenosiri hilo hilo tena.,"swahili: draft by Claude, please check",audio/prompts.dart
 Under review,,,,client/loans_screens.dart
@@ -687,7 +690,7 @@ You in front of your business,,,,register/register_screen.dart
 You must be {min} to {max} years old.,,,,register/register_api.dart
 You repay in total,,,,client/offer_screen.dart
 "You stay signed in on this phone. Use the new password next time you sign in, here and on the website.",,,,ui/change_password_screen.dart
-You will need to sign in again to use the app.,Ojja kwetaaga okuddamu okuyingira okukozesa app.,Utahitaji kuingia tena ili kutumia programu.,android app: logout_confirm_message,ui/brand.dart
+You will need to sign in again to use the app.,Ojja kwetaaga okuddamu okuyingira okukozesa app.,Utahitaji kuingia tena ili kutumia programu.,android app: logout_confirm_message,ui/account_actions.dart
 You will receive {received} and repay {repay}.,,,,client/offer_screen.dart
 Your account has been created. You can now log in with your username and password.,,,,register/register_screen.dart
 Your account was probably created on the first try. Go back and sign in with your username and password.,,,,register/register_screen.dart
@@ -722,6 +725,7 @@ YOUR STARTUPS,,,,eso/eso_home.dart
 {amount} sent and waiting for our team to check,,,,startup/startup_home.dart
 {amount} to {place} will be removed from this phone. It was never saved on the server.,,,,staff/trips_screen.dart
 {count} days,,,,client/loans_screens.dart
+{count} districts,Disitulikiti {count},Wilaya {count},draft by Claude: please check with a speaker,ui/district_field.dart
 {count} entries,,,,client/books_screen.dart
 {count} entries saved to your books.,,,,client/books_screen.dart
 "{count} payments of {amount}, one each day",,,,client/models.dart

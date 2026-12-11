@@ -5,6 +5,7 @@ import 'package:nsimbi_impact/app.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
 import 'package:nsimbi_impact/auth/user.dart';
 import 'package:nsimbi_impact/client/help_tab.dart';
+import 'package:nsimbi_impact/ui/account_actions.dart';
 
 import 'client_features_test.dart' show scrollTo, tapHome;
 import 'fakes.dart';
@@ -227,14 +228,66 @@ void main() {
     );
   });
 
-  testWidgets('log out asks first', (tester) async {
+  testWidgets('log out is at the top of the home and asks first', (tester) async {
     final rig = await open(tester);
-    await tapHome(tester, 'logout');
+    final logout = find.byKey(const Key('logout'));
+    expect(logout, findsOneWidget);
+    expect(tester.getTopLeft(logout).dy, lessThan(120), reason: 'in the top bar, not at the bottom of the page');
+
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
     expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('logout-cancel')));
+    await tester.pumpAndSettle();
+    expect(rig.store.session, isNotNull, reason: 'cancel keeps you signed in');
+
+    await tester.tap(logout);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('logout-confirm')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sign-in')), findsOneWidget);
     expect(rig.store.session, isNull);
+  });
+
+  testWidgets("the phone's back button on an opened screen goes back, not out of the app", (tester) async {
+    var exits = 0;
+    final realExit = BackToExit.exitApp;
+    BackToExit.exitApp = () async => exits++;
+    addTearDown(() => BackToExit.exitApp = realExit);
+    await open(tester);
+
+    await tester.tap(find.byKey(const Key('change-password')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('client-greeting')), findsNothing);
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('client-greeting')), findsOneWidget);
+    expect(exits, 0);
+  });
+
+  testWidgets("the phone's back button goes to Home, then asks before closing the app", (tester) async {
+    var exits = 0;
+    final realExit = BackToExit.exitApp;
+    BackToExit.exitApp = () async => exits++;
+    addTearDown(() => BackToExit.exitApp = realExit);
+    await open(tester);
+
+    await tester.tap(find.byKey(const Key('tab-help')));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('client-greeting')), findsOneWidget, reason: 'back from a tab shows Home');
+    expect(exits, 0);
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300)); // the message slides in
+    expect(find.text('Press back again to exit'), findsOneWidget);
+    expect(exits, 0, reason: 'one press does not close the app');
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(exits, 1, reason: 'a second press soon after closes it');
   });
 
   testWidgets(

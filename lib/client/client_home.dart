@@ -20,6 +20,7 @@ import 'models.dart';
 import 'offer_screen.dart';
 import 'pay_screen.dart';
 import 'profile_tab.dart';
+import '../ui/account_actions.dart';
 
 /// The member's account and loans, loaded once and shared by the tabs.
 /// Every request is answered for the signed-in client only.
@@ -94,79 +95,87 @@ class _ClientHomeState extends State<ClientHome> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          HomeTab(
-            user: widget.user,
-            data: _data,
-            onTab: _go,
-            onSpeak: () {
-              _go(2);
-              // After Books is built, so it is listening for the request.
-              WidgetsBinding.instance.addPostFrameCallback(
-                (_) => _speak.value++,
-              );
-            },
-          ),
-          if (_visited.contains(1))
-            LoansTab(data: _data)
-          else
-            const SizedBox.shrink(),
-          // Books is built when first opened (or asked to listen), so signing in costs two requests.
-          if (_visited.contains(2))
-            Scaffold(
-              appBar: AppBar(title: Text(t('Books'))),
-              body: BooksTab(speakRequests: _speak),
-            )
-          else
-            const SizedBox.shrink(),
-          if (_visited.contains(3))
-            const HelpTab()
-          else
-            const SizedBox.shrink(),
-          if (_visited.contains(4))
-            ProfileTab(user: widget.user, data: _data)
-          else
-            const SizedBox.shrink(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _go,
-        destinations: [
-          NavigationDestination(
-            key: const Key('tab-home'),
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: t('Home'),
-          ),
-          NavigationDestination(
-            key: const Key('tab-loans'),
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: const Icon(Icons.account_balance_wallet),
-            label: t('Loans'),
-          ),
-          NavigationDestination(
-            key: const Key('tab-books'),
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book),
-            label: t('Books'),
-          ),
-          NavigationDestination(
-            key: const Key('tab-help'),
-            icon: const Icon(Icons.help_outline),
-            selectedIcon: const Icon(Icons.help),
-            label: t('Help'),
-          ),
-          NavigationDestination(
-            key: const Key('tab-profile'),
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
-            label: t('Profile'),
-          ),
-        ],
+    return BackToExit(
+      // Back on another tab goes to Home first.
+      onBack: () {
+        if (_tab == 0) return false;
+        _go(0);
+        return true;
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _tab,
+          children: [
+            HomeTab(
+              user: widget.user,
+              data: _data,
+              onTab: _go,
+              onSpeak: () {
+                _go(2);
+                // After Books is built, so it is listening for the request.
+                WidgetsBinding.instance.addPostFrameCallback(
+                  (_) => _speak.value++,
+                );
+              },
+            ),
+            if (_visited.contains(1))
+              LoansTab(data: _data)
+            else
+              const SizedBox.shrink(),
+            // Books is built when first opened (or asked to listen), so signing in costs two requests.
+            if (_visited.contains(2))
+              Scaffold(
+                appBar: AppBar(title: Text(t('Books'))),
+                body: BooksTab(speakRequests: _speak),
+              )
+            else
+              const SizedBox.shrink(),
+            if (_visited.contains(3))
+              const HelpTab()
+            else
+              const SizedBox.shrink(),
+            if (_visited.contains(4))
+              ProfileTab(user: widget.user, data: _data)
+            else
+              const SizedBox.shrink(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: _go,
+          destinations: [
+            NavigationDestination(
+              key: const Key('tab-home'),
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: t('Home'),
+            ),
+            NavigationDestination(
+              key: const Key('tab-loans'),
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              selectedIcon: const Icon(Icons.account_balance_wallet),
+              label: t('Loans'),
+            ),
+            NavigationDestination(
+              key: const Key('tab-books'),
+              icon: const Icon(Icons.menu_book_outlined),
+              selectedIcon: const Icon(Icons.menu_book),
+              label: t('Books'),
+            ),
+            NavigationDestination(
+              key: const Key('tab-help'),
+              icon: const Icon(Icons.help_outline),
+              selectedIcon: const Icon(Icons.help),
+              label: t('Help'),
+            ),
+            NavigationDestination(
+              key: const Key('tab-profile'),
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: t('Profile'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -320,6 +329,7 @@ class _HomeTabState extends State<HomeTab> {
                         const SpeakerButton(intro: 'services'),
                         const LanguageMenu(color: Colors.white),
                         const ChangePasswordButton(color: Colors.white),
+                        const LogoutAction(color: Colors.white),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -409,11 +419,7 @@ class _HomeTabState extends State<HomeTab> {
                         Expanded(child: _loanTile(c)),
                       ],
                     ),
-                    const SizedBox(height: 24),
-                    LogoutButton(
-                      onConfirmed: () =>
-                          ServicesScope.of(context).auth.signOut(),
-                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),

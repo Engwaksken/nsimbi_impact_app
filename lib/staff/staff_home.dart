@@ -12,6 +12,7 @@ import 'plan_screen.dart';
 import 'trip_form_screen.dart';
 import 'trips_screen.dart';
 import '../ui/change_password_screen.dart';
+import '../ui/account_actions.dart';
 
 /// Loan officer home: log a trip, the week's plan, and trips so far.
 class StaffHome extends StatefulWidget {
@@ -65,123 +66,115 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
     });
   }
 
+  /// Log out. Trips still on this phone stay there and are sent at the next
+  /// sign-in; the question says so when there are any.
   Future<void> _signOut() async {
-    final s = ServicesScope.of(context);
-    final waiting = s.trips.waitingCount(widget.user.id);
-    if (waiting > 0) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(t('Trips not sent yet')),
-          content: Text(
-            waiting == 1
-                ? t('1 trip is still on this phone and not saved on the server. It stays here and is sent when you sign in again.')
-                : t(
-                    '{count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.',
-                    {'count': waiting},
-                  ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t('Stay signed in'))),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(t('Sign out'))),
-          ],
-        ),
-      );
-      if (ok != true) return;
-    }
-    await s.auth.signOut();
+    final waiting = ServicesScope.of(context).trips.waitingCount(widget.user.id);
+    await confirmLogout(
+      context,
+      message: waiting == 0
+          ? null
+          : waiting == 1
+          ? t('1 trip is still on this phone and not saved on the server. It stays here and is sent when you sign in again.')
+          : t(
+              '{count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.',
+              {'count': waiting},
+            ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = ServicesScope.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t('Nsimbi field work')),
-        actions: [
-          const LanguageMenu(),
-          const ChangePasswordButton(),
-          IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: _signOut),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => _sync(),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              t('Hello, {name}', {'name': widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(t('Loan officer'), style: TextStyle(color: Brand.muted)),
-            if (s.auth.startedOffline) ...[
+    return BackToExit(
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(t('Nsimbi field work')),
+          actions: [
+            const LanguageMenu(),
+            const ChangePasswordButton(),
+            LogoutAction(onPressed: _signOut),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: () => _sync(),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Text(
+                t('Hello, {name}', {'name': widget.user.fname.isNotEmpty ? widget.user.fname : widget.user.displayName}),
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(t('Loan officer'), style: TextStyle(color: Brand.muted)),
+              if (s.auth.startedOffline) ...[
+                const SizedBox(height: 14),
+                MessageBox(
+                  kind: MessageKind.warning,
+                  text: t('You are offline. Trips you log are kept on this phone and sent when you are back online.'),
+                ),
+              ],
+              ListenableBuilder(
+                listenable: s.trips,
+                builder: (context, _) {
+                  final waiting = s.trips.waitingCount(widget.user.id);
+                  if (waiting == 0) {
+                    return _syncMessage == null
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: MessageBox(text: _syncMessage!, kind: MessageKind.success),
+                          );
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: MessageBox(
+                      kind: MessageKind.warning,
+                      text:
+                          '${waiting == 1 ? t('1 trip is pending sync.') : t('{count} trips are pending sync.', {'count': waiting})} '
+                          '${_syncMessage ?? t('They are on this phone, not yet on the server.')}',
+                      action: s.trips.syncing
+                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : TextButton(onPressed: () => _sync(), child: Text(t('Send now'))),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                key: const Key('log-trip'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(72),
+                  textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                ),
+                icon: const Icon(Icons.two_wheeler, size: 28),
+                label: Text(t('Log a trip')),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripFormScreen(user: widget.user))),
+              ),
               const SizedBox(height: 14),
-              MessageBox(
-                kind: MessageKind.warning,
-                text: t('You are offline. Trips you log are kept on this phone and sent when you are back online.'),
+              _HomeTile(
+                icon: Icons.event_note,
+                title: t("This week's plan"),
+                subtitle: t('Where you will go and who you will see'),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanScreen())),
+              ),
+              const SizedBox(height: 10),
+              _HomeTile(
+                key: const Key('my-clients'),
+                icon: Icons.people_alt_outlined,
+                title: t('My clients'),
+                subtitle: t('Who owes, who is overdue, and their numbers'),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MyClientsScreen(user: widget.user))),
+              ),
+              const SizedBox(height: 10),
+              _HomeTile(
+                icon: Icons.receipt_long,
+                title: t('My trips'),
+                subtitle: t('Trips logged and money spent this month'),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripsScreen(user: widget.user))),
               ),
             ],
-            ListenableBuilder(
-              listenable: s.trips,
-              builder: (context, _) {
-                final waiting = s.trips.waitingCount(widget.user.id);
-                if (waiting == 0) {
-                  return _syncMessage == null
-                      ? const SizedBox.shrink()
-                      : Padding(
-                          padding: const EdgeInsets.only(top: 14),
-                          child: MessageBox(text: _syncMessage!, kind: MessageKind.success),
-                        );
-                }
-                return Padding(
-                  padding: const EdgeInsets.only(top: 14),
-                  child: MessageBox(
-                    kind: MessageKind.warning,
-                    text:
-                        '${waiting == 1 ? t('1 trip is pending sync.') : t('{count} trips are pending sync.', {'count': waiting})} '
-                        '${_syncMessage ?? t('They are on this phone, not yet on the server.')}',
-                    action: s.trips.syncing
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                        : TextButton(onPressed: () => _sync(), child: Text(t('Send now'))),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 22),
-            FilledButton.icon(
-              key: const Key('log-trip'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(72),
-                textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-              ),
-              icon: const Icon(Icons.two_wheeler, size: 28),
-              label: Text(t('Log a trip')),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripFormScreen(user: widget.user))),
-            ),
-            const SizedBox(height: 14),
-            _HomeTile(
-              icon: Icons.event_note,
-              title: t("This week's plan"),
-              subtitle: t('Where you will go and who you will see'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PlanScreen())),
-            ),
-            const SizedBox(height: 10),
-            _HomeTile(
-              key: const Key('my-clients'),
-              icon: Icons.people_alt_outlined,
-              title: t('My clients'),
-              subtitle: t('Who owes, who is overdue, and their numbers'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MyClientsScreen(user: widget.user))),
-            ),
-            const SizedBox(height: 10),
-            _HomeTile(
-              icon: Icons.receipt_long,
-              title: t('My trips'),
-              subtitle: t('Trips logged and money spent this month'),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripsScreen(user: widget.user))),
-            ),
-          ],
+          ),
         ),
       ),
     );

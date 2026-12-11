@@ -5,9 +5,9 @@ import 'language_menu.dart';
 
 import '../auth/user.dart';
 import '../config.dart';
-import '../services.dart';
 import '../theme.dart';
 import 'change_password_screen.dart';
+import 'account_actions.dart';
 
 /// For back-office accounts and account types the app does not support.
 /// Shows nothing from the server beyond their own name.
@@ -24,43 +24,42 @@ class InfoScreen extends StatelessWidget {
       ),
       _ => (t('Account not supported'), t('This account type cannot use the app. Please contact the Nsimbi office.')),
     };
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nsimbi Impact'),
-        actions: [
-          const LanguageMenu(),
-          const ChangePasswordButton(),
-          TextButton(
-            onPressed: () => ServicesScope.of(context).auth.signOut(),
-            child: Text(t('Sign out'), style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(t('Hello, {name}', {'name': user.displayName}), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 20),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    key: const Key('info-title'),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(body, style: const TextStyle(fontSize: 16, height: 1.4)),
-                  const SizedBox(height: 14),
-                  SelectableText(AppConfig.webPortalUrl, style: const TextStyle(color: Brand.blue, fontSize: 16)),
-                ],
+    return BackToExit(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Nsimbi Impact'),
+          actions: [
+            const LanguageMenu(),
+            const ChangePasswordButton(),
+            const LogoutAction(),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(t('Hello, {name}', {'name': user.displayName}), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 20),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      key: const Key('info-title'),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(body, style: const TextStyle(fontSize: 16, height: 1.4)),
+                    const SizedBox(height: 14),
+                    SelectableText(AppConfig.webPortalUrl, style: const TextStyle(color: Brand.blue, fontSize: 16)),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

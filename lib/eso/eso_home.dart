@@ -10,6 +10,7 @@ import '../ui/common.dart';
 import '../ui/language_menu.dart';
 import 'add_startup_screen.dart';
 import '../ui/change_password_screen.dart';
+import '../ui/account_actions.dart';
 
 /// ESO experience: the startups linked to this ESO, and registering a new one.
 /// The server lists only the ESO's own startups, with no loan information.
@@ -55,48 +56,50 @@ class _EsoHomeState extends State<EsoHome> {
   @override
   Widget build(BuildContext context) {
     final d = _data;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Nsimbi Impact'),
-        actions: [
-          const LanguageMenu(),
-          const ChangePasswordButton(),
-          IconButton(tooltip: t('Sign out'), icon: const Icon(Icons.logout), onPressed: () => ServicesScope.of(context).auth.signOut()),
-        ],
-      ),
-      floatingActionButton: d == null
-          ? null
-          : FloatingActionButton.extended(
-              key: const Key('eso-add-startup'),
-              onPressed: () => _add(d),
-              icon: const Icon(Icons.add_business_outlined),
-              label: Text(t('Register a startup')),
-            ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          key: const Key('eso-home-list'),
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
-          children: [
-            Text(
-              d != null && d.name.isNotEmpty ? d.name : t('Hello, {name}', {'name': widget.user.displayName}),
-              key: const Key('eso-name'),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            if (_error != null)
-              MessageBox(
-                text: _error!,
-                action: TextButton(onPressed: _load, child: Text(t('Retry'))),
-              ),
-            if (_loading && d == null) const Loading(),
-            if (d != null) ...[
-              const SectionTitle('YOUR STARTUPS'),
-              if (d.startups.isEmpty)
-                Text(t('No startups yet. Register the businesses you support, and our team will review them.')),
-              for (final s in d.startups) _card(s),
-            ],
+    return BackToExit(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Nsimbi Impact'),
+          actions: [
+            const LanguageMenu(),
+            const ChangePasswordButton(),
+            const LogoutAction(),
           ],
+        ),
+        floatingActionButton: d == null
+            ? null
+            : FloatingActionButton.extended(
+                key: const Key('eso-add-startup'),
+                onPressed: () => _add(d),
+                icon: const Icon(Icons.add_business_outlined),
+                label: Text(t('Register a startup')),
+              ),
+        body: RefreshIndicator(
+          onRefresh: _load,
+          child: ListView(
+            key: const Key('eso-home-list'),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+            children: [
+              Text(
+                d != null && d.name.isNotEmpty ? d.name : t('Hello, {name}', {'name': widget.user.displayName}),
+                key: const Key('eso-name'),
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 16),
+              if (_error != null)
+                MessageBox(
+                  text: _error!,
+                  action: TextButton(onPressed: _load, child: Text(t('Retry'))),
+                ),
+              if (_loading && d == null) const Loading(),
+              if (d != null) ...[
+                const SectionTitle('YOUR STARTUPS'),
+                if (d.startups.isEmpty)
+                  Text(t('No startups yet. Register the businesses you support, and our team will review them.')),
+                for (final s in d.startups) _card(s),
+              ],
+            ],
+          ),
         ),
       ),
     );

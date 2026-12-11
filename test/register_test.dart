@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nsimbi_impact/app.dart';
 import 'package:nsimbi_impact/register/register_api.dart';
+import 'package:nsimbi_impact/ui/district_field.dart';
 
 import 'client_features_test.dart' show scrollTo;
 import 'fakes.dart';
@@ -272,5 +273,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Step 1 of 3'), findsOneWidget);
     expect(find.text('amina_n'), findsOneWidget);
+  });
+
+  testWidgets('gender starts as Female and can be changed', (tester) async {
+    final rig = await openSignUp(tester, setup: (b) {
+      b.handlers['add_client'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'ok'});
+    });
+    expect(find.descendant(of: find.byKey(const Key('reg-gender')), matching: find.text('Female')), findsOneWidget);
+
+    // Not touching the gender field still passes step 1.
+    await enter(tester, 'fname', 'Amina');
+    await enter(tester, 'lname', 'Nakato');
+    await enter(tester, 'username', 'amina_n');
+    await enter(tester, 'dob', '15-06-1990');
+    await enter(tester, 'phone', '0772 123456');
+    await tapButton(tester, 'reg-next');
+    expect(find.text('Step 2 of 3'), findsOneWidget);
+    expect(rig.backend.sent('add_client'), isEmpty);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await choose(tester, 'gender', 'Male');
+    expect(find.descendant(of: find.byKey(const Key('reg-gender')), matching: find.text('Male')), findsOneWidget);
+  });
+
+  testWidgets('districts: tapping lists them all, typing narrows, the list button opens a searchable list', (tester) async {
+    await openSignUp(tester);
+    await fillStep1(tester);
+    await tapButton(tester, 'reg-next');
+
+    final field = find.byKey(const Key('reg-district'));
+    await scrollTo(tester, field, 'register-list');
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('district-option-Kampala')), findsOneWidget, reason: 'all districts before typing');
+    expect(find.byKey(const Key('district-option-Wakiso')), findsOneWidget);
+
+    await tester.enterText(field, 'wak');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('district-option-Kampala')), findsNothing);
+    await tester.tap(find.byKey(const Key('district-option-Wakiso')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: field, matching: find.text('Wakiso')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('district-list')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 districts'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget, reason: 'the chosen district is ticked');
+    await tester.enterText(find.byKey(const Key('district-search')), 'kam');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('district-pick-Wakiso')), findsNothing);
+    await tester.tap(find.byKey(const Key('district-pick-Kampala')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: field, matching: find.text('Kampala')), findsOneWidget);
+  });
+
+  test('districts are matched by start first, then anywhere, A to Z', () {
+    final all = ['Wakiso', 'Kampala', 'Abim', 'Kasese', 'Mukono'];
+    expect(matchDistricts(all, ''), ['Abim', 'Kampala', 'Kasese', 'Mukono', 'Wakiso']);
+    expect(matchDistricts(all, 'k'), ['Kampala', 'Kasese', 'Mukono', 'Wakiso']);
+    expect(matchDistricts(all, ' KAS '), ['Kasese']);
+    expect(matchDistricts(all, 'zzz'), isEmpty);
   });
 }

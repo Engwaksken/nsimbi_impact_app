@@ -61,6 +61,12 @@ String t(String english, [Map<String, Object?> args = const {}]) {
   return text!;
 }
 
+/// The translation of [english] into [language], or null when there is none.
+String? translationIn(AppLanguage language, String english) {
+  final text = _tables[language]?[english];
+  return text == null || text.trim().isEmpty ? null : text;
+}
+
 /// For tests: switch language without a controller.
 @visibleForTesting
 void debugSetLanguage(AppLanguage l) => _current = l;

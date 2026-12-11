@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:nsimbi_impact/audio/voice_guide.dart';
 import 'package:nsimbi_impact/api/api_client.dart';
 import 'package:nsimbi_impact/auth/auth_controller.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
@@ -85,10 +86,10 @@ class FakeBackend {
 }
 
 class TestRig {
-  TestRig({StoredSession? session}) {
+  TestRig({StoredSession? session, VoiceGuide? voice}) {
     store.session = session;
     api = ApiClient(endpoint: Uri.parse('https://test.invalid/api.php'), post: backend.post);
-    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore), dialer: dialer);
+    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore), dialer: dialer, voice: voice);
   }
 
   final backend = FakeBackend();

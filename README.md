@@ -59,16 +59,20 @@ app's "no internet" stop on the splash is left out: officers work offline.
 
 As in the existing app, a speaker button turns on spoken help (off until
 tapped; remembered on the phone). It is on the sign-in screen (green), the
-consent, sign-up, welcome, home and pay screens. When on, each sign-in and
-sign-up field says what it wants as it is tapped, the consent buttons
-speak, and the welcome, home and pay screens say what they are for. The
-recordings are the existing app's (`assets/audio`, 67 clips, 3 MB), in the
-chosen language where one was recorded, otherwise English; Swahili now
-uses the Swahili clips the old app recorded but never played. To refresh
-them run `python tool/audio_clips.py <nsimbi-android>/app/src/main/res/raw`:
-it converts the 32-bit float WAVs (which some phones cannot play) to 16-bit,
-gives the MP3s named .wav their real type, and writes `lib/audio/clips.dart`.
-Uses the `audioplayers` package.
+consent, sign-up, welcome, home, pay and loan application screens. When on,
+each sign-in and sign-up field says what it wants as it is tapped, the
+consent buttons speak, the welcome, home and pay screens say what they are for, and the
+loan application screens read out each field, including the reason for the
+loan and the expected growth or impact.
+
+The guide no longer plays recordings: the phone's own text-to-speech reads
+the text aloud (`flutter_tts`), with a woman's voice where the phone has one
+(`pickVoice` in `lib/audio/voice_guide.dart`). What each prompt says is in
+`lib/audio/prompts.dart`, in English, and is translated through
+`docs/translations.csv` like the rest of the app. The guide speaks the
+translation in that language's voice when the phone has one; otherwise it
+speaks the English. Phones have no Luganda voice, so Luganda is read in
+English for now.
 
 ## Sign up (new members)
 

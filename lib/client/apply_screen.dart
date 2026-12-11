@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
+import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
 import '../staff/models.dart' show ugx;
@@ -109,7 +110,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
   Widget build(BuildContext context) {
     final terms = _terms;
     return Scaffold(
-      appBar: AppBar(title: Text(t('Apply for a loan'))),
+      appBar: AppBar(title: Text(t('Apply for a loan')), actions: const [SpeakerButton(intro: 'apply')]),
       body: ListView(
         key: const Key('apply-list'),
         padding: const EdgeInsets.all(20),
@@ -159,53 +160,62 @@ class _ApplyScreenState extends State<ApplyScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('apply-amount'),
-              controller: _amount,
-              enabled: !_sending,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-              decoration: InputDecoration(
-                labelText: t('How much do you want to borrow?'),
-                prefixText: 'UGX ',
-                errorText: _amountError,
-                helperText: widget.loanLimit > 0 ? t('Your loan limit is {amount}', {'amount': ugx(widget.loanLimit)}) : null,
+            SpokenField(
+              prompt: 'loan_amount',
+              child: TextField(
+                key: const Key('apply-amount'),
+                controller: _amount,
+                enabled: !_sending,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                decoration: InputDecoration(
+                  labelText: t('How much do you want to borrow?'),
+                  prefixText: 'UGX ',
+                  errorText: _amountError,
+                  helperText: widget.loanLimit > 0 ? t('Your loan limit is {amount}', {'amount': ugx(widget.loanLimit)}) : null,
+                ),
+                onChanged: (_) => setState(() => _amountError = null),
               ),
-              onChanged: (_) => setState(() => _amountError = null),
             ),
             const SizedBox(height: 12),
-            TextField(
-              key: const Key('apply-reason'),
-              controller: _reason,
-              enabled: !_sending,
-              maxLength: 1000,
-              minLines: 2,
-              maxLines: 5,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: t('Reason for the loan'),
-                hintText: t('e.g. Buy more stock for my shop'),
-                errorText: _storyErrors['loan_reason'],
+            SpokenField(
+              prompt: 'loan_reason',
+              child: TextField(
+                key: const Key('apply-reason'),
+                controller: _reason,
+                enabled: !_sending,
+                maxLength: 1000,
+                minLines: 2,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: t('Reason for the loan'),
+                  hintText: t('e.g. Buy more stock for my shop'),
+                  errorText: _storyErrors['loan_reason'],
+                ),
+                onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('loan_reason')),
               ),
-              onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('loan_reason')),
             ),
             const SizedBox(height: 8),
-            TextField(
-              key: const Key('apply-impact'),
-              controller: _impact,
-              enabled: !_sending,
-              maxLength: 1000,
-              minLines: 2,
-              maxLines: 5,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: t('Expected growth or impact'),
-                helperText: t('If the loan is approved, what do you expect to achieve with it?'),
-                helperMaxLines: 2,
-                errorText: _storyErrors['expected_impact'],
+            SpokenField(
+              prompt: 'expected_impact',
+              child: TextField(
+                key: const Key('apply-impact'),
+                controller: _impact,
+                enabled: !_sending,
+                maxLength: 1000,
+                minLines: 2,
+                maxLines: 5,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: t('Expected growth or impact'),
+                  helperText: t('If the loan is approved, what do you expect to achieve with it?'),
+                  helperMaxLines: 2,
+                  errorText: _storyErrors['expected_impact'],
+                ),
+                onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('expected_impact')),
               ),
-              onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('expected_impact')),
             ),
             const SizedBox(height: 16),
             MessageBox(

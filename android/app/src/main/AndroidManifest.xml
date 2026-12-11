@@ -41,6 +41,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- The voice guide reads text aloud with the phone's text-to-speech engine. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <!-- Voice entry for the books opens the phone's speech screen. -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH"/>

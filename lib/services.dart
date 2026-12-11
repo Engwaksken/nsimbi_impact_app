@@ -34,7 +34,7 @@ class Services {
        speech = speech ?? DeviceSpeechInput(),
        dialer = dialer ?? DevicePhoneDialer(),
        firstRun = firstRun ?? (FirstRunController(MemoryFirstRunStore())..introSeen = true),
-       voice = voice ?? VoiceGuide(SilentClipPlayer());
+       voice = voice ?? VoiceGuide(SilentSpeaker());
 
   final ApiClient api;
   final AuthController auth;

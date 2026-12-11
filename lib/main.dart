@@ -20,7 +20,7 @@ Future<void> main() async {
     trips: TripQueue(FileQueueStorage()),
     language: LanguageController(FileLanguageStore()),
     firstRun: FirstRunController(FileFirstRunStore()),
-    voice: VoiceGuide(DeviceClipPlayer(), FileSpeakerStore()),
+    voice: VoiceGuide(DeviceSpeaker(), FileSpeakerStore()),
   );
   // Read the language first so the first screen already shows in it.
   await services.language.load();

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
+import '../audio/speaker_button.dart';
 import '../client/models.dart' show parseShillings;
 import '../client/pay_screen.dart' show DoneScreen;
 import '../client/photo_field.dart';
@@ -142,7 +143,7 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
     final type = _type;
     final needed = type?.document ?? '';
     return Scaffold(
-      appBar: AppBar(title: Text(t('Apply for a loan'))),
+      appBar: AppBar(title: Text(t('Apply for a loan')), actions: const [SpeakerButton(intro: 'apply')]),
       body: ListView(
         key: const Key('startup-apply-list'),
         controller: _list,
@@ -185,15 +186,18 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
             ),
           if (_errors['loan_type'] != null) Text(_errors['loan_type']!, style: const TextStyle(color: Brand.error, fontSize: 13)),
           const SizedBox(height: 16),
-          TextField(
-            key: const Key('startup-apply-amount'),
-            controller: _amount,
-            enabled: !_sending,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            decoration: InputDecoration(labelText: t('Amount you need'), prefixText: 'UGX ', errorText: _errors['amount']),
-            onChanged: (_) => setState(() => _errors.remove('amount')),
+          SpokenField(
+            prompt: 'loan_amount',
+            child: TextField(
+              key: const Key('startup-apply-amount'),
+              controller: _amount,
+              enabled: !_sending,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+              decoration: InputDecoration(labelText: t('Amount you need'), prefixText: 'UGX ', errorText: _errors['amount']),
+              onChanged: (_) => setState(() => _errors.remove('amount')),
+            ),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
@@ -228,34 +232,40 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          TextField(
-            key: const Key('startup-apply-notes'),
-            controller: _notes,
-            enabled: !_sending,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 5,
-            decoration: InputDecoration(
-              labelText: t('Reason for the loan'),
-              hintText: t('e.g. Buy raw coffee to fulfil the Shoprite LPO'),
-              helperText: t('What will the financing be used for?'),
-              errorText: _errors['notes'],
+          SpokenField(
+            prompt: 'loan_reason',
+            child: TextField(
+              key: const Key('startup-apply-notes'),
+              controller: _notes,
+              enabled: !_sending,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              decoration: InputDecoration(
+                labelText: t('Reason for the loan'),
+                hintText: t('e.g. Buy raw coffee to fulfil the Shoprite LPO'),
+                helperText: t('What will the financing be used for?'),
+                errorText: _errors['notes'],
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          TextField(
-            key: const Key('startup-apply-impact'),
-            controller: _impact,
-            enabled: !_sending,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 5,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: t('Expected growth or impact'),
-              helperText: t('If the loan is approved, what do you expect to achieve with it?'),
-              helperMaxLines: 2,
-              errorText: _errors['expected_impact'],
+          SpokenField(
+            prompt: 'expected_impact',
+            child: TextField(
+              key: const Key('startup-apply-impact'),
+              controller: _impact,
+              enabled: !_sending,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: t('Expected growth or impact'),
+                helperText: t('If the loan is approved, what do you expect to achieve with it?'),
+                helperMaxLines: 2,
+                errorText: _errors['expected_impact'],
+              ),
             ),
           ),
           const SizedBox(height: 8),

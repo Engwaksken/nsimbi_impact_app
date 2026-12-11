@@ -2,8 +2,9 @@
 //
 //   dart run tool/translations.dart
 //
-// 1. Finds every phrase the app shows: t('...'), SectionTitle('...') and the
-//    English labels of the built-in pick lists.
+// 1. Finds every phrase the app shows: t('...'), SectionTitle('...'), the
+//    English labels of the built-in pick lists, and what the voice guide
+//    says: spoken('...') in lib/audio/prompts.dart.
 // 2. Adds new phrases to docs/translations.csv and keeps the translations
 //    already there. Phrases the app no longer uses are dropped.
 // 3. Writes lib/l10n/lg.dart and lib/l10n/sw.dart from the CSV.
@@ -22,6 +23,7 @@ void main() {
   final patterns = [
     RegExp(r'(?<![\w.])t\(\s*' + str),
     RegExp(r'SectionTitle\(\s*' + str),
+    RegExp(r'(?<![\w.])spoken\(\s*' + str),
     RegExp(r"(?:Option|PaymentMethod)\(\s*'[^']*',\s*" + str + r'\)'),
   ];
   final files = Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'));

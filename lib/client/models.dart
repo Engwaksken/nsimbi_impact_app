@@ -130,6 +130,14 @@ String? validateLoanAmount(String text, LoanProduct? product) {
   return null;
 }
 
+/// The reason for the loan and the growth or impact expected from it: both
+/// are asked on every application. Returns errors keyed 'loan_reason' and
+/// 'expected_impact'.
+Map<String, String> validateLoanStory(String reason, String impact) => {
+      if (reason.trim().isEmpty) 'loan_reason': t('Tell us the reason for the loan.'),
+      if (impact.trim().isEmpty) 'expected_impact': t('Tell us the growth or impact you expect from the loan.'),
+    };
+
 /// The offer staff made, from get_client data.offer.
 class LoanOffer {
   const LoanOffer(this.j);

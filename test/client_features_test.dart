@@ -84,6 +84,9 @@ void main() {
       expect(validateLoanAmount('20000', p), contains('starts at UGX 50,000'));
       expect(validateLoanAmount('3,000,000', p), contains('at most UGX 2,000,000'));
       expect(validateLoanAmount('300000', p), isNull);
+      expect(validateLoanStory(' ', 'More sales').keys, ['loan_reason']);
+      expect(validateLoanStory('Stock', '').keys, ['expected_impact']);
+      expect(validateLoanStory('Stock', 'More sales'), isEmpty);
     });
 
     test('payment needs an amount within the balance and a slip', () {
@@ -220,7 +223,7 @@ void main() {
   });
 
   group('apply and offer', () {
-    testWidgets('apply checks the product range, then sends product and amount only', (tester) async {
+    testWidgets('apply checks the product range and asks the reason and impact, then sends them', (tester) async {
       final rig = await openClient(tester, _client('NONE'), setup: (b) {
         b.handlers['get_loan_terms'] = (_) => FakeBackend.ok({'products': [_product], 'fee_note': 'A fee is taken.'});
         b.handlers['request_loan'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Application sent. We will review it.'});
@@ -238,8 +241,23 @@ void main() {
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
       await tester.pumpAndSettle();
+      expect(find.text('Tell us the reason for the loan.'), findsOneWidget);
+      expect(find.text('Tell us the growth or impact you expect from the loan.'), findsOneWidget);
+      expect(rig.backend.sent('request_loan'), isEmpty);
+
+      await tester.enterText(find.byKey(const Key('apply-reason')), 'Buy more stock');
+      await tester.enterText(find.byKey(const Key('apply-impact')), 'Double weekly sales');
+      await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
+      await tester.tap(find.byKey(const Key('apply-send')));
+      await tester.pumpAndSettle();
       final body = rig.backend.sent('request_loan').single.body;
-      expect(body, {'action': 'request_loan', 'product_id': 5, 'amount': 300000});
+      expect(body, {
+        'action': 'request_loan',
+        'product_id': 5,
+        'amount': 300000,
+        'loan_reason': 'Buy more stock',
+        'expected_impact': 'Double weekly sales',
+      });
       expect(find.text('Application sent'), findsWidgets);
     });
 
@@ -250,6 +268,8 @@ void main() {
       });
       await tapHome(tester, 'action-apply');
       await tester.enterText(find.byKey(const Key('apply-amount')), '100000');
+      await tester.enterText(find.byKey(const Key('apply-reason')), 'Buy more stock');
+      await tester.enterText(find.byKey(const Key('apply-impact')), 'Double weekly sales');
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
       await tester.pumpAndSettle();

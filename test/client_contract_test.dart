@@ -56,14 +56,14 @@ void main() {
     expect(product.minimumAmount, 50000);
     expect(validateLoanAmount('20000', product), isNotNull);
 
-    final msg = await client.requestLoan(productId: product.id, amount: 300000);
+    final msg = await client.requestLoan(productId: product.id, amount: 300000, loanReason: 'Buy stock', expectedImpact: 'More sales');
     expect(msg, contains('Application sent'));
     final pending = await client.client();
     expect(pending['loan_status'], 'PENDING');
     final loanId = asInt(pending['loan_id']);
 
     // A second application is refused while one is open.
-    await expectLater(client.requestLoan(productId: product.id, amount: 100000),
+    await expectLater(client.requestLoan(productId: product.id, amount: 100000, loanReason: 'Buy stock', expectedImpact: 'More sales'),
         throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 422)));
 
     // Staff offer 250,000 (done on the web).

@@ -21,8 +21,18 @@ class ClientApi {
   Future<LoanTerms> loanTerms() async => LoanTerms.fromJson(asMap((await api.call('get_loan_terms'))['data']));
 
   /// Returns the server's confirmation message.
-  Future<String> requestLoan({required int productId, required int amount}) async {
-    final res = await api.call('request_loan', {'product_id': productId, 'amount': amount});
+  Future<String> requestLoan({
+    required int productId,
+    required int amount,
+    required String loanReason,
+    required String expectedImpact,
+  }) async {
+    final res = await api.call('request_loan', {
+      'product_id': productId,
+      'amount': amount,
+      'loan_reason': loanReason.trim(),
+      'expected_impact': expectedImpact.trim(),
+    });
     return asString(res['message']);
   }
 

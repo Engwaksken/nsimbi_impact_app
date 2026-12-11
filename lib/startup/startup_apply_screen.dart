@@ -28,6 +28,7 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
   final _amount = TextEditingController();
   final _party = TextEditingController();
   final _notes = TextEditingController();
+  final _impact = TextEditingController();
   final _list = ScrollController();
   late FinancingType? _type = widget.data.financingTypes.isEmpty ? null : widget.data.financingTypes.first;
   LoanPeriod? _period;
@@ -43,6 +44,7 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
     _amount.dispose();
     _party.dispose();
     _notes.dispose();
+    _impact.dispose();
     _list.dispose();
     super.dispose();
   }
@@ -53,7 +55,14 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
   }
 
   Future<void> _send() async {
-    final errors = validateStartupLoan(amountText: _amount.text, period: _period, type: _type, attachments: _attachments.length);
+    final errors = validateStartupLoan(
+      amountText: _amount.text,
+      period: _period,
+      type: _type,
+      attachments: _attachments.length,
+      reason: _notes.text,
+      impact: _impact.text,
+    );
     if (!_confirmed) errors['confirm'] = t('Please confirm the information is correct.');
     setState(() {
       _errors = errors;
@@ -73,6 +82,7 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
         loanType: _type!.code,
         financingParty: _type!.document.isEmpty ? '' : _party.text,
         notes: _notes.text,
+        expectedImpact: _impact.text,
         attachments: _attachments,
       );
       if (!mounted) return;
@@ -226,9 +236,26 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
             minLines: 2,
             maxLines: 5,
             decoration: InputDecoration(
-              labelText: t('What will the financing be used for?'),
+              labelText: t('Reason for the loan'),
               hintText: t('e.g. Buy raw coffee to fulfil the Shoprite LPO'),
+              helperText: t('What will the financing be used for?'),
               errorText: _errors['notes'],
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('startup-apply-impact'),
+            controller: _impact,
+            enabled: !_sending,
+            maxLength: 1000,
+            minLines: 2,
+            maxLines: 5,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: t('Expected growth or impact'),
+              helperText: t('If the loan is approved, what do you expect to achieve with it?'),
+              helperMaxLines: 2,
+              errorText: _errors['expected_impact'],
             ),
           ),
           const SizedBox(height: 8),

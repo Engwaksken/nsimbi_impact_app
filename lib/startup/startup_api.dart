@@ -23,6 +23,7 @@ class StartupApi {
     required String loanType,
     required String financingParty,
     required String notes,
+    required String expectedImpact,
     required List<PickedPhoto> attachments,
   }) async {
     final res = await api.call(
@@ -33,6 +34,7 @@ class StartupApi {
         'loan_type': loanType,
         'financing_party': financingParty.trim(),
         'notes': notes.trim(),
+        'expected_impact': expectedImpact.trim(),
         'attachments': [for (final a in attachments) _file(a)],
       },
       ClientApi.uploadTimeout,

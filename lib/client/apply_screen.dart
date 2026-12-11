@@ -24,10 +24,13 @@ class ApplyScreen extends StatefulWidget {
 
 class _ApplyScreenState extends State<ApplyScreen> {
   final _amount = TextEditingController();
+  final _reason = TextEditingController();
+  final _impact = TextEditingController();
   LoanTerms? _terms;
   LoanProduct? _product;
   String? _loadError;
   String? _amountError;
+  Map<String, String> _storyErrors = const {};
   String? _formError;
   bool _sending = false;
 
@@ -40,6 +43,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
   @override
   void dispose() {
     _amount.dispose();
+    _reason.dispose();
+    _impact.dispose();
     super.dispose();
   }
 
@@ -59,15 +64,24 @@ class _ApplyScreenState extends State<ApplyScreen> {
 
   Future<void> _send() async {
     final error = validateLoanAmount(_amount.text, _product);
+    final storyErrors = validateLoanStory(_reason.text, _impact.text);
     setState(() {
       _amountError = _product == null ? null : error;
-      _formError = error == null ? null : (_product == null ? error : t('Please check the amount.'));
+      _storyErrors = storyErrors;
+      _formError = error != null
+          ? (_product == null ? error : t('Please check the amount.'))
+          : (storyErrors.isEmpty ? null : t('Please check the highlighted fields.'));
     });
-    if (error != null) return;
+    if (error != null || storyErrors.isNotEmpty) return;
 
     setState(() => _sending = true);
     try {
-      final message = await ServicesScope.of(context).client.requestLoan(productId: _product!.id, amount: parseShillings(_amount.text)!);
+      final message = await ServicesScope.of(context).client.requestLoan(
+        productId: _product!.id,
+        amount: parseShillings(_amount.text)!,
+        loanReason: _reason.text,
+        expectedImpact: _impact.text,
+      );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<bool>(
@@ -159,6 +173,39 @@ class _ApplyScreenState extends State<ApplyScreen> {
                 helperText: widget.loanLimit > 0 ? t('Your loan limit is {amount}', {'amount': ugx(widget.loanLimit)}) : null,
               ),
               onChanged: (_) => setState(() => _amountError = null),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('apply-reason'),
+              controller: _reason,
+              enabled: !_sending,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: t('Reason for the loan'),
+                hintText: t('e.g. Buy more stock for my shop'),
+                errorText: _storyErrors['loan_reason'],
+              ),
+              onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('loan_reason')),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('apply-impact'),
+              controller: _impact,
+              enabled: !_sending,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: t('Expected growth or impact'),
+                helperText: t('If the loan is approved, what do you expect to achieve with it?'),
+                helperMaxLines: 2,
+                errorText: _storyErrors['expected_impact'],
+              ),
+              onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('expected_impact')),
             ),
             const SizedBox(height: 16),
             MessageBox(

@@ -145,6 +145,8 @@ Map<String, String> validateStartupLoan({
   required LoanPeriod? period,
   required FinancingType? type,
   required int attachments,
+  required String reason,
+  required String impact,
 }) {
   final errors = <String, String>{};
   final amount = parseShillings(amountText, maxDigits: 10);
@@ -164,6 +166,8 @@ Map<String, String> validateStartupLoan({
   if (attachments > startupAttachmentMax) {
     errors['attachments'] = t('Attach up to {count} files.', {'count': '$startupAttachmentMax'});
   }
+  if (reason.trim().isEmpty) errors['notes'] = t('Tell us the reason for the loan.');
+  if (impact.trim().isEmpty) errors['expected_impact'] = t('Tell us the growth or impact you expect from the loan.');
   return errors;
 }
 

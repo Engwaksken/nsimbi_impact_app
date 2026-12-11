@@ -157,7 +157,7 @@ void main() {
 
     // One open application at a time, as on the website.
     await expectLater(
-      startup.requestLoan(amount: 200000, months: 3, loanType: 'standard', financingParty: '', notes: '', attachments: const []),
+      startup.requestLoan(amount: 200000, months: 3, loanType: 'standard', financingParty: '', notes: '', expectedImpact: '', attachments: const []),
       apiError(422),
     );
     // Nothing is owed on the pending application, so there is nothing to pay.

@@ -163,11 +163,18 @@ void main() {
       expect(find.textContaining('Please confirm'), findsOneWidget);
       expect(rig.backend.sent('startup_request_loan'), isEmpty);
 
+      expect(find.text('Tell us the reason for the loan.'), findsOneWidget);
+      expect(find.text('Tell us the growth or impact you expect from the loan.'), findsOneWidget);
+
       await tapKey(tester, 'attach-photo-gallery');
       expect(find.byKey(const Key('startup-attachment-0')), findsOneWidget);
+      await enter(tester, 'startup-apply-notes', 'Order of 40 chairs');
+      await enter(tester, 'startup-apply-impact', 'Deliver the order and win a second buyer');
       await tapKey(tester, 'startup-apply-confirm');
       await tapKey(tester, 'startup-apply-send');
       final sent = rig.backend.sent('startup_request_loan').single.body;
+      expect(sent['notes'], 'Order of 40 chairs');
+      expect(sent['expected_impact'], 'Deliver the order and win a second buyer');
       expect(sent['loan_type'], 'lpo');
       expect(sent['amount'], 1200000);
       expect(sent['months'], 3);
@@ -187,6 +194,8 @@ void main() {
       await tapKey(tester, 'startup-apply-period');
       await tester.tap(find.text('3 months · 12% interest').last);
       await tester.pumpAndSettle();
+      await enter(tester, 'startup-apply-notes', 'Working capital');
+      await enter(tester, 'startup-apply-impact', 'Grow monthly sales');
       await tapKey(tester, 'startup-apply-confirm');
       await tapKey(tester, 'startup-apply-send');
       expect(find.textContaining('already have an open loan'), findsOneWidget);
@@ -309,11 +318,14 @@ void main() {
     test('loan rules match the server', () {
       final lpo = FinancingType({'code': 'lpo', 'label': 'LPO financing', 'document': 'Local Purchase Order (LPO)', 'hint': ''});
       const p = LoanPeriod(3, 12);
-      expect(validateStartupLoan(amountText: '999', period: p, type: lpo, attachments: 1), contains('amount'));
-      expect(validateStartupLoan(amountText: '5000', period: null, type: lpo, attachments: 1), contains('months'));
-      expect(validateStartupLoan(amountText: '5000', period: p, type: lpo, attachments: 0), contains('attachments'));
-      expect(validateStartupLoan(amountText: '5000', period: p, type: lpo, attachments: 6), contains('attachments'));
-      expect(validateStartupLoan(amountText: '5,000', period: p, type: lpo, attachments: 1), isEmpty);
+      const r = 'Stock', i = 'More sales';
+      expect(validateStartupLoan(amountText: '999', period: p, type: lpo, attachments: 1, reason: r, impact: i), contains('amount'));
+      expect(validateStartupLoan(amountText: '5000', period: null, type: lpo, attachments: 1, reason: r, impact: i), contains('months'));
+      expect(validateStartupLoan(amountText: '5000', period: p, type: lpo, attachments: 0, reason: r, impact: i), contains('attachments'));
+      expect(validateStartupLoan(amountText: '5000', period: p, type: lpo, attachments: 6, reason: r, impact: i), contains('attachments'));
+      expect(validateStartupLoan(amountText: '5000', period: p, type: lpo, attachments: 1, reason: ' ', impact: i), contains('notes'));
+      expect(validateStartupLoan(amountText: '5000', period: p, type: lpo, attachments: 1, reason: r, impact: ''), contains('expected_impact'));
+      expect(validateStartupLoan(amountText: '5,000', period: p, type: lpo, attachments: 1, reason: r, impact: i), isEmpty);
       expect(p.interestOn(100000), 12000);
     });
 

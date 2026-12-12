@@ -43,9 +43,9 @@ source column in place of the draft note.
 
 ## Copied from the Android app
 
-32 phrases were copied from the Android app. Two of the Kiswahili ones did not
-mean the same thing here and were changed: "Credit score" (was "Historia ya
-Mikopo", loan history) and "NEXT OF KIN" (was "Wapendwa", loved ones).
+Some phrases were copied from the Android app, where the English was the same.
+Those whose meaning or spelling was wrong here were changed, and say
+"corrected" or "changed" in the **source** column. Please check these too.
 
 ## What stays in English
 

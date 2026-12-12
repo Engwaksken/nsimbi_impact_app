@@ -145,7 +145,7 @@ Create new Account,Gulawo akawunti empya,Unda Akaunti Mpya,android app: create_n
 Create the founder's sign-in details and share them with the founder. They can change the password after signing in.,Kola erinnya ne password omutandisi by’anaayingiza obimuwe. Asobola okukyusa password ng’amaze okuyingira.,Tengeneza taarifa za kuingia za mwanzilishi na umpe. Anaweza kubadilisha nenosiri baada ya kuingia.,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 Credit history and payment behavior,Ebyafaayo bya credit n’engeri gy’osasulamu,Historia ya Mikopo na Tabia ya Malipo,android app: credit_history_and_payment_behavior,register/consent_screen.dart
 Credit Score,Credit Score,Alama ya Mkopo,android app: credit_score_ — Swahili there is not right for this; please translate; draft by Claude: please check with a speaker,client/client_home.dart
-Credit score,Credit Score,Historia ya Mikopo,"android app: credit_score_ — Swahili there means ""loan history"": please check",client/client_home.dart client/credit_screen.dart
+Credit score,Credit Score,Alama ya Mkopo,"android app: credit_score_ — Swahili there means ""loan history"": please check; swahili: changed at the owner's request",client/client_home.dart client/credit_screen.dart
 Current loan,Loan eriwo kati,Mkopo wa sasa,draft by Claude: please check with a speaker,startup/startup_home.dart
 Current password,Password gy’olina kati,Nenosiri la sasa,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 Data Consent Inform,Ffoomu yo okukiriza okufuna ebikukwatako,Ridhaa ya Data,android app: data_consent_inform,register/consent_screen.dart
@@ -360,7 +360,7 @@ New password,Password empya,Nenosiri jipya,draft by Claude: please check with a 
 Next,Ddako,Endelea,draft by Claude: please check with a speaker,register/register_screen.dart
 Next month,Omwezi oguddako,Mwezi ujao,draft by Claude: please check with a speaker,staff/trips_screen.dart
 Next of Kin,Omuntu Ow’okumpi,Ndugu wa Karibu,android app: next_of_kin — Swahili there is not right for this; please translate; draft by Claude: please check with a speaker,client/profile_tab.dart register/register_screen.dart
-NEXT OF KIN,Omuntu Ow’okumpi,Wapendwa,"android app: next_of_kin — Swahili there means ""loved ones"": please check",client/profile_screen.dart
+NEXT OF KIN,Omuntu Ow’okumpi,Ndugu wa Karibu,"android app: next_of_kin — Swahili there means ""loved ones"": please check; swahili: changed at the owner's request",client/profile_screen.dart
 Next of kin name is required,Erinnya ly’omuntu wo ow’okumpi lyetaagisa,Jina la ndugu wa karibu linahitajika,draft by Claude: please check with a speaker,register/register_api.dart
 Next of kin phone is required,Essimu y’omuntu wo ow’okumpi yeetaagisa,Simu ya ndugu wa karibu inahitajika,draft by Claude: please check with a speaker,register/register_api.dart
 Next Payment,Okusasula Okuddako,Malipo Yanayofuata,android app: next_payment,client/loans_screens.dart

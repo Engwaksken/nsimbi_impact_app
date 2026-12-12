@@ -41,13 +41,11 @@ A fluent speaker should check them. Start with what people agree to or pay:
 When a phrase has been checked, write "checked" and your initials in the
 source column in place of the draft note.
 
-## Copied from the Android app: please check
+## Copied from the Android app
 
-32 phrases were copied from the Android app. Two of the Kiswahili ones may not
-mean the same thing here:
-
-- **Credit score**: "Historia ya Mikopo" means "loan history".
-- **NEXT OF KIN**: "Wapendwa" means "loved ones".
+32 phrases were copied from the Android app. Two of the Kiswahili ones did not
+mean the same thing here and were changed: "Credit score" (was "Historia ya
+Mikopo", loan history) and "NEXT OF KIN" (was "Wapendwa", loved ones).
 
 ## What stays in English
 

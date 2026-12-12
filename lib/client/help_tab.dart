@@ -89,7 +89,7 @@ class HelpTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Help')), actions: const [SpeakerButton.tab(intro: 'help'), LogoutAction()]),
+      appBar: AppBar(leading: const BackButton(), title: Text(t('Help')), actions: const [SpeakerButton.tab(intro: 'help'), LogoutAction()]),
       body: ListView(
         key: const Key('help-list'),
         padding: const EdgeInsets.all(16),

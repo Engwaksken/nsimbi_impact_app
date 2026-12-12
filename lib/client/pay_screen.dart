@@ -209,7 +209,11 @@ class DoneScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: Text(title), actions: const [SpeakerButton(intro: 'done')]),
+      appBar: AppBar(
+        leading: BackButton(onPressed: () => Navigator.of(context).pop(true)),
+        title: Text(title),
+        actions: const [SpeakerButton(intro: 'done')],
+      ),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

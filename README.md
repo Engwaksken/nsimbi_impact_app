@@ -73,14 +73,21 @@ tapped. Turning it on shows a reminder about the media volume, or how to
 install a voice when the phone cannot speak. A new screen needs a
 `SpeakerButton(intro: ...)` and a line in `prompts.dart`; a test checks this.
 
-The guide no longer plays recordings: the phone's own text-to-speech reads
-the text aloud (`flutter_tts`), preferring a voice that works offline, then a woman's
-(`pickVoice` in `lib/audio/voice_guide.dart`). What each prompt says is in
-`lib/audio/prompts.dart`, in English, and is translated through
-`docs/translations.csv` like the rest of the app. The guide speaks the
-translation in that language's voice when the phone has one; otherwise it
-speaks the English. Phones have no Luganda voice, so Luganda is read in
-English for now.
+The phone's own text-to-speech reads the text aloud (`flutter_tts`),
+preferring a voice already on the phone, then one that works offline, then a
+woman's (`pickVoice` in `lib/audio/voice_guide.dart`). What each prompt says is
+in `lib/audio/prompts.dart`, in English, and is translated through
+`docs/translations.csv` like the rest of the app. The voice follows the app's
+language, and the open screen is read again when the language is changed:
+
+- **Kiswahili:** the phone's Swahili voice. Android downloads it the first
+  time it is asked for (needs internet once); the guide tries again after a
+  few seconds, then falls back to English.
+- **Luganda:** phones have no Luganda voice. The sign-in and sign-up fields
+  play the existing app's recordings (`lib/audio/luganda_clips.dart`,
+  `assets/audio`); everything else is the Luganda text read by the Swahili
+  voice. Recording the rest would sound better: add the file and a line in
+  `luganda_clips.dart`.
 
 ## Sign up (new members)
 

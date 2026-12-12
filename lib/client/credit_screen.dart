@@ -105,6 +105,7 @@ class _CreditTabState extends State<CreditTab> {
             const SizedBox(height: 8),
             for (final t in info.types)
               Card(
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   key: Key('upload-${t.docType}'),
                   leading: const Icon(Icons.add_a_photo_outlined, color: Brand.blue),
@@ -118,6 +119,7 @@ class _CreditTabState extends State<CreditTab> {
             if (info.documents.isEmpty) Text(t('None yet.')),
             for (final d in info.documents)
               Card(
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   title: Text(d.label),
                   subtitle: Text(

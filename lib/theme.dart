@@ -101,9 +101,39 @@ ThemeData buildTheme() {
         ),
       ),
     ),
+    // Choices: white with dark text; the chosen one blue with white text. A
+    // label style without a colour leaves the text unreadable on some phones.
     chipTheme: base.chipTheme.copyWith(
-      labelStyle: const TextStyle(fontSize: 15),
+      color: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? (s.contains(WidgetState.disabled) ? Brand.muted : Brand.blue)
+            : (s.contains(WidgetState.disabled) ? Brand.surface : Colors.white),
+      ),
+      labelStyle: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: WidgetStateColor.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? Colors.white : (s.contains(WidgetState.disabled) ? Brand.muted : Brand.ink),
+        ),
+      ),
+      checkmarkColor: Colors.white,
+      side: const BorderSide(color: Brand.inputStroke),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Brand.blue : Colors.white),
+        foregroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : Brand.ink),
+        iconColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : Brand.ink),
+        side: const WidgetStatePropertyAll(BorderSide(color: Brand.inputStroke)),
+      ),
+    ),
+    // The language menu and other pop-up menus.
+    popupMenuTheme: const PopupMenuThemeData(
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      textStyle: TextStyle(color: Brand.ink, fontSize: 16),
+      labelTextStyle: WidgetStatePropertyAll(TextStyle(color: Brand.ink, fontSize: 16, fontWeight: FontWeight.w600)),
     ),
     // MaterialCardView in the existing app: white, 20dp corners, elevation 1.
     cardTheme: CardThemeData(

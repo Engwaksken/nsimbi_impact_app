@@ -141,6 +141,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
                 children: [
                   for (final p in terms.products)
                     Card(
+                      margin: const EdgeInsets.only(bottom: 10),
                       child: RadioListTile<int>(
                         key: Key('product-${p.id}'),
                         value: p.id,

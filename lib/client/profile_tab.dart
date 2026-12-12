@@ -67,6 +67,7 @@ class ProfileTab extends StatelessWidget {
             .join();
         return Scaffold(
           appBar: AppBar(
+            leading: const BackButton(),
             title: Text(t('Profile')),
             actions: [
               if (c != null)

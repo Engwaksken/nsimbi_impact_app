@@ -29,17 +29,29 @@ class SpeakerButton extends StatefulWidget {
 
 class _SpeakerButtonState extends State<SpeakerButton> {
   late final VoiceGuide _voice = ServicesScope.of(context).voice;
+  late final LanguageController _language = ServicesScope.of(context).language;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && widget.speakOnOpen) _voice.prompt(widget.intro);
+      if (!mounted) return;
+      _language.addListener(_languageChanged);
+      if (widget.speakOnOpen) _voice.prompt(widget.intro);
+    });
+  }
+
+  /// Says the screen again in the new language, if it is the one being looked at.
+  void _languageChanged() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !Visibility.of(context) || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      _voice.prompt(widget.intro);
     });
   }
 
   @override
   void dispose() {
+    _language.removeListener(_languageChanged);
     // Leaving the screen: do not go on talking about it.
     _voice.hush(onlyIf: widget.intro);
     super.dispose();

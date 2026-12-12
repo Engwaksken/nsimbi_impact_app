@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nsimbi_impact/theme.dart';
 import 'package:nsimbi_impact/app.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
 import 'package:nsimbi_impact/auth/user.dart';
@@ -9,6 +10,7 @@ import 'package:nsimbi_impact/ui/account_actions.dart';
 
 import 'client_features_test.dart' show scrollTo, tapHome;
 import 'fakes.dart';
+import 'role_ui_test.dart' show clientData;
 
 final _session = StoredSession(
   'tok-3',
@@ -358,5 +360,41 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump();
     expect(exits, 1);
+  });
+
+  testWidgets('each tab has a back arrow that goes Home', (tester) async {
+    final session = StoredSession('tok', AppUser.fromJson(FakeBackend.user(20, 3, 'client', 'Amina')));
+    final rig = TestRig(session: session);
+    rig.backend.loginAs(20, 3, 'client', 'Amina');
+    clientData(rig.backend);
+    rig.services.auth.start();
+    await tester.pumpWidget(NsimbiApp(services: rig.services));
+    await tester.pumpAndSettle();
+    for (final tab in ['loans', 'books', 'help', 'profile']) {
+      await tester.tap(find.byKey(Key('tab-$tab')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('client-greeting')), findsOneWidget, reason: tab);
+    }
+  });
+
+  testWidgets('choices can be read: white on blue when chosen, dark on white when not', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              ChoiceChip(label: const Text('Sale'), selected: true, onSelected: (_) {}),
+              ChoiceChip(label: const Text('Stock bought'), selected: false, onSelected: (_) {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    Color? textColor(String s) => DefaultTextStyle.of(tester.element(find.text(s))).style.color;
+    expect(textColor('Sale'), Colors.white);
+    expect(textColor('Stock bought'), Brand.ink);
   });
 }

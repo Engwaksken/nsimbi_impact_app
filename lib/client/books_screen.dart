@@ -33,7 +33,8 @@ class _BooksTabState extends State<BooksTab> {
   bool _reading = false;
   bool _listening = false;
   bool _canSpeak = false;
-  BookLanguage _language = BookLanguage.all.first;
+  // Starts as the app's language.
+  BookLanguage _language = BookLanguage.all.firstWhere((l) => l.code == currentLanguage.name);
   String? _error;
   String? _inputError;
 
@@ -225,7 +226,8 @@ class _BooksTabState extends State<BooksTab> {
         padding: const EdgeInsets.all(20),
         children: [
           Wrap(
-            spacing: 6,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               for (final l in BookLanguage.all)
                 ChoiceChip(
@@ -280,7 +282,7 @@ class _BooksTabState extends State<BooksTab> {
             selected: {_period},
             onSelectionChanged: (v) => _setPeriod(v.first),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           if (_error != null)
             MessageBox(
               text: _error!,
@@ -313,6 +315,7 @@ class _BooksTabState extends State<BooksTab> {
           if (!_loading && _entries.isEmpty && _error == null) Text(t('Nothing recorded yet.')),
           for (final e in _entries)
             Card(
+              margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 leading: Icon(
                   BookType.moneyIn(e.type) ? Icons.arrow_downward : Icons.arrow_upward,
@@ -482,8 +485,7 @@ class _BookReviewScreenState extends State<BookReviewScreen> {
           ),
           const SizedBox(height: 12),
           if (_error != null) ...[MessageBox(text: _error!), const SizedBox(height: 12)],
-          for (var i = 0; i < _rows.length; i++) _draftCard(i, _rows[i]),
-          const SizedBox(height: 12),
+          for (var i = 0; i < _rows.length; i++) ...[_draftCard(i, _rows[i]), const SizedBox(height: 14)],
           FilledButton(
             key: const Key('review-save'),
             onPressed: _saving ? null : _save,
@@ -507,7 +509,8 @@ class _BookReviewScreenState extends State<BookReviewScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Wrap(
-              spacing: 6,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 for (final t in BookType.all)
                   ChoiceChip(
@@ -519,12 +522,14 @@ class _BookReviewScreenState extends State<BookReviewScreen> {
               ],
             ),
             if (r.errors['type'] != null) Text(r.errors['type']!, style: const TextStyle(color: Brand.error, fontSize: 13)),
+            const SizedBox(height: 12),
             TextField(
               key: Key('draft-$i-item'),
               controller: r.item,
               enabled: !_saving,
               decoration: InputDecoration(labelText: t('What'), errorText: r.errors['item_name']),
             ),
+            const SizedBox(height: 12),
             TextField(
               key: Key('draft-$i-amount'),
               controller: r.amount,
@@ -533,6 +538,7 @@ class _BookReviewScreenState extends State<BookReviewScreen> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9,]'))],
               decoration: InputDecoration(labelText: t('Amount'), prefixText: 'UGX ', errorText: r.errors['amount']),
             ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(

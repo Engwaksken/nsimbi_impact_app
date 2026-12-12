@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nsimbi_impact/app.dart';
+import 'package:nsimbi_impact/audio/luganda_clips.dart';
 import 'package:nsimbi_impact/audio/prompts.dart';
 import 'package:nsimbi_impact/audio/voice_guide.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
@@ -32,7 +33,13 @@ class RecordingSpeaker implements TextSpeaker {
   @override
   Future<bool> hasVoice(AppLanguage language) async => voices.contains(language);
   @override
-  Future<bool> speak(String text, AppLanguage language) async {
+  Future<bool> playClip(String file) async {
+    spoken.add('clip: $file');
+    return works;
+  }
+
+  @override
+  Future<bool> speak(String text, AppLanguage language, {String? english}) async {
     spoken.add('${language.name}: $text');
     return works;
   }
@@ -63,7 +70,15 @@ void main() {
       expect(spokenPrompts[key], isNotNull, reason: 'no text for prompt "$key"');
     }
     expect(spokenPrompts.values, everyElement(isNotEmpty));
-    expect(Directory('assets/audio').existsSync(), isFalse, reason: 'recorded clips are no longer used');
+    for (final clip in lugandaClips.entries) {
+      expect(spokenPrompts[clip.key], isNotNull, reason: clip.key);
+      expect(File('assets/audio/${clip.value}').existsSync(), isTrue, reason: clip.value);
+    }
+    for (final key in spokenPrompts.keys) {
+      final english = spokenPrompts[key]!;
+      expect(translationIn(AppLanguage.sw, english), isNotNull, reason: 'no Swahili for "$key"');
+      expect(lugandaClips[key] ?? translationIn(AppLanguage.lg, english), isNotNull, reason: 'no Luganda for "$key"');
+    }
   });
 
   test('speaks the translation in its own voice, else the English', () async {
@@ -74,7 +89,10 @@ void main() {
     expect(speaker.spoken.last, 'sw: Tueleze sababu ya mkopo.');
 
     await voice.prompt('loan_reason', language: AppLanguage.lg);
-    expect(speaker.spoken.last, 'en: Tell us the reason for the loan.', reason: 'phones have no Luganda voice');
+    expect(speaker.spoken.last, 'sw: Tubuulire ensonga lwaki weetaaga loan.', reason: 'no Luganda voice: the Swahili one reads the Luganda');
+
+    await voice.prompt('fname', language: AppLanguage.lg);
+    expect(speaker.spoken.last, 'clip: fname_luganda.wav', reason: 'a Luganda recording is better');
 
     await voice.say('A phrase nobody has translated', language: AppLanguage.sw);
     expect(speaker.spoken.last, 'en: A phrase nobody has translated', reason: 'not translated yet');
@@ -84,7 +102,7 @@ void main() {
     expect(noSwahili.spoken.last, 'en: Tell us the reason for the loan.', reason: 'phone without a Swahili voice');
 
     await voice.prompt('no_such_prompt');
-    expect(speaker.spoken, hasLength(3));
+    expect(speaker.spoken, hasLength(4));
   });
 
   test("a woman's voice is chosen where the phone has one", () {
@@ -124,7 +142,7 @@ void main() {
     final notInstalled = [
       {'name': 'sw-ke-x-swb-local', 'locale': 'sw-KE', 'features': 'notInstalled'},
     ];
-    expect(pickVoice(notInstalled, AppLanguage.sw), isNull);
+    expect(pickVoice(notInstalled, AppLanguage.sw), isNotNull, reason: 'asking for it downloads it');
   });
 
   test('off by default; turning on says the intro and is remembered; off stops', () async {
@@ -172,7 +190,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('login-field')));
     await tester.pump();
-    expect(speaker.spoken.last, 'en: Enter your email, phone number or username.', reason: 'no Luganda voice: English');
+    expect(speaker.spoken.last, 'clip: username_luganda.wav');
+
+    await tester.tap(find.byKey(const Key('language-sw')));
+    await tester.pumpAndSettle();
+    expect(speaker.spoken.last, 'sw: ${translationIn(AppLanguage.sw, spokenPrompts['login']!)}', reason: 'read again in the new language');
   });
 
   testWidgets('consent: ticking and pressing agree without ticking each speak', (tester) async {

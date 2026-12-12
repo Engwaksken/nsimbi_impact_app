@@ -516,7 +516,7 @@ class TripSavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(saved ? t('Trip saved') : t('Pending sync')), automaticallyImplyLeading: false, actions: [SpeakerButton(intro: saved ? 'trip_saved' : 'trip_waiting')]),
+      appBar: AppBar(title: Text(saved ? t('Trip saved') : t('Pending sync')), leading: const BackButton(), actions: [SpeakerButton(intro: saved ? 'trip_saved' : 'trip_waiting')]),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

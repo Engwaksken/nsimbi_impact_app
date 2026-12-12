@@ -1,41 +1,51 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../l10n/l10n.dart';
+import 'luganda_clips.dart';
 import 'prompts.dart';
 
 /// Reads text aloud with the phone's own text-to-speech voice.
 abstract class TextSpeaker {
-  /// Whether the phone has a voice for [language].
+  /// Whether the phone has a voice for [language], or can download one.
   Future<bool> hasVoice(AppLanguage language);
 
   /// Stops anything being said and says [text] in [language]'s voice.
-  /// False when the phone could not.
-  Future<bool> speak(String text, AppLanguage language);
+  /// [english] is said instead if that voice cannot be used. False when the
+  /// phone could not speak.
+  Future<bool> speak(String text, AppLanguage language, {String? english});
+
+  /// Stops anything being said and plays a recording from assets/audio.
+  Future<bool> playClip(String file);
 
   Future<void> stop();
 }
 
 /// The phone's text-to-speech engine, with a woman's voice where the phone
-/// has one. Luganda has no voice on phones yet, so the guide speaks English
-/// for it (VoiceGuide.say).
+/// has one, and the recordings. Android lists the Swahili voice before it is
+/// on the phone; asking for it downloads it, after which it works offline.
 class DeviceSpeaker implements TextSpeaker {
   DeviceSpeaker() {
-    // A chosen voice can fail while speaking (not downloaded, or needs
-    // internet): say it once more with the phone's own default voice.
-    _tts.setErrorHandler((_) => _sayWithDefaultVoice());
+    // A chosen voice can fail while speaking: not downloaded yet, or it needs
+    // internet.
+    _tts.setErrorHandler((_) => _failed());
   }
 
   final _tts = FlutterTts();
   final _voices = <AppLanguage, Map<String, String>?>{};
   List<Map<String, String>>? _all;
 
-  /// What to repeat if the voice fails; null once repeated.
-  String? _retry;
+  /// Made when first needed: most people never play a recording.
+  AudioPlayer? _player;
+
+  /// What to do if the voice fails: try again (the download takes a few
+  /// seconds), then say the English with the phone's own default voice.
+  ({String text, AppLanguage language, String english, int triesLeft})? _retry;
 
   /// Counts requests, so a slow one does not talk over a newer one.
   int _latest = 0;
@@ -44,13 +54,20 @@ class DeviceSpeaker implements TextSpeaker {
   /// The speech engine can fail to start and then never answer.
   static const _patience = Duration(seconds: 6);
 
-  Future<void> _sayWithDefaultVoice() async {
-    final text = _retry;
+  Future<void> _failed() async {
+    final r = _retry;
     _retry = null;
-    if (text == null) return;
+    if (r == null) return;
+    final mine = _latest;
     try {
-      await _tts.clearVoice().timeout(_patience);
-      await _tts.speak(text).timeout(_patience);
+      if (r.triesLeft > 0) {
+        await Future<void>.delayed(const Duration(seconds: 5));
+        if (mine != _latest) return; // something else was said meanwhile
+        await _say(r.text, r.language, r.english, r.triesLeft - 1);
+      } else {
+        await _tts.setLanguage('en-US').timeout(_patience);
+        await _tts.speak(r.english).timeout(_patience);
+      }
     } catch (_) {}
   }
 
@@ -82,7 +99,8 @@ class DeviceSpeaker implements TextSpeaker {
   Future<Map<String, String>?> _voice(AppLanguage language) async {
     if (_voices.containsKey(language)) return _voices[language];
     final voice = pickVoice(await _allVoices(), language);
-    if (_all != null) _voices[language] = voice;
+    // Not remembered while it is still to be downloaded: look again next time.
+    if (_all != null && !_missing(voice)) _voices[language] = voice;
     return voice;
   }
 
@@ -90,10 +108,16 @@ class DeviceSpeaker implements TextSpeaker {
   Future<bool> hasVoice(AppLanguage language) async => await _voice(language) != null;
 
   @override
-  Future<bool> speak(String text, AppLanguage language) async {
-    final mine = ++_latest;
-    bool replaced() => mine != _latest;
+  Future<bool> speak(String text, AppLanguage language, {String? english}) async {
+    _latest++;
     _retry = null;
+    await _player?.stop();
+    return _say(text, language, english ?? text, 2);
+  }
+
+  Future<bool> _say(String text, AppLanguage language, String english, int triesLeft) async {
+    final mine = _latest;
+    bool replaced() => mine != _latest;
     try {
       await _prepareIos();
       await _tts.stop().timeout(_patience);
@@ -104,10 +128,26 @@ class DeviceSpeaker implements TextSpeaker {
       if (!chosen) await _tts.setLanguage(voiceLocales[language]!.first).timeout(_patience);
       await _tts.setSpeechRate(0.45).timeout(_patience); // a little slower than normal, for clarity
       if (replaced()) return true;
-      _retry = text;
+      _retry = (text: text, language: language, english: english, triesLeft: _missing(voice) ? triesLeft : 0);
       return await _tts.speak(text).timeout(_patience) == 1;
     } catch (_) {
       return false; // the screen still works; the speaker button says so
+    }
+  }
+
+  @override
+  Future<bool> playClip(String file) async {
+    final mine = ++_latest;
+    _retry = null;
+    try {
+      await _tts.stop().timeout(_patience);
+      final player = _player ??= AudioPlayer();
+      await player.stop();
+      if (mine != _latest) return true;
+      await player.play(AssetSource('audio/$file')).timeout(_patience);
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -116,6 +156,7 @@ class DeviceSpeaker implements TextSpeaker {
     _latest++;
     _retry = null;
     try {
+      await _player?.stop();
       await _tts.stop().timeout(_patience);
     } catch (_) {}
   }
@@ -126,10 +167,14 @@ class SilentSpeaker implements TextSpeaker {
   @override
   Future<bool> hasVoice(AppLanguage language) async => language == AppLanguage.en;
   @override
-  Future<bool> speak(String text, AppLanguage language) async => true;
+  Future<bool> speak(String text, AppLanguage language, {String? english}) async => true;
+  @override
+  Future<bool> playClip(String file) async => true;
   @override
   Future<void> stop() async {}
 }
+
+bool _missing(Map<String, String>? voice) => (voice?['features'] ?? '').contains('notInstalled');
 
 /// Locales to look for, best first.
 const voiceLocales = <AppLanguage, List<String>>{
@@ -144,7 +189,8 @@ const _maleCodes = {'iol', 'iom', 'tpd', 'gbb', 'gbd', 'rjs', 'aub', 'aud', 'end
 
 /// The voice to use for [language] from the phone's voice list (each with
 /// "name" and "locale", and "gender" on iPhones), or null when there is
-/// none. Prefers one that works offline (the others are silent without
+/// none. Prefers one already on the phone (asking for another downloads it),
+/// then one that works offline (the others are silent without
 /// internet), then a woman's voice, then the earlier locale in [voiceLocales].
 @visibleForTesting
 Map<String, String>? pickVoice(List<Map<String, String>> voices, AppLanguage language) {
@@ -174,10 +220,9 @@ Map<String, String>? pickVoice(List<Map<String, String>> voices, AppLanguage lan
   var bestScore = const <int>[];
   for (final v in voices) {
     if (v['name'] == null || v['locale'] == null) continue;
-    if ((v['features'] ?? '').contains('notInstalled')) continue;
     final rank = localeRank(v['locale']!);
     if (rank == null) continue;
-    final score = [v['network_required'] == '1' ? 0 : 1, gender(v), -rank];
+    final score = [_missing(v) ? 0 : 1, v['network_required'] == '1' ? 0 : 1, gender(v), -rank];
     if (best == null || _compare(score, bestScore) > 0) {
       best = v;
       bestScore = score;
@@ -275,13 +320,21 @@ class VoiceGuide extends ChangeNotifier {
   Future<bool> prompt(String key, {AppLanguage? language}) async {
     final english = spokenPrompts[key];
     if (english == null) return true;
+    final clip = (language ?? currentLanguage) == AppLanguage.lg ? lugandaClips[key] : null;
+    if (on && clip != null) {
+      _saying = key;
+      said.add(SpokenLine(clip, AppLanguage.lg));
+      if (await _speaker.playClip(clip)) return true;
+    }
     final heard = say(english, language: language);
     _saying = key;
     return heard;
   }
 
   /// Says [english] when the guide is on: its translation in that language's
-  /// voice when both exist, otherwise the English in an English voice.
+  /// voice when both exist, otherwise the English in an English voice. Phones
+  /// have no Luganda voice; the Swahili one reads Luganda, which is spelled and
+  /// sounded much the same way.
   Future<bool> say(String english, {AppLanguage? language}) async {
     if (!on) return true;
     _saying = null;
@@ -289,9 +342,19 @@ class VoiceGuide extends ChangeNotifier {
     var line = SpokenLine(english, AppLanguage.en);
     if (lang != AppLanguage.en) {
       final translated = translationIn(lang, english);
-      if (translated != null && await _speaker.hasVoice(lang)) line = SpokenLine(translated, lang);
+      if (translated != null) {
+        if (await _speaker.hasVoice(lang)) {
+          line = SpokenLine(translated, lang);
+        } else if (lang == AppLanguage.lg && await _speaker.hasVoice(AppLanguage.sw)) {
+          line = SpokenLine(_lugandaForSwahiliVoice(translated), AppLanguage.sw);
+        }
+      }
     }
     said.add(line);
-    return _speaker.speak(line.text, line.language);
+    return _speaker.speak(line.text, line.language, english: english);
   }
+
+  /// Letters and joins the Swahili voice does not know.
+  static String _lugandaForSwahiliVoice(String s) =>
+      s.replaceAll(RegExp("[’']"), '').replaceAll('ŋŋ', "ng'").replaceAll('ŋ', "ng'").replaceAll('Ŋ', "Ng'");
 }

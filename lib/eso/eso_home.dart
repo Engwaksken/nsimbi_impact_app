@@ -105,6 +105,7 @@ class _EsoHomeState extends State<EsoHome> {
     final registered = parseDate(s.registeredOn);
     return Card(
       key: Key('eso-startup-${s.id}'),
+      margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(

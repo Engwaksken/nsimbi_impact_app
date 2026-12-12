@@ -86,7 +86,7 @@ class LoansTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Loan History')), actions: const [SpeakerButton.tab(intro: 'loan_history'), LogoutAction()]),
+      appBar: AppBar(leading: const BackButton(), title: Text(t('Loan History')), actions: const [SpeakerButton.tab(intro: 'loan_history'), LogoutAction()]),
       body: ListenableBuilder(
         listenable: data,
         builder: (context, _) {

@@ -1,0 +1,30 @@
+/// People speaking Luganda, recorded for the existing Android app: prompt (a
+/// key in spokenPrompts) -> file under assets/audio. Phones have no Luganda
+/// voice, so these are played where there is one.
+const lugandaClips = <String, String>{
+  'login_username': 'username_luganda.wav',
+  'login_password': 'password_luganda.wav',
+  'fname': 'fname_luganda.wav',
+  'lname': 'lname_luganda.wav',
+  'username': 'username_luganda.wav',
+  'dob': 'dob_luganda.wav',
+  'phone': 'phone_luganda.wav',
+  'email': 'email_luganda.wav',
+  'business_name': 'b_name_luganda.wav',
+  'business_type': 'b_sector_luganda.wav',
+  'location': 'village_luganda.wav',
+  'district': 'district_luganda.wav',
+  'business_period': 'b_period_luganda.wav',
+  'amount_last': 'last_week_luganda.wav',
+  'amount_this': 'this_week_luganda.wav',
+  'nok_name': 'nok_luganda.wav',
+  'nok_tel': 'nok_phone_luganda.wav',
+  'nok_rel': 'nok_rel_luganda.wav',
+  'nin': 'nin_luganda.wav',
+  'image_url': 'profile_img_luganda.wav',
+  'license': 'cert_luganda.wav',
+  'id_front': 'id_front_luganda.wav',
+  'id_back': 'id_back_luganda.wav',
+  'password': 'password_luganda.wav',
+  'confirm': 'password_luganda.wav',
+};

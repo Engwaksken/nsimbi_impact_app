@@ -131,6 +131,7 @@ class _ClientHomeState extends State<ClientHome> {
             if (_visited.contains(2))
               Scaffold(
                 appBar: AppBar(
+                  leading: const BackButton(),
                   title: Text(t('Books')),
                   actions: const [SpeakerButton.tab(intro: 'books'), LogoutAction()],
                 ),

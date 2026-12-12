@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../auth/user.dart';
 import '../l10n/l10n.dart';
@@ -279,7 +280,7 @@ class _TripFormScreenState extends State<TripFormScreen> {
   Widget build(BuildContext context) {
     final now = widget.clock();
     return Scaffold(
-      appBar: AppBar(title: Text(widget.retry == null ? t('Log a trip') : t('Fix and send trip'))),
+      appBar: AppBar(title: Text(widget.retry == null ? t('Log a trip') : t('Fix and send trip')), actions: const [SpeakerButton(intro: 'trip_form')]),
       body: SafeArea(
         child: ListView(
           key: const Key('trip-form-list'),
@@ -515,7 +516,7 @@ class TripSavedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(saved ? t('Trip saved') : t('Pending sync')), automaticallyImplyLeading: false),
+      appBar: AppBar(title: Text(saved ? t('Trip saved') : t('Pending sync')), automaticallyImplyLeading: false, actions: [SpeakerButton(intro: saved ? 'trip_saved' : 'trip_waiting')]),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [

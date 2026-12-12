@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
@@ -80,7 +81,7 @@ class _PlanScreenState extends State<PlanScreen> {
     final plan = d?.plan;
     final thisWeek = mondayOf(DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: Text(t('Weekly plan'))),
+      appBar: AppBar(title: Text(t('Weekly plan')), actions: const [SpeakerButton(intro: 'plan')]),
       floatingActionButton: d != null && d.editable
           ? FloatingActionButton.extended(
               key: const Key('plan-edit'),

@@ -135,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const SpeakerButton.fab(),
+                  const SpeakerButton.fab(intro: 'login'),
                   const SizedBox(height: 4),
                   Text(
                     t('Click on the above Icon to Listen'),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -13,7 +14,8 @@ abstract class TextSpeaker {
   Future<bool> hasVoice(AppLanguage language);
 
   /// Stops anything being said and says [text] in [language]'s voice.
-  Future<void> speak(String text, AppLanguage language);
+  /// False when the phone could not.
+  Future<bool> speak(String text, AppLanguage language);
 
   Future<void> stop();
 }
@@ -22,55 +24,99 @@ abstract class TextSpeaker {
 /// has one. Luganda has no voice on phones yet, so the guide speaks English
 /// for it (VoiceGuide.say).
 class DeviceSpeaker implements TextSpeaker {
+  DeviceSpeaker() {
+    // A chosen voice can fail while speaking (not downloaded, or needs
+    // internet): say it once more with the phone's own default voice.
+    _tts.setErrorHandler((_) => _sayWithDefaultVoice());
+  }
+
   final _tts = FlutterTts();
   final _voices = <AppLanguage, Map<String, String>?>{};
   List<Map<String, String>>? _all;
 
+  /// What to repeat if the voice fails; null once repeated.
+  String? _retry;
+
+  /// Counts requests, so a slow one does not talk over a newer one.
+  int _latest = 0;
+  bool _iosReady = false;
+
+  /// The speech engine can fail to start and then never answer.
+  static const _patience = Duration(seconds: 6);
+
+  Future<void> _sayWithDefaultVoice() async {
+    final text = _retry;
+    _retry = null;
+    if (text == null) return;
+    try {
+      await _tts.clearVoice().timeout(_patience);
+      await _tts.speak(text).timeout(_patience);
+    } catch (_) {}
+  }
+
+  /// iPhones: speak even when the ring switch is on silent.
+  Future<void> _prepareIos() async {
+    if (_iosReady || !Platform.isIOS) return;
+    _iosReady = true;
+    await _tts.setSharedInstance(true);
+    await _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, [IosTextToSpeechAudioCategoryOptions.duckOthers]);
+  }
+
   Future<List<Map<String, String>>> _allVoices() async {
     if (_all != null) return _all!;
     try {
-      final raw = await _tts.getVoices;
-      _all = [
+      final raw = await _tts.getVoices.timeout(_patience);
+      final found = [
         if (raw is List)
           for (final v in raw)
             if (v is Map) {for (final e in v.entries) '${e.key}': '${e.value}'},
       ];
+      // An empty list means the engine was not ready: ask again next time.
+      if (found.isNotEmpty) _all = found;
+      return found;
     } catch (_) {
-      _all = const [];
+      return const [];
     }
-    return _all!;
   }
 
   Future<Map<String, String>?> _voice(AppLanguage language) async {
     if (_voices.containsKey(language)) return _voices[language];
-    return _voices[language] = pickVoice(await _allVoices(), language);
+    final voice = pickVoice(await _allVoices(), language);
+    if (_all != null) _voices[language] = voice;
+    return voice;
   }
 
   @override
   Future<bool> hasVoice(AppLanguage language) async => await _voice(language) != null;
 
   @override
-  Future<void> speak(String text, AppLanguage language) async {
+  Future<bool> speak(String text, AppLanguage language) async {
+    final mine = ++_latest;
+    bool replaced() => mine != _latest;
+    _retry = null;
     try {
-      await _tts.stop();
+      await _prepareIos();
+      await _tts.stop().timeout(_patience);
       final voice = await _voice(language);
-      if (voice != null) {
-        await _tts.setVoice({'name': voice['name']!, 'locale': voice['locale']!});
-      } else {
-        // The voice list was not available: let the engine pick for the language.
-        await _tts.setLanguage(voiceLocales[language]!.first);
-      }
-      await _tts.setSpeechRate(0.45); // a little slower than normal, for clarity
-      await _tts.speak(text);
+      if (replaced()) return true;
+      final chosen = voice != null && await _tts.setVoice({'name': voice['name']!, 'locale': voice['locale']!}).timeout(_patience) == 1;
+      // No voice list, or the voice is gone: let the engine pick for the language.
+      if (!chosen) await _tts.setLanguage(voiceLocales[language]!.first).timeout(_patience);
+      await _tts.setSpeechRate(0.45).timeout(_patience); // a little slower than normal, for clarity
+      if (replaced()) return true;
+      _retry = text;
+      return await _tts.speak(text).timeout(_patience) == 1;
     } catch (_) {
-      // Nothing is said; the screen still works.
+      return false; // the screen still works; the speaker button says so
     }
   }
 
   @override
   Future<void> stop() async {
+    _latest++;
+    _retry = null;
     try {
-      await _tts.stop();
+      await _tts.stop().timeout(_patience);
     } catch (_) {}
   }
 }
@@ -80,7 +126,7 @@ class SilentSpeaker implements TextSpeaker {
   @override
   Future<bool> hasVoice(AppLanguage language) async => language == AppLanguage.en;
   @override
-  Future<void> speak(String text, AppLanguage language) async {}
+  Future<bool> speak(String text, AppLanguage language) async => true;
   @override
   Future<void> stop() async {}
 }
@@ -98,8 +144,8 @@ const _maleCodes = {'iol', 'iom', 'tpd', 'gbb', 'gbd', 'rjs', 'aub', 'aud', 'end
 
 /// The voice to use for [language] from the phone's voice list (each with
 /// "name" and "locale", and "gender" on iPhones), or null when there is
-/// none. Prefers a woman's voice, then the earlier locale in [voiceLocales],
-/// then one that works offline.
+/// none. Prefers one that works offline (the others are silent without
+/// internet), then a woman's voice, then the earlier locale in [voiceLocales].
 @visibleForTesting
 Map<String, String>? pickVoice(List<Map<String, String>> voices, AppLanguage language) {
   final locales = [for (final l in voiceLocales[language]!) l.toLowerCase()];
@@ -131,7 +177,7 @@ Map<String, String>? pickVoice(List<Map<String, String>> voices, AppLanguage lan
     if ((v['features'] ?? '').contains('notInstalled')) continue;
     final rank = localeRank(v['locale']!);
     if (rank == null) continue;
-    final score = [gender(v), -rank, v['network_required'] == '1' ? 0 : 1];
+    final score = [v['network_required'] == '1' ? 0 : 1, gender(v), -rank];
     if (best == null || _compare(score, bestScore) > 0) {
       best = v;
       bestScore = score;
@@ -196,6 +242,9 @@ class VoiceGuide extends ChangeNotifier {
 
   bool on = false;
 
+  /// The prompt said last (a key in spokenPrompts), or null for other text.
+  String? _saying;
+
   /// What was said, newest last.
   final List<SpokenLine> said = [];
 
@@ -205,29 +254,37 @@ class VoiceGuide extends ChangeNotifier {
   }
 
   /// Turns the guide on or off. When turned on, [intro] is said, so the
-  /// person hears straight away what the screen is for.
-  Future<void> toggle({String? intro}) async {
+  /// person hears straight away what the screen is for. False when the phone
+  /// could not say it.
+  Future<bool> toggle({String? intro}) async {
     on = !on;
     notifyListeners();
     await _store?.write(on);
-    if (on && intro != null) {
-      await prompt(intro);
-    } else if (!on) {
-      await _speaker.stop();
-    }
+    if (on && intro != null) return prompt(intro);
+    if (!on) await _speaker.stop();
+    return true;
+  }
+
+  /// Stops talking. With [onlyIf], only when that prompt was the last one.
+  Future<void> hush({String? onlyIf}) async {
+    if (!on || (onlyIf != null && onlyIf != _saying)) return;
+    await _speaker.stop();
   }
 
   /// Says the prompt for [key] (see spokenPrompts) when the guide is on.
-  Future<void> prompt(String key, {AppLanguage? language}) async {
+  Future<bool> prompt(String key, {AppLanguage? language}) async {
     final english = spokenPrompts[key];
-    if (english == null) return;
-    await say(english, language: language);
+    if (english == null) return true;
+    final heard = say(english, language: language);
+    _saying = key;
+    return heard;
   }
 
   /// Says [english] when the guide is on: its translation in that language's
   /// voice when both exist, otherwise the English in an English voice.
-  Future<void> say(String english, {AppLanguage? language}) async {
-    if (!on) return;
+  Future<bool> say(String english, {AppLanguage? language}) async {
+    if (!on) return true;
+    _saying = null;
     final lang = language ?? currentLanguage;
     var line = SpokenLine(english, AppLanguage.en);
     if (lang != AppLanguage.en) {
@@ -235,6 +292,6 @@ class VoiceGuide extends ChangeNotifier {
       if (translated != null && await _speaker.hasVoice(lang)) line = SpokenLine(translated, lang);
     }
     said.add(line);
-    await _speaker.speak(line.text, line.language);
+    return _speaker.speak(line.text, line.language);
   }
 }

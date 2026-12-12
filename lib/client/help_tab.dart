@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../ui/account_actions.dart';
+import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
@@ -87,7 +89,7 @@ class HelpTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Help'))),
+      appBar: AppBar(title: Text(t('Help')), actions: const [SpeakerButton.tab(intro: 'help'), LogoutAction()]),
       body: ListView(
         key: const Key('help-list'),
         padding: const EdgeInsets.all(16),

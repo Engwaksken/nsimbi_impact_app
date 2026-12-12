@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/account_actions.dart';
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../staff/models.dart' show ugx, parseDate, shortDate;
@@ -84,7 +86,7 @@ class LoansTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Loan History'))),
+      appBar: AppBar(title: Text(t('Loan History')), actions: const [SpeakerButton.tab(intro: 'loan_history'), LogoutAction()]),
       body: ListenableBuilder(
         listenable: data,
         builder: (context, _) {
@@ -487,7 +489,7 @@ class LoanDetailsScreen extends StatelessWidget {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(t('Loan Details'))),
+      appBar: AppBar(title: Text(t('Loan Details')), actions: const [SpeakerButton(intro: 'loan_details')]),
       body: ListView(
         key: const Key('loan-details-list'),
         padding: const EdgeInsets.all(16),
@@ -758,7 +760,7 @@ class MyLoanScreen extends StatelessWidget {
     );
     final owing = LoanStatus.canPay(status, balance);
     return Scaffold(
-      appBar: AppBar(title: Text(t('My loan'))),
+      appBar: AppBar(title: Text(t('My loan')), actions: const [SpeakerButton(intro: 'my_loan')]),
       body: ListView(
         key: const Key('my-loan-list'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),

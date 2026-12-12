@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -109,7 +110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final c = widget.client;
     final name = '${asString(c['fname'])} ${asString(c['lname'])}'.trim();
     return Scaffold(
-      appBar: AppBar(title: Text(t('My details'))),
+      appBar: AppBar(title: Text(t('My details')), actions: const [SpeakerButton(intro: 'profile_edit')]),
       body: ListView(
         key: const Key('profile-list'),
         padding: const EdgeInsets.all(20),

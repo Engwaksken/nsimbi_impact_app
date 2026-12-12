@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'auth/auth_controller.dart';
 import 'auth/user.dart';
@@ -54,6 +55,13 @@ class _NsimbiAppState extends State<NsimbiApp> {
         title: 'Nsimbi Impact',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        // Newer Android versions close the app on Back unless it says it handles
+        // Back itself. The inner navigator can report "nothing to go back to",
+        // so always answer yes: AudienceRouter decides what Back does.
+        onNavigationNotification: (_) {
+          SystemNavigator.setFrameworkHandlesBack(true);
+          return true;
+        },
         home: const AudienceRouter(),
       ),
     );
@@ -66,7 +74,7 @@ class _NsimbiAppState extends State<NsimbiApp> {
 /// The screens live in their own [Navigator]. The phone's back button
 /// reaches only the app's outer navigator, so it is passed on here: it goes
 /// back one screen, and closes the app only when there is nothing to go back
-/// to (home screens ask first, see BackToExit).
+/// to (the first screens ask for a second press, see BackToExit).
 class AudienceRouter extends StatefulWidget {
   const AudienceRouter({super.key});
 
@@ -101,11 +109,11 @@ class _AudienceRouterState extends State<AudienceRouter> {
           final Widget screen = switch (auth.status) {
             AuthStatus.starting => const SplashScreen(),
             AuthStatus.signedOut when firstRun.introSeen == null => const SplashScreen(),
-            AuthStatus.signedOut when firstRun.introSeen == false => const IntroScreen(),
-            AuthStatus.signedOut => const LoginScreen(),
+            AuthStatus.signedOut when firstRun.introSeen == false => const BackToExit(child: IntroScreen()),
+            AuthStatus.signedOut => const BackToExit(child: LoginScreen()),
             AuthStatus.signedIn => switch (user!.audience) {
                 Audience.staff => StaffHome(key: ValueKey('staff-${user.id}'), user: user),
-                Audience.client when auth.welcomePending => WelcomeScreen(user: user),
+                Audience.client when auth.welcomePending => BackToExit(child: WelcomeScreen(user: user)),
                 Audience.client => ClientHome(key: ValueKey('client-${user.id}'), user: user),
                 Audience.startup => StartupHome(key: ValueKey('startup-${user.id}'), user: user),
                 Audience.eso => EsoHome(key: ValueKey('eso-${user.id}'), user: user),

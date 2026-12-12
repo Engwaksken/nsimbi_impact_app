@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/account_actions.dart';
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../auth/user.dart';
 import '../l10n/l10n.dart';
@@ -84,6 +86,8 @@ class ProfileTab extends StatelessWidget {
                   icon: const Icon(Icons.edit_outlined),
                   label: Text(t('Edit')),
                 ),
+              const SpeakerButton.tab(intro: 'profile'),
+              const LogoutAction(),
             ],
           ),
           body: RefreshIndicator(

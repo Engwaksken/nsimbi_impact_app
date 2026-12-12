@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
-import '../ui/language_menu.dart';
 
 import '../auth/user.dart';
 import '../services.dart';
@@ -11,7 +10,6 @@ import 'my_clients_screen.dart';
 import 'plan_screen.dart';
 import 'trip_form_screen.dart';
 import 'trips_screen.dart';
-import '../ui/change_password_screen.dart';
 import '../ui/account_actions.dart';
 
 /// Loan officer home: log a trip, the week's plan, and trips so far.
@@ -88,14 +86,7 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
     final s = ServicesScope.of(context);
     return BackToExit(
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(t('Nsimbi field work')),
-          actions: [
-            const LanguageMenu(),
-            const ChangePasswordButton(),
-            LogoutAction(onPressed: _signOut),
-          ],
-        ),
+        appBar: homeAppBar(title: t('Nsimbi field work'), intro: 'staff_home', onLogout: _signOut),
         body: RefreshIndicator(
           onRefresh: () => _sync(),
           child: ListView(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -201,7 +202,7 @@ class _UploadDocScreenState extends State<UploadDocScreen> {
   Widget build(BuildContext context) {
     final done = _done;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.type.label)),
+      appBar: AppBar(title: Text(widget.type.label), actions: const [SpeakerButton(intro: 'credit_upload')]),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

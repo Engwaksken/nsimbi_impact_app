@@ -233,6 +233,9 @@ void main() {
     final logout = find.byKey(const Key('logout'));
     expect(logout, findsOneWidget);
     expect(tester.getTopLeft(logout).dy, lessThan(120), reason: 'in the top bar, not at the bottom of the page');
+    await tester.drag(find.byKey(const Key('client-home-list')), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(logout).dy, lessThan(120), reason: 'stays in the bar when the page scrolls');
 
     await tester.tap(logout);
     await tester.pumpAndSettle();
@@ -322,4 +325,38 @@ void main() {
       expect(find.byKey(const Key('action-profile')), findsOneWidget);
     },
   );
+
+  testWidgets('back: Android is always told the app handles it, and sign-in asks for a second press', (tester) async {
+    var exits = 0;
+    final realExit = BackToExit.exitApp;
+    BackToExit.exitApp = () async => exits++;
+    addTearDown(() => BackToExit.exitApp = realExit);
+    final told = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemNavigator.setFrameworkHandlesBack') told.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+
+    final rig = TestRig();
+    rig.services.auth.start();
+    await tester.pumpWidget(NsimbiApp(services: rig.services));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sign-up')));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login-field')), findsOneWidget);
+    expect(told, isNotEmpty);
+    expect(told, everyElement(isTrue));
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('press-back-again')), findsOneWidget);
+    expect(exits, 0);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(exits, 1);
+  });
 }

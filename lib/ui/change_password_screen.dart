@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -176,7 +177,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Change password'))),
+      appBar: AppBar(title: Text(t('Change password')), actions: const [SpeakerButton(intro: 'change_password')]),
       body: AutofillGroup(
         child: ListView(
           padding: const EdgeInsets.all(20),

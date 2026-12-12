@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -70,6 +71,9 @@ class _BooksTabState extends State<BooksTab> {
   /// Opens the phone's speech screen and adds what was heard to the box,
   /// where the client can check it before it is read into lines.
   Future<void> _speak() async {
+    // Otherwise the microphone hears the voice guide.
+    await ServicesScope.of(context).voice.hush();
+    if (!mounted) return;
     setState(() {
       _listening = true;
       _inputError = null;
@@ -467,7 +471,7 @@ class _BookReviewScreenState extends State<BookReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t('Check before saving'))),
+      appBar: AppBar(title: Text(t('Check before saving')), actions: const [SpeakerButton(intro: 'books_check')]),
       body: ListView(
         key: const Key('review-list'),
         padding: const EdgeInsets.all(16),
@@ -615,7 +619,7 @@ class _BookReportScreenState extends State<BookReportScreen> {
   Widget build(BuildContext context) {
     final r = _report;
     return Scaffold(
-      appBar: AppBar(title: Text(t('Reports'))),
+      appBar: AppBar(title: Text(t('Reports')), actions: const [SpeakerButton(intro: 'reports')]),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

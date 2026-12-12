@@ -55,18 +55,26 @@ sees the welcome screen ("What you can do", **Click Here**) before the home;
 opening the app with a saved sign-in goes straight to the home. The old
 app's "no internet" stop on the splash is left out: officers work offline.
 
+## Back and Log out
+
+The phone's back button goes back one screen, then from a client tab to Home.
+On the first screen it asks for a second press before closing the app. The app
+tells Android it always handles Back (`MainActivity.kt`, `lib/app.dart`);
+without that, newer Android versions close the app. Log out is in the fixed
+top bar of every home screen and client tab, and always asks first.
+
 ## Voice guide
 
-As in the existing app, a speaker button turns on spoken help (off until
-tapped; remembered on the phone). It is on the sign-in screen (green), the
-consent, sign-up, welcome, home, pay and loan application screens. When on,
-each sign-in and sign-up field says what it wants as it is tapped, the
-consent buttons speak, the welcome, home and pay screens say what they are for, and the
-loan application screens read out each field, including the reason for the
-loan and the expected growth or impact.
+A speaker button turns on spoken help (off until tapped; remembered on the
+phone). It is in the top bar of every screen (the green button on sign-in).
+When on, each screen says what it is for as it opens, each client tab when it
+is chosen, and the sign-in, sign-up, loan and payment fields as they are
+tapped. Turning it on shows a reminder about the media volume, or how to
+install a voice when the phone cannot speak. A new screen needs a
+`SpeakerButton(intro: ...)` and a line in `prompts.dart`; a test checks this.
 
 The guide no longer plays recordings: the phone's own text-to-speech reads
-the text aloud (`flutter_tts`), with a woman's voice where the phone has one
+the text aloud (`flutter_tts`), preferring a voice that works offline, then a woman's
 (`pickVoice` in `lib/audio/voice_guide.dart`). What each prompt says is in
 `lib/audio/prompts.dart`, in English, and is translated through
 `docs/translations.csv` like the rest of the app. The guide speaks the

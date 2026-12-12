@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../auth/user.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -116,7 +117,7 @@ class _TripsScreenState extends State<TripsScreen> {
     final now = DateTime.now();
     final isCurrentMonth = _month.year == now.year && _month.month == now.month;
     return Scaffold(
-      appBar: AppBar(title: Text(t('My trips'))),
+      appBar: AppBar(title: Text(t('My trips')), actions: const [SpeakerButton(intro: 'my_trips')]),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

@@ -126,9 +126,7 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
     const divider = Divider(height: 1, indent: 66, color: Brand.line);
-    return PromptOnOpen(
-      prompt: 'welcome',
-      child: Scaffold(
+    return Scaffold(
       key: const Key('welcome'),
       body: Column(
         children: [
@@ -209,7 +207,6 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ],
       ),
-    ),
     );
   }
 }

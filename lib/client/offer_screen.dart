@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -97,7 +98,7 @@ class _OfferScreenState extends State<OfferScreen> {
   Widget build(BuildContext context) {
     final o = widget.offer;
     return Scaffold(
-      appBar: AppBar(title: Text(t('Your loan offer'))),
+      appBar: AppBar(title: Text(t('Your loan offer')), actions: const [SpeakerButton(intro: 'offer')]),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

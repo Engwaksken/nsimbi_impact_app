@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -141,7 +142,7 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_planId == null ? t('Make plan') : t('Change plan'))),
+      appBar: AppBar(title: Text(_planId == null ? t('Make plan') : t('Change plan')), actions: const [SpeakerButton(intro: 'plan_edit')]),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),

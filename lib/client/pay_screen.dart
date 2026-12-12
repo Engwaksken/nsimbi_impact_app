@@ -129,7 +129,7 @@ class _PayScreenState extends State<PayScreen> {
             MessageBox(text: _formError!, kind: _uncertain ? MessageKind.warning : MessageKind.error),
             const SizedBox(height: 12),
           ],
-          TextField(
+          SpokenField(prompt: 'pay_amount', child: TextField(
             key: const Key('pay-amount'),
             controller: _amount,
             enabled: !_sending,
@@ -138,7 +138,7 @@ class _PayScreenState extends State<PayScreen> {
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             decoration: InputDecoration(labelText: t('Amount you paid'), prefixText: 'UGX ', errorText: _errors['amount']),
             onChanged: (_) => setState(() => _errors.remove('amount')),
-          ),
+          )),
           if (widget.installment > 0 && widget.installment <= widget.balance)
             Align(
               alignment: Alignment.centerLeft,
@@ -164,7 +164,7 @@ class _PayScreenState extends State<PayScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          TextField(
+          SpokenField(prompt: 'pay_reference', child: TextField(
             key: const Key('pay-reference'),
             controller: _reference,
             enabled: !_sending,
@@ -173,9 +173,9 @@ class _PayScreenState extends State<PayScreen> {
               labelText: t('Transaction ID (optional)'),
               helperText: t('From the mobile money message or bank slip'),
             ),
-          ),
+          )),
           const SizedBox(height: 16),
-          PhotoField(
+          SpokenTap(prompt: 'pay_slip', child: PhotoField(
             label: t('Payment slip'),
             hint: t('A clear photo of the slip, receipt or payment message.'),
             photo: _slip,
@@ -185,7 +185,7 @@ class _PayScreenState extends State<PayScreen> {
               _slip = p;
               _errors.remove('slip');
             }),
-          ),
+          )),
           const SizedBox(height: 24),
           FilledButton(
             key: const Key('pay-send'),
@@ -209,7 +209,7 @@ class DoneScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(automaticallyImplyLeading: false, title: Text(title)),
+      appBar: AppBar(automaticallyImplyLeading: false, title: Text(title), actions: const [SpeakerButton(intro: 'done')]),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

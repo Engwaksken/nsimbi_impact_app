@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../auth/user.dart';
 import '../l10n/l10n.dart';
@@ -95,7 +96,7 @@ class _MyClientsScreenState extends State<MyClientsScreen> {
       'overdue': c == null ? t('Overdue') : t('Overdue ({count})', {'count': c.overdue}),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(t('My clients'))),
+      appBar: AppBar(title: Text(t('My clients')), actions: const [SpeakerButton(intro: 'my_clients')]),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

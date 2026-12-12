@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../client/pay_screen.dart' show DoneScreen;
 import '../client/photo_field.dart';
@@ -139,7 +140,7 @@ class _AddStartupScreenState extends State<AddStartupScreen> {
   Widget build(BuildContext context) {
     final digits = [FilteringTextInputFormatter.digitsOnly];
     return Scaffold(
-      appBar: AppBar(title: Text(t('Register a startup'))),
+      appBar: AppBar(title: Text(t('Register a startup')), actions: const [SpeakerButton(intro: 'eso_add')]),
       body: ListView(
         key: const Key('eso-form-list'),
         controller: _list,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
 import '../theme.dart';
+import 'language_menu.dart';
+import 'change_password_screen.dart';
 
 /// Log out, the last button at the right of a home screen's top bar, the
 /// same on every home. It always asks first.
@@ -47,6 +50,19 @@ Future<void> confirmLogout(BuildContext context, {String? message}) async {
   );
   if (ok == true && context.mounted) await ServicesScope.of(context).auth.signOut();
 }
+
+/// The fixed top bar of a home screen: what the screen says, the language,
+/// the password and, last, Log out. It stays in place while the page scrolls.
+AppBar homeAppBar({required String title, required String intro, VoidCallback? onLogout}) => AppBar(
+  // Four buttons leave little room on a small phone: shrink the name to fit.
+  title: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title)),
+  actions: [
+    SpeakerButton(intro: intro),
+    const LanguageMenu(),
+    const ChangePasswordButton(),
+    LogoutAction(onPressed: onLogout),
+  ],
+);
 
 /// The phone's back button on a home screen. [onBack] gets the first go
 /// (for example, going back to the first tab) and returns true when it has

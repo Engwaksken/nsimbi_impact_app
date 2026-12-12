@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
@@ -94,7 +95,7 @@ class _StartupContactScreenState extends State<StartupContactScreen> {
   Widget build(BuildContext context) {
     final p = widget.data.profile;
     return Scaffold(
-      appBar: AppBar(title: Text(t('My details'))),
+      appBar: AppBar(title: Text(t('My details')), actions: const [SpeakerButton(intro: 'startup_contact')]),
       body: ListView(
         key: const Key('startup-contact-list'),
         padding: const EdgeInsets.all(20),

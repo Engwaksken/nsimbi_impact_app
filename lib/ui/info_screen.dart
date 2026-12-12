@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
-import 'language_menu.dart';
 
 import '../auth/user.dart';
 import '../config.dart';
 import '../theme.dart';
-import 'change_password_screen.dart';
 import 'account_actions.dart';
 
 /// For back-office accounts and account types the app does not support.
@@ -26,14 +24,7 @@ class InfoScreen extends StatelessWidget {
     };
     return BackToExit(
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Nsimbi Impact'),
-          actions: [
-            const LanguageMenu(),
-            const ChangePasswordButton(),
-            const LogoutAction(),
-          ],
-        ),
+        appBar: homeAppBar(title: 'Nsimbi Impact', intro: 'back_office'),
         body: ListView(
           padding: const EdgeInsets.all(24),
           children: [

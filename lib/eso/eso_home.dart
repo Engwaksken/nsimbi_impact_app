@@ -7,9 +7,7 @@ import '../staff/models.dart' show parseDate, shortDate;
 import '../startup/models.dart';
 import '../theme.dart';
 import '../ui/common.dart';
-import '../ui/language_menu.dart';
 import 'add_startup_screen.dart';
-import '../ui/change_password_screen.dart';
 import '../ui/account_actions.dart';
 
 /// ESO experience: the startups linked to this ESO, and registering a new one.
@@ -58,14 +56,7 @@ class _EsoHomeState extends State<EsoHome> {
     final d = _data;
     return BackToExit(
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Nsimbi Impact'),
-          actions: [
-            const LanguageMenu(),
-            const ChangePasswordButton(),
-            const LogoutAction(),
-          ],
-        ),
+        appBar: homeAppBar(title: 'Nsimbi Impact', intro: 'eso_home'),
         floatingActionButton: d == null
             ? null
             : FloatingActionButton.extended(

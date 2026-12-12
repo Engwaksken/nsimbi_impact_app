@@ -25,11 +25,18 @@ class RecordingSpeaker implements TextSpeaker {
   RecordingSpeaker({this.voices = const {AppLanguage.en, AppLanguage.sw}});
   final Set<AppLanguage> voices;
   final spoken = <String>[];
+
+  /// False acts like a phone with no working speech engine.
+  bool works = true;
   int stops = 0;
   @override
   Future<bool> hasVoice(AppLanguage language) async => voices.contains(language);
   @override
-  Future<void> speak(String text, AppLanguage language) async => spoken.add('${language.name}: $text');
+  Future<bool> speak(String text, AppLanguage language) async {
+    spoken.add('${language.name}: $text');
+    return works;
+  }
+
   @override
   Future<void> stop() async => stops++;
 }
@@ -90,7 +97,15 @@ void main() {
       {'name': 'sw-ke-x-swb-local', 'locale': 'sw-KE', 'network_required': '0'},
       {'name': 'fr-fr-x-frc-local', 'locale': 'fr-FR', 'network_required': '0'},
     ];
-    expect(pickVoice(android, AppLanguage.en)?['name'], 'en-us-x-sfg-local', reason: 'female, then offline');
+    expect(pickVoice(android, AppLanguage.en)?['name'], 'en-us-x-sfg-local', reason: 'offline, then female');
+    expect(
+      pickVoice([
+        {'name': 'en-us-x-sfg-network', 'locale': 'en-US', 'network_required': '1'},
+        {'name': 'en-us-x-iom-local', 'locale': 'en-US', 'network_required': '0'},
+      ], AppLanguage.en)?['name'],
+      'en-us-x-iom-local',
+      reason: 'an online voice is silent without internet',
+    );
     expect(pickVoice(android, AppLanguage.sw)?['name'], 'sw-ke-x-swb-local');
     expect(pickVoice(android, AppLanguage.lg), isNull);
 
@@ -188,5 +203,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(speaker.spoken, ['sw: ${translationIn(AppLanguage.sw, spokenPrompts['services']!)}']);
     expect(speaker.spoken.single, startsWith('sw: Hapa unaweza kuomba mkopo'));
+  });
+
+  test('every screen with a top bar has a speaker button', () {
+    final missing = <String>[];
+    for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      final src = f.readAsStringSync();
+      for (final m in RegExp(r'appBar: AppBar\(').allMatches(src)) {
+        final end = src.indexOf('body:', m.start);
+        if (!src.substring(m.start, end).contains('SpeakerButton')) missing.add('${f.path}: ${src.substring(m.start, end).trim()}');
+      }
+    }
+    expect(missing, isEmpty);
+  });
+
+  testWidgets('each member tab has the speaker button and says what it is for', (tester) async {
+    final session = StoredSession('tok', AppUser.fromJson(FakeBackend.user(20, 3, 'client', 'Amina')));
+    final speaker = RecordingSpeaker();
+    final rig = TestRig(session: session, voice: VoiceGuide(speaker)..on = true);
+    rig.backend.loginAs(20, 3, 'client', 'Amina');
+    clientData(rig.backend);
+    rig.services.auth.start();
+    await tester.pumpWidget(NsimbiApp(services: rig.services));
+    await tester.pumpAndSettle();
+    const tabs = {'loans': 'loan_history', 'books': 'books', 'help': 'help', 'profile': 'profile', 'home': 'services'};
+    for (final tab in tabs.entries) {
+      await tester.tap(find.byKey(Key('tab-${tab.key}')));
+      await tester.pumpAndSettle();
+      expect(speaker.spoken.last, 'en: ${spokenPrompts[tab.value]}');
+      expect(find.byKey(const Key('speaker')), findsOneWidget, reason: tab.key);
+      expect(find.byKey(const Key('logout')), findsOneWidget, reason: tab.key);
+    }
+    expect(speaker.spoken, hasLength(6), reason: 'once at the start, then once per tab');
+
+    // A screen opened on top speaks, and stops when it is left.
+    await tester.tap(find.byTooltip('Change password'));
+    await tester.pumpAndSettle();
+    expect(speaker.spoken.last, 'en: ${spokenPrompts['change_password']}');
+    final stops = speaker.stops;
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(speaker.stops, stops + 1);
+  });
+
+  testWidgets('a phone that cannot speak says so when the guide is turned on', (tester) async {
+    final speaker = RecordingSpeaker()..works = false;
+    final rig = TestRig(voice: VoiceGuide(speaker));
+    rig.services.auth.start();
+    await tester.pumpWidget(NsimbiApp(services: rig.services));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('speaker')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('voice-failed')), findsOneWidget);
+
+    speaker.works = true;
+    await tester.tap(find.byKey(const Key('speaker'))); // off
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('speaker'))); // on
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('voice-on')), findsOneWidget);
+    expect(speaker.spoken.last, 'en: ${spokenPrompts['login']}');
   });
 }

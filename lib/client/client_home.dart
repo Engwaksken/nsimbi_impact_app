@@ -8,9 +8,7 @@ import '../staff/models.dart' show ugx, parseDate, shortDate;
 import '../theme.dart';
 import '../audio/speaker_button.dart';
 import '../ui/brand.dart';
-import '../ui/change_password_screen.dart';
 import '../ui/common.dart';
-import '../ui/language_menu.dart';
 import 'apply_screen.dart';
 import 'books_screen.dart';
 import 'credit_screen.dart';
@@ -88,10 +86,16 @@ class _ClientHomeState extends State<ClientHome> {
     super.dispose();
   }
 
-  void _go(int tab) => setState(() {
-    _tab = tab;
-    _visited.add(tab);
-  });
+  /// What the voice guide says on each tab.
+  static const _intros = ['services', 'loan_history', 'books', 'help', 'profile'];
+
+  void _go(int tab, {bool speak = true}) {
+    setState(() {
+      _tab = tab;
+      _visited.add(tab);
+    });
+    if (speak) ServicesScope.of(context).voice.prompt(_intros[tab]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +115,8 @@ class _ClientHomeState extends State<ClientHome> {
               data: _data,
               onTab: _go,
               onSpeak: () {
-                _go(2);
+                // The microphone opens next, so the guide stays quiet.
+                _go(2, speak: false);
                 // After Books is built, so it is listening for the request.
                 WidgetsBinding.instance.addPostFrameCallback(
                   (_) => _speak.value++,
@@ -125,7 +130,10 @@ class _ClientHomeState extends State<ClientHome> {
             // Books is built when first opened (or asked to listen), so signing in costs two requests.
             if (_visited.contains(2))
               Scaffold(
-                appBar: AppBar(title: Text(t('Books'))),
+                appBar: AppBar(
+                  title: Text(t('Books')),
+                  actions: const [SpeakerButton.tab(intro: 'books'), LogoutAction()],
+                ),
                 body: BooksTab(speakRequests: _speak),
               )
             else
@@ -302,9 +310,9 @@ class _HomeTabState extends State<HomeTab> {
         final name = widget.user.fname.isNotEmpty
             ? widget.user.fname
             : widget.user.displayName;
-        return PromptOnOpen(
-          prompt: 'services',
-          child: RefreshIndicator(
+        return Scaffold(
+          appBar: homeAppBar(title: 'NsimbiImpact', intro: 'services'),
+          body: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
             key: const Key('client-home-list'),
@@ -314,25 +322,6 @@ class _HomeTabState extends State<HomeTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'NsimbiImpact',
-                            style: TextStyle(
-                              color: Brand.onBlueMuted,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SpeakerButton(intro: 'services'),
-                        const LanguageMenu(color: Colors.white),
-                        const ChangePasswordButton(color: Colors.white),
-                        const LogoutAction(color: Colors.white),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
                     Text(
                       t('Welcome, {name}', {'name': name}),
                       key: const Key('client-greeting'),
@@ -774,7 +763,7 @@ class CreditScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(t('Credit score'))),
+    appBar: AppBar(title: Text(t('Credit score')), actions: const [SpeakerButton(intro: 'credit')]),
     body: const CreditTab(),
   );
 }

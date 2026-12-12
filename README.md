@@ -80,14 +80,15 @@ in `lib/audio/prompts.dart`, in English, and is translated through
 `docs/translations.csv` like the rest of the app. The voice follows the app's
 language, and the open screen is read again when the language is changed:
 
-- **Kiswahili:** the phone's Swahili voice. Android downloads it the first
-  time it is asked for (needs internet once); the guide tries again after a
-  few seconds, then falls back to English.
-- **Luganda:** phones have no Luganda voice. The sign-in and sign-up fields
-  play the existing app's recordings (`lib/audio/luganda_clips.dart`,
-  `assets/audio`); everything else is the Luganda text read by the Swahili
-  voice. Recording the rest would sound better: add the file and a line in
-  `luganda_clips.dart`.
+- **Luganda and Kiswahili:** a woman's recordings, made with Sunbird AI's text
+  to speech by `python tool/record_voice.py` (how to run it is at the top of
+  that file). They are found by the translated words, so after changing a
+  translation run the tool again; until then the phone reads the new words.
+- **No recording, Kiswahili:** the phone's Swahili voice. Android downloads it
+  the first time it is asked for (needs internet once); then English.
+- **No recording, Luganda:** the old app's recordings for the sign-in and
+  sign-up fields (`lib/audio/luganda_clips.dart`), else the Luganda text read
+  by the Swahili voice, as phones have no Luganda one.
 
 ## Sign up (new members)
 

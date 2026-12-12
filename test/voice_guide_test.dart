@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nsimbi_impact/app.dart';
 import 'package:nsimbi_impact/audio/luganda_clips.dart';
 import 'package:nsimbi_impact/audio/prompts.dart';
+import 'package:nsimbi_impact/audio/recordings.dart';
 import 'package:nsimbi_impact/audio/voice_guide.dart';
 import 'package:nsimbi_impact/auth/session_store.dart';
 import 'package:nsimbi_impact/auth/user.dart';
@@ -83,7 +84,7 @@ void main() {
 
   test('speaks the translation in its own voice, else the English', () async {
     final speaker = RecordingSpeaker();
-    final voice = VoiceGuide(speaker)..on = true;
+    final voice = VoiceGuide(speaker, null, const {})..on = true;
 
     await voice.prompt('loan_reason', language: AppLanguage.sw);
     expect(speaker.spoken.last, 'sw: Tueleze sababu ya mkopo.');
@@ -98,11 +99,40 @@ void main() {
     expect(speaker.spoken.last, 'en: A phrase nobody has translated', reason: 'not translated yet');
 
     final noSwahili = RecordingSpeaker(voices: {AppLanguage.en});
-    await (VoiceGuide(noSwahili)..on = true).prompt('loan_reason', language: AppLanguage.sw);
+    await (VoiceGuide(noSwahili, null, const {})..on = true).prompt('loan_reason', language: AppLanguage.sw);
     expect(noSwahili.spoken.last, 'en: Tell us the reason for the loan.', reason: 'phone without a Swahili voice');
 
     await voice.prompt('no_such_prompt');
     expect(speaker.spoken, hasLength(4));
+  });
+
+  test("the woman's recordings are played before anything else, unless the words have changed", () async {
+    final swText = translationIn(AppLanguage.sw, spokenPrompts['done']!)!;
+    final lgText = translationIn(AppLanguage.lg, spokenPrompts['fname']!)!;
+    final made = {
+      AppLanguage.sw: {swText: 'sw_done.mp3', 'Maneno ya zamani.': 'sw_old.mp3'},
+      AppLanguage.lg: {lgText: 'lg_fname.mp3'},
+    };
+    final speaker = RecordingSpeaker();
+    final voice = VoiceGuide(speaker, null, made)..on = true;
+    await voice.prompt('done', language: AppLanguage.sw);
+    expect(speaker.spoken.last, 'clip: sw_done.mp3');
+    await voice.prompt('fname', language: AppLanguage.lg);
+    expect(speaker.spoken.last, 'clip: lg_fname.mp3', reason: 'before the old app\'s recording');
+    await voice.prompt('lname', language: AppLanguage.lg);
+    expect(speaker.spoken.last, 'clip: lname_luganda.wav');
+    await voice.prompt('help', language: AppLanguage.sw);
+    expect(speaker.spoken.last, startsWith('sw: '), reason: 'not recorded: the phone reads it');
+
+    speaker.works = false;
+    await voice.prompt('done', language: AppLanguage.sw);
+    expect(speaker.spoken.last, 'sw: $swText', reason: 'a recording that will not play');
+
+    for (final files in recordings.values) {
+      for (final f in files.values) {
+        expect(File('assets/audio/$f').existsSync(), isTrue, reason: f);
+      }
+    }
   });
 
   test("a woman's voice is chosen where the phone has one", () {
@@ -148,7 +178,7 @@ void main() {
   test('off by default; turning on says the intro and is remembered; off stops', () async {
     final store = MemorySpeakerStore();
     final speaker = RecordingSpeaker();
-    final voice = VoiceGuide(speaker, store);
+    final voice = VoiceGuide(speaker, store, const {});
     await voice.load();
     expect(voice.on, isFalse);
     await voice.prompt('fname');
@@ -158,7 +188,7 @@ void main() {
     expect(store.on, isTrue);
     expect(speaker.spoken, ['en: ${spokenPrompts['services']}']);
 
-    final again = VoiceGuide(RecordingSpeaker(), store);
+    final again = VoiceGuide(RecordingSpeaker(), store, const {});
     await again.load();
     expect(again.on, isTrue, reason: 'remembered on the phone');
 
@@ -169,7 +199,7 @@ void main() {
 
   testWidgets('sign-in: the speaker turns the guide on, then fields speak in the chosen language', (tester) async {
     final speaker = RecordingSpeaker();
-    final rig = TestRig(voice: VoiceGuide(speaker));
+    final rig = TestRig(voice: VoiceGuide(speaker, null, const {}));
     rig.services.auth.start();
     await tester.pumpWidget(NsimbiApp(services: rig.services));
     await tester.pumpAndSettle();
@@ -216,7 +246,7 @@ void main() {
   testWidgets('the member home says what it offers when it opens, if the guide is on', (tester) async {
     final session = StoredSession('tok', AppUser.fromJson(FakeBackend.user(20, 3, 'client', 'Amina')));
     final speaker = RecordingSpeaker();
-    final rig = TestRig(session: session, voice: VoiceGuide(speaker)..on = true);
+    final rig = TestRig(session: session, voice: VoiceGuide(speaker, null, const {})..on = true);
     rig.backend.loginAs(20, 3, 'client', 'Amina');
     clientData(rig.backend);
     debugSetLanguage(AppLanguage.sw);
@@ -242,7 +272,7 @@ void main() {
   testWidgets('each member tab has the speaker button and says what it is for', (tester) async {
     final session = StoredSession('tok', AppUser.fromJson(FakeBackend.user(20, 3, 'client', 'Amina')));
     final speaker = RecordingSpeaker();
-    final rig = TestRig(session: session, voice: VoiceGuide(speaker)..on = true);
+    final rig = TestRig(session: session, voice: VoiceGuide(speaker, null, const {})..on = true);
     rig.backend.loginAs(20, 3, 'client', 'Amina');
     clientData(rig.backend);
     rig.services.auth.start();
@@ -270,7 +300,7 @@ void main() {
 
   testWidgets('a phone that cannot speak says so when the guide is turned on', (tester) async {
     final speaker = RecordingSpeaker()..works = false;
-    final rig = TestRig(voice: VoiceGuide(speaker));
+    final rig = TestRig(voice: VoiceGuide(speaker, null, const {}));
     rig.services.auth.start();
     await tester.pumpWidget(NsimbiApp(services: rig.services));
     await tester.pumpAndSettle();

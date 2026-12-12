@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../l10n/l10n.dart';
 import 'luganda_clips.dart';
 import 'prompts.dart';
+import 'recordings.dart';
 
 /// Reads text aloud with the phone's own text-to-speech voice.
 abstract class TextSpeaker {
@@ -51,8 +52,11 @@ class DeviceSpeaker implements TextSpeaker {
   int _latest = 0;
   bool _iosReady = false;
 
-  /// The speech engine can fail to start and then never answer.
-  static const _patience = Duration(seconds: 6);
+  /// The speech engine can fail to start and then never answer, so calls are
+  /// not waited for without end. Slow phones need over 10 seconds to start it
+  /// after the app opens; once it has answered, it is quick.
+  bool _started = false;
+  Duration get _patience => Duration(seconds: _started ? 6 : 40);
 
   Future<void> _failed() async {
     final r = _retry;
@@ -121,6 +125,7 @@ class DeviceSpeaker implements TextSpeaker {
     try {
       await _prepareIos();
       await _tts.stop().timeout(_patience);
+      _started = true;
       final voice = await _voice(language);
       if (replaced()) return true;
       final chosen = voice != null && await _tts.setVoice({'name': voice['name']!, 'locale': voice['locale']!}).timeout(_patience) == 1;
@@ -140,7 +145,8 @@ class DeviceSpeaker implements TextSpeaker {
     final mine = ++_latest;
     _retry = null;
     try {
-      await _tts.stop().timeout(_patience);
+      // A recording does not need the speech engine: do not wait for it to start.
+      if (_started) await _tts.stop().timeout(_patience);
       final player = _player ??= AudioPlayer();
       await player.stop();
       if (mine != _latest) return true;
@@ -281,9 +287,10 @@ class SpokenLine {
 /// and field says what it is for, read aloud by the phone's voice in the
 /// chosen language. The choice is remembered on the phone.
 class VoiceGuide extends ChangeNotifier {
-  VoiceGuide(this._speaker, [this._store]);
+  VoiceGuide(this._speaker, [this._store, this._recordings = recordings]);
   final TextSpeaker _speaker;
   final SpeakerStore? _store;
+  final Map<AppLanguage, Map<String, String>> _recordings;
 
   bool on = false;
 
@@ -320,7 +327,8 @@ class VoiceGuide extends ChangeNotifier {
   Future<bool> prompt(String key, {AppLanguage? language}) async {
     final english = spokenPrompts[key];
     if (english == null) return true;
-    final clip = (language ?? currentLanguage) == AppLanguage.lg ? lugandaClips[key] : null;
+    final lang = language ?? currentLanguage;
+    final clip = lang == AppLanguage.lg && _recording(lang, english) == null ? lugandaClips[key] : null;
     if (on && clip != null) {
       _saying = key;
       said.add(SpokenLine(clip, AppLanguage.lg));
@@ -331,7 +339,12 @@ class VoiceGuide extends ChangeNotifier {
     return heard;
   }
 
-  /// Says [english] when the guide is on: its translation in that language's
+  /// The recording of [english] in [lang]. Found by the translated words, so
+  /// one made before the translation was changed is not played.
+  String? _recording(AppLanguage lang, String english) => _recordings[lang]?[translationIn(lang, english)];
+
+  /// Says [english] when the guide is on: the woman's recording for that
+  /// language if there is one, else its translation in that language's
   /// voice when both exist, otherwise the English in an English voice. Phones
   /// have no Luganda voice; the Swahili one reads Luganda, which is spelled and
   /// sounded much the same way.
@@ -339,6 +352,11 @@ class VoiceGuide extends ChangeNotifier {
     if (!on) return true;
     _saying = null;
     final lang = language ?? currentLanguage;
+    final recording = _recording(lang, english);
+    if (recording != null) {
+      said.add(SpokenLine(recording, lang));
+      if (await _speaker.playClip(recording)) return true;
+    }
     var line = SpokenLine(english, AppLanguage.en);
     if (lang != AppLanguage.en) {
       final translated = translationIn(lang, english);

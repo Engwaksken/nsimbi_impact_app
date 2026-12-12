@@ -28,6 +28,19 @@ part of the list translated.
 - The CSV can be opened in Excel or Google Sheets. Save it back as
   **CSV UTF-8** so letters such as ŋ and ’ are kept.
 
+## Drafts to check
+
+Every phrase now has a Luganda and a Kiswahili translation, but most were
+drafted by Claude (an AI) and say "draft by Claude" in the **source** column.
+A fluent speaker should check them. Start with what people agree to or pay:
+
+1. The consent text on sign-up ("I agree to provide my personal information").
+2. Loan offers: fees, interest, late charges, "You will receive ... and repay ...".
+3. Paying a loan, and the messages after sending a payment or application.
+
+When a phrase has been checked, write "checked" and your initials in the
+source column in place of the draft note.
+
 ## Copied from the Android app: please check
 
 32 phrases were copied from the Android app. Two of the Kiswahili ones may not

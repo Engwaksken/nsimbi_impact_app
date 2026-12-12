@@ -937,7 +937,7 @@ class MyLoanScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(t('Apply for a loan')),
+                  Flexible(child: Text(t('Apply for a loan'))),
                   const SizedBox(width: 8),
                   const Icon(Icons.arrow_forward),
                 ],

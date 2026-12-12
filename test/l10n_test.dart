@@ -15,7 +15,8 @@ void main() {
   test('a phrase with no translation shows in English', () {
     debugSetLanguage(AppLanguage.lg);
     expect(t('A phrase nobody translated'), 'A phrase nobody translated');
-    expect(t('Balance {amount}', {'amount': 'UGX 5,000'}), 'Balance UGX 5,000');
+    expect(t('Nobody translated {amount}', {'amount': 'UGX 5,000'}), 'Nobody translated UGX 5,000');
+    expect(t('Balance {amount}', {'amount': 'UGX 5,000'}), 'Bbalansi UGX 5,000');
   });
 
   test('translations are used and values filled in', () {

@@ -85,6 +85,7 @@ class _DistrictFieldState extends State<DistrictField> {
         decoration: InputDecoration(
           labelText: widget.label ?? t('District'),
           hintText: t('Type or choose your district'),
+          hintMaxLines: 2,
           errorText: widget.errorText,
           prefixIcon: const Icon(Icons.location_city_outlined),
           suffixIcon: IconButton(

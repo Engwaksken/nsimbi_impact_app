@@ -36,7 +36,9 @@ class _OfferScreenState extends State<OfferScreen> {
                   'received': ugx(o.netDisbursement > 0 ? o.netDisbursement : o.approvedAmount),
                   'repay': ugx(o.totalRepayment),
                 })
-              : t('The offer will be closed. You can apply again later.'),
+              : o.declineTakesRequested
+                  ? t('We will send the amount you asked for instead, up to the most you qualify for.')
+                  : t('The offer will be closed. You can apply again later.'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('Go back'))),
@@ -100,6 +102,7 @@ class _OfferScreenState extends State<OfferScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t('Your loan offer')), actions: const [SpeakerButton(intro: 'offer')]),
       body: ListView(
+        key: const Key('offer-list'),
         padding: const EdgeInsets.all(20),
         children: [
           if (_error != null) ...[MessageBox(text: _error!), const SizedBox(height: 12)],
@@ -157,6 +160,15 @@ class _OfferScreenState extends State<OfferScreen> {
           ),
           const SizedBox(height: 8),
           OutlinedButton(key: const Key('offer-decline'), onPressed: _sending ? null : () => _answer(false), child: Text(t('Decline'))),
+          if (o.declineTakesRequested) ...[
+            const SizedBox(height: 8),
+            Text(
+              t('If you decline, we will send the amount you asked for instead, up to the most you qualify for.'),
+              key: const Key('offer-decline-note'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Brand.muted, fontSize: 13),
+            ),
+          ],
         ],
       ),
     );

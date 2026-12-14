@@ -120,7 +120,7 @@ class LoansTab extends StatelessWidget {
                   _Empty(
                     onApply: LoanStatus.canApply(asString(c['loan_status']))
                         ? () => open(
-                            ApplyScreen(loanLimit: asInt(c['loan_limit'])),
+                            const ApplyScreen(),
                           )
                         : null,
                   ),
@@ -693,7 +693,7 @@ class LoanDetailsScreen extends StatelessWidget {
   }
 }
 
-/// "My loan" (loan_limit): the current loan's state, repayment, the loan
+/// "My loan": the current loan's state, repayment, the loan
 /// limit and how to get a bigger loan.
 class MyLoanScreen extends StatelessWidget {
   const MyLoanScreen({super.key, required this.client});
@@ -811,27 +811,6 @@ class MyLoanScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Text(
-                            t('Loan limit'),
-                            style: const TextStyle(
-                              color: Brand.onBlueMuted,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Text(
-                            ugx(asInt(c['loan_limit'])),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ],
                 ),
               ],
@@ -931,7 +910,7 @@ class MyLoanScreen extends StatelessWidget {
               onPressed: () => Navigator.of(context).pushReplacement(
                 MaterialPageRoute<void>(
                   builder: (_) =>
-                      ApplyScreen(loanLimit: asInt(c['loan_limit'])),
+                      const ApplyScreen(),
                 ),
               ),
               child: Row(

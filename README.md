@@ -1,10 +1,12 @@
 # Nsimbi Impact (Flutter)
 
 The Flutter app for Android and iOS, backed by the PHP/MySQL system in
-`nsimbi-loans`. It is built alongside the existing native Android app
-(`nsimbi-android`), which stays in use until this app is accepted. The two
-have different application IDs (`nsimbiimpact.com` and
-`com.nsimbi.nsimbi_impact`) so both can be installed on one phone for testing.
+`nsimbi-loans`. It replaces the native Android app (`nsimbi-android`): it
+uses the same application ID (`nsimbiimpact.com`), so Play Store delivers it
+as an update to that app. Its versionCode must stay above 16, the native
+app's last release (the Gradle build checks this), and the release must be
+signed with the key Play expects for the `nsimbiimpact.com` listing. The two
+apps can no longer be installed side by side on one phone.
 
 ## Who gets what
 

@@ -301,6 +301,40 @@ void main() {
       expect(rig.backend.sent('respond_loan_offer').single.body, {'action': 'respond_loan_offer', 'loan_id': 41, 'decision': 'accept'});
       expect(find.text('Offer accepted'), findsWidgets);
     });
+
+    Map<String, dynamic> declinable(bool takesRequested) => {
+          'loan_id': 42, 'requested_amount': 400000, 'approved_amount': 300000, 'processing_fee': 10000, 'net_disbursement': 290000,
+          'interest': 45000, 'total_repayment': 345000, 'installments': 3, 'installment_amount': 115000, 'installment_unit': 'monthly',
+          'term_label': '3 months', 'interest_rate': 5, 'penalty_rate': 0, 'decline_takes_requested': takesRequested,
+        };
+
+    testWidgets('declining a lower offer says the amount asked for is sent instead', (tester) async {
+      final rig = await openClient(tester, _client('OFFERED', offer: declinable(true)), setup: (b) {
+        b.handlers['respond_loan_offer'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Offer rejected. We will send the amount you asked for: UGX 390,000 after the processing fee.'});
+      });
+      await tester.tap(find.byKey(const Key('offer-dialog-open')));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(const Key('offer-decline-note')), 'offer-list');
+      expect(find.byKey(const Key('offer-decline-note')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('offer-decline')));
+      await tester.pumpAndSettle();
+      expect(find.text('We will send the amount you asked for instead, up to the most you qualify for.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('offer-confirm')));
+      await tester.pumpAndSettle();
+      expect(rig.backend.sent('respond_loan_offer').single.body, {'action': 'respond_loan_offer', 'loan_id': 42, 'decision': 'reject'});
+      expect(find.textContaining('We will send the amount you asked for'), findsWidgets);
+    });
+
+    testWidgets('declining otherwise says the request is closed', (tester) async {
+      await openClient(tester, _client('OFFERED', offer: declinable(false)));
+      await tester.tap(find.byKey(const Key('offer-dialog-open')));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(const Key('offer-decline')), 'offer-list');
+      expect(find.byKey(const Key('offer-decline-note')), findsNothing);
+      await tester.tap(find.byKey(const Key('offer-decline')));
+      await tester.pumpAndSettle();
+      expect(find.text('The offer will be closed. You can apply again later.'), findsOneWidget);
+    });
   });
 
   group('books', () {

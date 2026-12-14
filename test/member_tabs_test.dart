@@ -163,14 +163,17 @@ void main() {
     expect(find.byKey(const Key('loans-apply')), findsOneWidget);
   });
 
-  testWidgets('my loan shows the status, limit and how to get more', (
+  testWidgets('my loan shows the status and how to get more, never the loan limit', (
     tester,
   ) async {
+    // The fake still sends loan_limit (500,000), as an older server did.
     await open(tester);
+    expect(find.text('UGX 500,000'), findsNothing, reason: 'the loan limit is for staff only');
     await tapHome(tester, 'action-my-loan');
     expect(find.byKey(const Key('my-loan-status')), findsOneWidget);
     expect(find.text('Active loan'), findsOneWidget);
-    expect(find.text('UGX 500,000'), findsOneWidget);
+    expect(find.text('Loan limit'), findsNothing);
+    expect(find.text('UGX 500,000'), findsNothing, reason: 'the loan limit is for staff only');
     expect(find.text('How to Get a Bigger Loan'), findsOneWidget);
     expect(
       find.byKey(const Key('my-loan-apply')),

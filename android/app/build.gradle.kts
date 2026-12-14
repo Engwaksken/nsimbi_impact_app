@@ -26,14 +26,16 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.nsimbi.nsimbi_impact"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        // The same ID as the old native app (nsimbi-android), so Play Store
+        // ships this app as an update to it. The release must be signed with
+        // the key Play expects for that listing, with a higher versionCode.
+        applicationId = "nsimbiimpact.com"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The old native app's last release was versionCode 16 (1.6.9).
+        check(flutter.versionCode > 16) { "versionCode must be above 16, the old app's last release" }
     }
 
     signingConfigs {

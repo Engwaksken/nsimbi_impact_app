@@ -157,6 +157,10 @@ class LoanOffer {
   double get interestRate => asDouble(j['interest_rate']);
   double get penaltyRate => asDouble(j['penalty_rate']);
 
+  /// Declining sends the amount the client asked for (up to what they
+  /// qualify for) instead of closing the request.
+  bool get declineTakesRequested => j['decline_takes_requested'] == true;
+
   String get rateLabel => t('{rate}% per month', {'rate': _trim(interestRate)});
 
   String get scheduleLabel {
@@ -233,11 +237,10 @@ class CreditDoc {
 }
 
 class CreditInfo {
-  const CreditInfo({required this.score, required this.loanLimit, required this.limitNote, required this.types, required this.documents});
+  const CreditInfo({required this.score, required this.limitNote, required this.types, required this.documents});
 
   factory CreditInfo.fromJson(Map<String, dynamic> d) => CreditInfo(
     score: asDouble(d['credit_score']),
-    loanLimit: asInt(d['loan_limit']),
     limitNote: asString(d['limit_note']),
     types: [
       for (final t in asMapList(d['document_types'])) CreditDocType(asString(t['doc_type']), asString(t['label']), asString(t['hint'])),
@@ -247,7 +250,6 @@ class CreditInfo {
 
   /// 0–10.
   final double score;
-  final int loanLimit;
   final String limitNote;
   final List<CreditDocType> types;
   final List<CreditDoc> documents;

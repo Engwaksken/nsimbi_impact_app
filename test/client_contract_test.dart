@@ -141,7 +141,7 @@ void main() {
 
   test('credit: score, document types and a photo upload', () async {
     final info = await client.creditInfo();
-    expect(info.loanLimit, 500000);
+    expect(info.score, inInclusiveRange(0, 10));
     expect(info.types.map((t) => t.docType), containsAll(['mobile_money', 'utility_bill', 'business_records']));
     try {
       final msg = await client.uploadCreditDoc(docType: 'utility_bill', photo: PickedPhoto(FakePhotoSource.onePixelPng, 'bill.png'));

@@ -282,7 +282,7 @@ class _HomeTabState extends State<HomeTab> {
     if (offer != null) {
       _open(OfferScreen(offer: offer));
     } else if (LoanStatus.canApply(status)) {
-      _open(ApplyScreen(loanLimit: asInt(c['loan_limit'])));
+      _open(const ApplyScreen());
     } else {
       final message = switch (status) {
         LoanStatus.outstanding || LoanStatus.overdue => t(
@@ -745,7 +745,8 @@ class _HomeTabState extends State<HomeTab> {
     circle: const IconCircle.blue(Icons.payments_outlined),
     title: t('My loan'),
     value: Text(
-      c == null ? '—' : ugx(asInt(c['loan_limit'])),
+      // The loan limit is for staff only; show where the current loan stands.
+      c == null ? '—' : LoanStatus.label(asString(c['loan_status'])),
       style: const TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.w700,

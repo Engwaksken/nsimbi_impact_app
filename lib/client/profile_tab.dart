@@ -205,7 +205,6 @@ class ProfileTab extends StatelessWidget {
                     FieldRow(t('Relationship'), asString(c['nok_rel'])),
                   ]),
                   _section(t('Loan Summary'), Icons.payments_outlined, [
-                    FieldRow(t('Loan limit'), ugx(asInt(c['loan_limit']))),
                     FieldRow(
                       t('Loan status'),
                       LoanStatus.label(

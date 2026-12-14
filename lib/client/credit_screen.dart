@@ -4,7 +4,7 @@ import '../audio/speaker_button.dart';
 import '../api/api_client.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
-import '../staff/models.dart' show ugx, parseDate, shortDate;
+import '../staff/models.dart' show parseDate, shortDate;
 import '../theme.dart';
 import '../ui/common.dart';
 import 'models.dart';
@@ -83,15 +83,6 @@ class _CreditTabState extends State<CreditTab> {
                             key: const Key('credit-score'),
                             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Brand.blue),
                           ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(t('Loan limit'), style: TextStyle(color: Brand.muted)),
-                          Text(ugx(info.loanLimit), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ),

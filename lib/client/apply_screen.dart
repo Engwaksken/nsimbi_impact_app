@@ -14,10 +14,9 @@ import 'pay_screen.dart' show DoneScreen;
 /// Loan application: choose a loan product and the amount wanted. Staff
 /// review it and send an offer, which the client then accepts or declines.
 class ApplyScreen extends StatefulWidget {
-  const ApplyScreen({super.key, this.loanLimit = 0});
+  const ApplyScreen({super.key});
 
   /// Shown for guidance only; the server does not cap the request at it.
-  final int loanLimit;
 
   @override
   State<ApplyScreen> createState() => _ApplyScreenState();
@@ -174,7 +173,6 @@ class _ApplyScreenState extends State<ApplyScreen> {
                   labelText: t('How much do you want to borrow?'),
                   prefixText: 'UGX ',
                   errorText: _amountError,
-                  helperText: widget.loanLimit > 0 ? t('Your loan limit is {amount}', {'amount': ugx(widget.loanLimit)}) : null,
                 ),
                 onChanged: (_) => setState(() => _amountError = null),
               ),

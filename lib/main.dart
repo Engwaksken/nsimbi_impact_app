@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'audio/online_recordings.dart';
+import 'audio/recordings.dart';
 import 'audio/voice_guide.dart';
 import 'auth/auth_controller.dart';
 import 'auth/first_run.dart';
@@ -20,7 +22,7 @@ Future<void> main() async {
     trips: TripQueue(FileQueueStorage()),
     language: LanguageController(FileLanguageStore()),
     firstRun: FirstRunController(FileFirstRunStore()),
-    voice: VoiceGuide(DeviceSpeaker(), FileSpeakerStore()),
+    voice: VoiceGuide(DeviceSpeaker(), FileSpeakerStore(), recordings, OnlineRecordings(AppConfig.voiceUri)),
   );
   // Read the language first so the first screen already shows in it.
   await services.language.load();

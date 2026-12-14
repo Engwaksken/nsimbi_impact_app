@@ -40,6 +40,12 @@ class RecordingSpeaker implements TextSpeaker {
   }
 
   @override
+  Future<bool> playFile(String path) async {
+    spoken.add('file: ${path.split('/').last}');
+    return works;
+  }
+
+  @override
   Future<bool> speak(String text, AppLanguage language, {String? english}) async {
     spoken.add('${language.name}: $text');
     return works;

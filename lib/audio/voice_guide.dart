@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../l10n/l10n.dart';
 import 'luganda_clips.dart';
+import 'online_recordings.dart';
 import 'prompts.dart';
 import 'recordings.dart';
 
@@ -23,6 +24,9 @@ abstract class TextSpeaker {
 
   /// Stops anything being said and plays a recording from assets/audio.
   Future<bool> playClip(String file);
+
+  /// Stops anything being said and plays a recording kept on the phone.
+  Future<bool> playFile(String path);
 
   Future<void> stop();
 }
@@ -141,7 +145,12 @@ class DeviceSpeaker implements TextSpeaker {
   }
 
   @override
-  Future<bool> playClip(String file) async {
+  Future<bool> playClip(String file) => _play(AssetSource('audio/$file'));
+
+  @override
+  Future<bool> playFile(String path) => _play(DeviceFileSource(path, mimeType: 'audio/wav'));
+
+  Future<bool> _play(Source sound) async {
     final mine = ++_latest;
     _retry = null;
     try {
@@ -150,7 +159,7 @@ class DeviceSpeaker implements TextSpeaker {
       final player = _player ??= AudioPlayer();
       await player.stop();
       if (mine != _latest) return true;
-      await player.play(AssetSource('audio/$file')).timeout(_patience);
+      await player.play(sound).timeout(_patience);
       return true;
     } catch (_) {
       return false;
@@ -176,6 +185,8 @@ class SilentSpeaker implements TextSpeaker {
   Future<bool> speak(String text, AppLanguage language, {String? english}) async => true;
   @override
   Future<bool> playClip(String file) async => true;
+  @override
+  Future<bool> playFile(String path) async => true;
   @override
   Future<void> stop() async {}
 }
@@ -287,10 +298,17 @@ class SpokenLine {
 /// and field says what it is for, read aloud by the phone's voice in the
 /// chosen language. The choice is remembered on the phone.
 class VoiceGuide extends ChangeNotifier {
-  VoiceGuide(this._speaker, [this._store, this._recordings = recordings]);
+  VoiceGuide(this._speaker, [this._store, this._recordings = recordings, this._online]);
   final TextSpeaker _speaker;
   final SpeakerStore? _store;
   final Map<AppLanguage, Map<String, String>> _recordings;
+
+  /// Recordings made on the website, or null (tests).
+  final OnlineRecordings? _online;
+
+  /// Counts what was asked for, so that a recording still being downloaded
+  /// does not talk over something newer.
+  int _asked = 0;
 
   bool on = false;
 
@@ -302,6 +320,7 @@ class VoiceGuide extends ChangeNotifier {
 
   Future<void> load() async {
     on = await _store?.read() ?? false;
+    if (on) _getReady();
     notifyListeners();
   }
 
@@ -310,6 +329,8 @@ class VoiceGuide extends ChangeNotifier {
   /// could not say it.
   Future<bool> toggle({String? intro}) async {
     on = !on;
+    _asked++;
+    if (on) _getReady();
     notifyListeners();
     await _store?.write(on);
     if (on && intro != null) return prompt(intro);
@@ -317,9 +338,18 @@ class VoiceGuide extends ChangeNotifier {
     return true;
   }
 
+  /// Fetches the list of website recordings, then the recordings of the
+  /// chosen language, in the background.
+  void _getReady() {
+    final online = _online;
+    if (online == null) return;
+    unawaited(online.refresh().then((_) => online.prefetch(currentLanguage)));
+  }
+
   /// Stops talking. With [onlyIf], only when that prompt was the last one.
   Future<void> hush({String? onlyIf}) async {
     if (!on || (onlyIf != null && onlyIf != _saying)) return;
+    _asked++;
     await _speaker.stop();
   }
 
@@ -328,23 +358,39 @@ class VoiceGuide extends ChangeNotifier {
     final english = spokenPrompts[key];
     if (english == null) return true;
     final lang = language ?? currentLanguage;
+    _saying = key;
+    final answer = await _sayDownloaded(lang, english);
+    if (answer != null) return answer;
     final clip = lang == AppLanguage.lg && _recording(lang, english) == null ? lugandaClips[key] : null;
     if (on && clip != null) {
-      _saying = key;
       said.add(SpokenLine(clip, AppLanguage.lg));
       if (await _speaker.playClip(clip)) return true;
     }
-    final heard = say(english, language: language);
-    _saying = key;
-    return heard;
+    return _sayOffline(lang, english);
+  }
+
+  /// Plays the recording made on the website. Null when there is none, so
+  /// something else should say it; true also when no longer wanted.
+  Future<bool?> _sayDownloaded(AppLanguage lang, String english) async {
+    final mine = ++_asked;
+    final words = translationIn(lang, english);
+    if (!on || _online == null || lang == AppLanguage.en || words == null) return null;
+    // A language chosen since the guide was turned on, or a download that failed.
+    unawaited(_online.prefetch(lang));
+    final path = await _online.find(lang, words);
+    if (mine != _asked) return true;
+    if (path == null) return null;
+    said.add(SpokenLine(path.split('/').last, lang));
+    return await _speaker.playFile(path) ? true : null;
   }
 
   /// The recording of [english] in [lang]. Found by the translated words, so
   /// one made before the translation was changed is not played.
   String? _recording(AppLanguage lang, String english) => _recordings[lang]?[translationIn(lang, english)];
 
-  /// Says [english] when the guide is on: the woman's recording for that
-  /// language if there is one, else its translation in that language's
+  /// Says [english] when the guide is on: the recording made on the website
+  /// for that language if there is one, else the recording that came with the
+  /// app, else its translation in that language's
   /// voice when both exist, otherwise the English in an English voice. Phones
   /// have no Luganda voice; the Swahili one reads Luganda, which is spelled and
   /// sounded much the same way.
@@ -352,6 +398,11 @@ class VoiceGuide extends ChangeNotifier {
     if (!on) return true;
     _saying = null;
     final lang = language ?? currentLanguage;
+    return await _sayDownloaded(lang, english) ?? await _sayOffline(lang, english);
+  }
+
+  Future<bool> _sayOffline(AppLanguage lang, String english) async {
+    if (!on) return true;
     final recording = _recording(lang, english);
     if (recording != null) {
       said.add(SpokenLine(recording, lang));

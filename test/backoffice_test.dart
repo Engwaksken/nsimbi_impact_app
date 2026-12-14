@@ -6,6 +6,8 @@ import 'role_ui_test.dart' show startApp, signIn;
 
 Map<String, dynamic> caps({bool review = true, bool disburse = true, bool slips = true, bool checks = true}) => {
   'review_loans': review,
+  'edit_loans': review,
+  'review_topups': review,
   'disburse': disburse,
   'payment_slips': slips,
   'check_payouts': checks,
@@ -14,7 +16,14 @@ Map<String, dynamic> caps({bool review = true, bool disburse = true, bool slips 
 void summary(FakeBackend b, Map<String, dynamic> c, {int pending = 2, int toDisburse = 1, int slips = 0, int checks = 3}) {
   b.handlers['bo_summary'] = (_) => FakeBackend.ok({
     'caps': c,
-    'counts': {'pending_loans': pending, 'to_disburse': toDisburse, 'payment_slips': slips, 'payouts_to_check': checks},
+    'counts': {
+      'pending_loans': pending,
+      'loans_to_edit': 5,
+      'pending_topups': 1,
+      'to_disburse': toDisburse,
+      'payment_slips': slips,
+      'payouts_to_check': checks,
+    },
   });
 }
 
@@ -44,10 +53,54 @@ void pendingLoans(FakeBackend b) {
   b.handlers['bo_review_loan'] = (req) => FakeBackend.json(200, {'status': 'success', 'message': 'Loan #${req.body['loan_id']} approved.', 'data': {}});
 }
 
+void editableLoans(FakeBackend b) {
+  final products = [
+    {'id': 1, 'name': 'Three months', 'min_amount': 50000, 'max_amount': 1000000, 'term': '3 months'},
+    {'id': 2, 'name': 'Six months business loan', 'min_amount': 100000, 'max_amount': 3000000, 'term': '6 months'},
+  ];
+  b.handlers['bo_editable_loans'] = (_) => FakeBackend.ok({
+    'loans': [
+      {
+        'id': 21, 'borrower': 'Cara Client', 'client_type': 'customer', 'phone': '0772000111', 'status': 'OFFERED', 'amount': 450000,
+        'requested_amount': 500000, 'term': '3 months', 'product_id': 1, 'product': 'Three months', 'reason': 'Stock for December',
+        'applied_on': '2026-12-10', 'makes_offer': true, 'products': products,
+      },
+      {
+        'id': 40, 'borrower': 'Alpha Ltd', 'client_type': 'startup', 'phone': '', 'status': 'APPROVED', 'amount': 2000000,
+        'requested_amount': 2000000, 'term': '6 months', 'product_id': 0, 'product': '', 'reason': 'Equipment',
+        'applied_on': '2026-12-01', 'makes_offer': false, 'products': [],
+      },
+    ],
+  });
+  b.handlers['bo_edit_loan'] = (_) => FakeBackend.json(200, {
+    'status': 'success',
+    'message': 'Loan updated. The client has been sent the new offer to accept or reject.',
+    'data': {'status': 'OFFERED', 'offered': true},
+  });
+}
+
+void pendingTopups(FakeBackend b) {
+  b.handlers['bo_pending_topups'] = (_) => FakeBackend.ok({
+    'topups': [
+      {
+        'id': 7, 'loan_id': 31, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '0700111222', 'status': 'INFO_PROVIDED',
+        'amount': 150000, 'months': 2, 'current_amount': 1000000, 'current_balance': 960000, 'due_date': '2027-01-14',
+        'requested_on': '2026-12-12', 'notes': 'More stock', 'info_request': 'Payslip', 'officer_response': 'Seen and attached',
+      },
+    ],
+    'officers': [
+      {'id': 3, 'name': 'Esther Kayondo'},
+    ],
+  });
+  b.handlers['bo_review_topup'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Top-up request rejected.', 'data': null});
+}
+
 /// Every back-office list with one or two rows (for the layout check).
 void backOfficeData(FakeBackend b) {
   summary(b, caps(), slips: 1);
   pendingLoans(b);
+  editableLoans(b);
+  pendingTopups(b);
   b.handlers['bo_disbursements'] = (_) => FakeBackend.ok({
     'loans': [
       {'id': 22, 'borrower': 'Moses Member Kizza', 'client_type': 'member', 'phone': '0700111222', 'amount': 3000000, 'processing_fee': 100000,
@@ -112,8 +165,72 @@ void main() {
       expect(find.byKey(Key(k)), findsOneWidget);
     }
     expect(find.text('2 waiting'), findsOneWidget);
-    expect(find.text('1 waiting'), findsOneWidget);
+    expect(find.text('1 waiting'), findsNWidgets(2)); // top-ups and payouts
     expect(find.text('Nothing waiting'), findsOneWidget);
+  });
+
+  testWidgets('an admin edits a loan: the product limits are checked and the new product sent', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office');
+      summary(b, caps());
+      editableLoans(b);
+    });
+    await signIn(tester);
+    expect(find.text('5 loans not yet paid out'), findsOneWidget);
+    await openTile(tester, 'bo-edits');
+    expect(find.text('Offer sent to the client'), findsOneWidget);
+    await openTile(tester, 'edit-40');
+    expect(find.byKey(const Key('edit-product')), findsNothing, reason: 'startup loans keep their terms');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await openTile(tester, 'edit-21');
+    expect(find.textContaining('the client gets a new offer'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('edit-amount')), '2,000,000');
+    await tapVisible(tester, 'edit-save');
+    expect(find.text('Three months allows at most UGX 1,000,000.'), findsOneWidget);
+
+    await tapVisible(tester, 'edit-product');
+    await tester.tap(find.text('Six months business loan · 6 months').last);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, 'edit-save');
+    expect(find.textContaining('will be sent a new offer of UGX 2,000,000'), findsOneWidget);
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_edit_loan').single.body;
+    expect(body, containsPair('loan_id', 21));
+    expect(body, containsPair('amount', 2000000));
+    expect(body, containsPair('product_id', 2));
+    expect(body, containsPair('reason', 'Stock for December'));
+    expect(find.text('Loan updated. The client has been sent the new offer to accept or reject.'), findsOneWidget);
+  });
+
+  testWidgets('an admin reviews a top-up: rejecting needs a reason', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office');
+      summary(b, caps());
+      pendingTopups(b);
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-topups');
+    expect(find.text('Information sent'), findsOneWidget);
+    await openTile(tester, 'topup-review-7');
+    expect(find.text('Seen and attached'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('topup-decision')), 150,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    await tester.ensureVisible(find.byKey(const Key('topup-decision')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, 'topup-send');
+    expect(find.text('Give the client a reason.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('topup-reason')), 'Balance too high');
+    await tapVisible(tester, 'topup-send');
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_review_topup').single.body;
+    expect(body, containsPair('topup_id', 7));
+    expect(body, containsPair('decision', 'reject'));
+    expect(body, containsPair('reason', 'Balance too high'));
+    expect(find.text('Top-up request rejected.'), findsOneWidget);
   });
 
   testWidgets('an accountant does not review loans', (tester) async {
@@ -123,6 +240,8 @@ void main() {
     });
     await signIn(tester);
     expect(find.byKey(const Key('bo-reviews')), findsNothing);
+    expect(find.byKey(const Key('bo-edits')), findsNothing);
+    expect(find.byKey(const Key('bo-topups')), findsNothing);
     expect(find.byKey(const Key('bo-disburse')), findsOneWidget);
   });
 

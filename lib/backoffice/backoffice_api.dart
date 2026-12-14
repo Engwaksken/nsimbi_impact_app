@@ -7,31 +7,52 @@ import '../client/models.dart' show asMap, asMapList;
 /// What a back-office account may do. The server decides (bo_summary); the
 /// app only hides what it may not do.
 class BoCaps {
-  const BoCaps({this.reviewLoans = false, this.disburse = false, this.paymentSlips = false, this.checkPayouts = false});
+  const BoCaps({
+    this.reviewLoans = false,
+    this.editLoans = false,
+    this.reviewTopups = false,
+    this.disburse = false,
+    this.paymentSlips = false,
+    this.checkPayouts = false,
+  });
 
   factory BoCaps.fromJson(Map<String, dynamic> j) => BoCaps(
     reviewLoans: j['review_loans'] == true,
+    editLoans: j['edit_loans'] == true,
+    reviewTopups: j['review_topups'] == true,
     disburse: j['disburse'] == true,
     paymentSlips: j['payment_slips'] == true,
     checkPayouts: j['check_payouts'] == true,
   );
 
   final bool reviewLoans;
+  final bool editLoans;
+  final bool reviewTopups;
   final bool disburse;
   final bool paymentSlips;
   final bool checkPayouts;
 
-  bool get any => reviewLoans || disburse || paymentSlips || checkPayouts;
+  bool get any => reviewLoans || editLoans || reviewTopups || disburse || paymentSlips || checkPayouts;
 }
 
 class BoSummary {
-  const BoSummary({required this.caps, this.pendingLoans = 0, this.toDisburse = 0, this.paymentSlips = 0, this.payoutsToCheck = 0});
+  const BoSummary({
+    required this.caps,
+    this.pendingLoans = 0,
+    this.loansToEdit = 0,
+    this.pendingTopups = 0,
+    this.toDisburse = 0,
+    this.paymentSlips = 0,
+    this.payoutsToCheck = 0,
+  });
 
   factory BoSummary.fromJson(Map<String, dynamic> j) {
     final c = asMap(j['counts']);
     return BoSummary(
       caps: BoCaps.fromJson(asMap(j['caps'])),
       pendingLoans: asInt(c['pending_loans']),
+      loansToEdit: asInt(c['loans_to_edit']),
+      pendingTopups: asInt(c['pending_topups']),
       toDisburse: asInt(c['to_disburse']),
       paymentSlips: asInt(c['payment_slips']),
       payoutsToCheck: asInt(c['payouts_to_check']),
@@ -40,6 +61,8 @@ class BoSummary {
 
   final BoCaps caps;
   final int pendingLoans;
+  final int loansToEdit;
+  final int pendingTopups;
   final int toDisburse;
   final int paymentSlips;
   final int payoutsToCheck;
@@ -118,6 +141,102 @@ class Officer {
 class PendingLoans {
   const PendingLoans(this.loans, this.officers);
   final List<PendingLoan> loans;
+  final List<Officer> officers;
+}
+
+/// A loan product an unpaid loan may be moved to.
+class ProductChoice {
+  ProductChoice.fromJson(Map<String, dynamic> j)
+    : id = asInt(j['id']),
+      name = asString(j['name']),
+      minAmount = _money(j['min_amount']),
+      maxAmount = _money(j['max_amount']),
+      term = asString(j['term']);
+
+  final int id;
+  final String name;
+  final int minAmount;
+  final int maxAmount;
+  final String term;
+}
+
+/// A loan not yet paid out, which an admin may change.
+class EditableLoan {
+  EditableLoan.fromJson(Map<String, dynamic> j)
+    : id = asInt(j['id']),
+      borrower = asString(j['borrower']),
+      clientType = asString(j['client_type']),
+      phone = asString(j['phone']),
+      status = asString(j['status']),
+      amount = _money(j['amount']),
+      requestedAmount = _money(j['requested_amount']),
+      term = asString(j['term']),
+      productId = asInt(j['product_id']),
+      product = asString(j['product']),
+      reason = asString(j['reason']),
+      appliedOn = asString(j['applied_on']),
+      makesOffer = j['makes_offer'] == true,
+      products = [for (final m in asMapList(j['products'])) ProductChoice.fromJson(m)];
+
+  final int id;
+  final String borrower;
+  final String clientType;
+  final String phone;
+  final String status;
+  final int amount;
+  final int requestedAmount;
+  final String term;
+  final int productId;
+  final String product;
+  final String reason;
+  final String appliedOn;
+
+  /// A change sends the client a new offer to accept or reject.
+  final bool makesOffer;
+
+  /// Empty when the product cannot be changed (startups, organisations).
+  final List<ProductChoice> products;
+}
+
+/// A request to add to a loan being repaid, waiting for an admin.
+class TopupRequest {
+  TopupRequest.fromJson(Map<String, dynamic> j)
+    : id = asInt(j['id']),
+      loanId = asInt(j['loan_id']),
+      borrower = asString(j['borrower']),
+      clientType = asString(j['client_type']),
+      phone = asString(j['phone']),
+      status = asString(j['status']),
+      amount = _money(j['amount']),
+      months = asInt(j['months']),
+      currentAmount = _money(j['current_amount']),
+      currentBalance = _money(j['current_balance']),
+      dueDate = asString(j['due_date']),
+      requestedOn = asString(j['requested_on']),
+      notes = asString(j['notes']),
+      infoRequest = asString(j['info_request']),
+      officerResponse = asString(j['officer_response']);
+
+  final int id;
+  final int loanId;
+  final String borrower;
+  final String clientType;
+  final String phone;
+  final String status;
+  final int amount;
+  final int months;
+  final int currentAmount;
+  final int currentBalance;
+  final String dueDate;
+  final String requestedOn;
+  final String notes;
+  final String infoRequest;
+  final String officerResponse;
+}
+
+class PendingTopups {
+  const PendingTopups(this.topups, this.officers);
+  final List<TopupRequest> topups;
   final List<Officer> officers;
 }
 
@@ -287,6 +406,34 @@ class BackOfficeApi {
 
   Future<String> requestInfo(int loanId, {required int officerId, required String details}) => _send('bo_review_loan', {
     'loan_id': loanId,
+    'decision': 'request_info',
+    'officer_id': officerId,
+    'info_details': details.trim(),
+  });
+
+  Future<List<EditableLoan>> editableLoans() async =>
+      [for (final m in asMapList((await _data('bo_editable_loans'))['loans'])) EditableLoan.fromJson(m)];
+
+  /// [productId] 0 keeps the loan's product.
+  Future<String> editLoan(int loanId, {required int amount, int productId = 0, String reason = '', String note = ''}) =>
+      _send('bo_edit_loan', {'loan_id': loanId, 'amount': amount, 'product_id': productId, 'reason': reason.trim(), 'note': note.trim()});
+
+  Future<PendingTopups> pendingTopups() async {
+    final d = await _data('bo_pending_topups');
+    return PendingTopups(
+      [for (final m in asMapList(d['topups'])) TopupRequest.fromJson(m)],
+      [for (final m in asMapList(d['officers'])) Officer(asInt(m['id']), asString(m['name']))],
+    );
+  }
+
+  Future<String> approveTopup(int topupId, {String comments = ''}) =>
+      _send('bo_review_topup', {'topup_id': topupId, 'decision': 'approve', 'comments': comments.trim()});
+
+  Future<String> rejectTopup(int topupId, String reason) =>
+      _send('bo_review_topup', {'topup_id': topupId, 'decision': 'reject', 'reason': reason.trim()});
+
+  Future<String> requestTopupInfo(int topupId, {required int officerId, required String details}) => _send('bo_review_topup', {
+    'topup_id': topupId,
     'decision': 'request_info',
     'officer_id': officerId,
     'info_details': details.trim(),

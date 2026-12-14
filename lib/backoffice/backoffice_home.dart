@@ -7,9 +7,11 @@ import '../theme.dart';
 import '../ui/account_actions.dart';
 import '../ui/common.dart';
 import 'backoffice_api.dart';
+import 'edit_screens.dart';
 import 'payout_screens.dart';
 import 'review_screens.dart';
 import 'slip_screens.dart';
+import 'topup_screens.dart';
 
 /// Admins and accountants: what is waiting for them, and the screens to deal
 /// with it. Everything else is on the website.
@@ -114,6 +116,23 @@ class BackOfficeTiles extends StatelessWidget {
             count: summary.pendingLoans,
             onTap: () => _open(context, const PendingLoansScreen()),
           ),
+        if (c.reviewTopups)
+          _JobTile(
+            key: const Key('bo-topups'),
+            icon: Icons.playlist_add_check,
+            title: t('Top-ups to review'),
+            count: summary.pendingTopups,
+            onTap: () => _open(context, const PendingTopupsScreen()),
+          ),
+        if (c.editLoans)
+          _JobTile(
+            key: const Key('bo-edits'),
+            icon: Icons.edit_note,
+            title: t('Edit loans'),
+            count: summary.loansToEdit,
+            waiting: false,
+            onTap: () => _open(context, const EditableLoansScreen()),
+          ),
         if (c.disburse)
           _JobTile(
             key: const Key('bo-disburse'),
@@ -144,11 +163,14 @@ class BackOfficeTiles extends StatelessWidget {
 }
 
 class _JobTile extends StatelessWidget {
-  const _JobTile({super.key, required this.icon, required this.title, required this.count, required this.onTap});
+  const _JobTile({super.key, required this.icon, required this.title, required this.count, required this.onTap, this.waiting = true});
   final IconData icon;
   final String title;
   final int count;
   final VoidCallback onTap;
+
+  /// False when [count] is what may be opened, not work waiting (no badge).
+  final bool waiting;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -160,11 +182,17 @@ class _JobTile extends StatelessWidget {
         child: Icon(icon, color: Brand.blue),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
-      subtitle: Text(count == 0 ? t('Nothing waiting') : (count == 1 ? t('1 waiting') : t('{count} waiting', {'count': count}))),
+      subtitle: Text(
+        !waiting
+            ? (count == 1 ? t('1 loan not yet paid out') : t('{count} loans not yet paid out', {'count': count}))
+            : count == 0
+            ? t('Nothing waiting')
+            : (count == 1 ? t('1 waiting') : t('{count} waiting', {'count': count})),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (count > 0)
+          if (waiting && count > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(color: Brand.warning, borderRadius: BorderRadius.circular(20)),

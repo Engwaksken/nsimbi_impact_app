@@ -8,6 +8,9 @@ voice, with Sunbird AI's text to speech (https://docs.sunbird.ai).
     python tool/record_voice.py --voice lg=Nakato --only welcome
                                                 just a sample of her, in build/voice_samples
     python tool/record_voice.py --again done    make these prompts again
+    python tool/record_voice.py --export ../nsimbi-loans/includes/voice_prompts.json
+                                                write the words for the website, where an
+                                                admin records them (System > App Voices)
 
 The words come from docs/translations.csv; run tool/translations.dart first if
 it changed. Files go to assets/audio and are listed in lib/audio/recordings.dart.
@@ -98,7 +101,15 @@ def main():
     ap.add_argument('--only', nargs='+', default=[])
     ap.add_argument('--again', nargs='+', default=[])
     ap.add_argument('--voice', nargs='+', default=[])
+    ap.add_argument('--export')
     args = ap.parse_args()
+    if args.export:
+        with open(ROOT / 'docs/translations.csv', encoding='utf-8-sig', newline='') as f:
+            rows = {r['english']: r for r in csv.DictReader(f)}
+        words = {k: {'en': e, **{l: rows[e][c].strip() for l, (_, c, _) in LANGS.items()}} for k, e in prompts().items()}
+        Path(args.export).write_text(json.dumps(words, ensure_ascii=False, indent=1) + '\n', 'utf-8', newline='\n')
+        print(f'{len(words)} prompts written to {args.export}')
+        return
     voices = {l: v[2] for l, v in LANGS.items()}
     # Keep the voice the recordings already have unless another is asked for.
     old = LIST.read_text('utf-8') if LIST.exists() else ''

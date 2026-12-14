@@ -14,4 +14,7 @@ class AppConfig {
   );
 
   static Uri get apiUri => Uri.parse(apiBaseUrl).resolve('api.php');
+
+  /// The voice guide's recordings (see OnlineRecordings).
+  static Uri get voiceUri => Uri.parse(apiBaseUrl).resolve('voice_guide.php');
 }

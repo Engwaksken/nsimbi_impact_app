@@ -1,0 +1,354 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+import 'role_ui_test.dart' show startApp, signIn;
+
+Map<String, dynamic> caps({bool review = true, bool disburse = true, bool slips = true, bool checks = true}) => {
+  'review_loans': review,
+  'disburse': disburse,
+  'payment_slips': slips,
+  'check_payouts': checks,
+};
+
+void summary(FakeBackend b, Map<String, dynamic> c, {int pending = 2, int toDisburse = 1, int slips = 0, int checks = 3}) {
+  b.handlers['bo_summary'] = (_) => FakeBackend.ok({
+    'caps': c,
+    'counts': {'pending_loans': pending, 'to_disburse': toDisburse, 'payment_slips': slips, 'payouts_to_check': checks},
+  });
+}
+
+void pendingLoans(FakeBackend b) {
+  b.handlers['bo_pending_loans'] = (_) => FakeBackend.ok({
+    'loans': [
+      {
+        'id': 21, 'borrower': 'Cara Client', 'client_type': 'customer', 'phone': '0772000111', 'status': 'PENDING',
+        'applied_on': '2026-12-10', 'amount': 500000, 'requested_amount': 500000, 'system_amount': 400000, 'loan_limit': 800000,
+        'term': '3 months', 'product': 'Three months', 'min_amount': 50000, 'max_amount': 1000000, 'reason': 'Stock for December',
+        'expected_impact': 'More sales', 'info_status': '', 'info_request': '', 'info_response': '',
+        'makes_offer': true, 'nin': 'CM900', 'nin_verified': false,
+      },
+      {
+        'id': 22, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'status': 'INFO_PROVIDED',
+        'applied_on': '2026-12-11', 'amount': 300000, 'requested_amount': 300000, 'system_amount': 0, 'loan_limit': 0,
+        'term': '3 months', 'product': 'Three months', 'min_amount': 50000, 'max_amount': 1000000, 'reason': 'School fees',
+        'expected_impact': '', 'info_status': 'provided', 'info_request': 'Payslip', 'info_response': 'Attached',
+        'makes_offer': false, 'nin': '', 'nin_verified': true,
+      },
+    ],
+    'officers': [
+      {'id': 3, 'name': 'Esther Kayondo'},
+      {'id': 4, 'name': 'Otto Officer'},
+    ],
+  });
+  b.handlers['bo_review_loan'] = (req) => FakeBackend.json(200, {'status': 'success', 'message': 'Loan #${req.body['loan_id']} approved.', 'data': {}});
+}
+
+/// Every back-office list with one or two rows (for the layout check).
+void backOfficeData(FakeBackend b) {
+  summary(b, caps(), slips: 1);
+  pendingLoans(b);
+  b.handlers['bo_disbursements'] = (_) => FakeBackend.ok({
+    'loans': [
+      {'id': 22, 'borrower': 'Moses Member Kizza', 'client_type': 'member', 'phone': '0700111222', 'amount': 3000000, 'processing_fee': 100000,
+       'net_payout': 2900000, 'term': '12 months', 'pay_to': 'mobile_money MTN 0700111222'},
+    ],
+    'topups': [
+      {'id': 5, 'loan_id': 31, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 200000, 'months': 2, 'current_balance': 1060000},
+    ],
+    'methods': [
+      {'code': 'cash', 'label': 'Cash'},
+      {'code': 'bank_transfer', 'label': 'Bank Transfer'},
+      {'code': 'mobile_money', 'label': 'Mobile Money'},
+    ],
+  });
+  b.handlers['bo_payment_slips'] = (_) => FakeBackend.ok({
+    'slips': [
+      {'id': 41, 'loan_id': 31, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 100000, 'loan_balance': 960000,
+       'sent_on': '2026-12-12', 'method': 'Mobile Money', 'reference': 'TX9', 'has_slip': true},
+    ],
+  });
+  b.handlers['bo_payouts'] = (_) => FakeBackend.ok({
+    'loans': [
+      {'id': 51, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 100000, 'balance': 110000,
+       'status': 'OUTSTANDING', 'approved_on': '2026-10-01', 'applied_on': '2026-10-01', 'has_payment': true},
+    ],
+    'methods': [
+      {'code': 'bank_transfer', 'label': 'Bank Transfer'},
+      {'code': 'mobile_money', 'label': 'Mobile Money'},
+      {'code': 'cash', 'label': 'Cash'},
+    ],
+  });
+}
+
+Future<void> openTile(WidgetTester tester, String key) async {
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
+
+Future<void> confirmDialog(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('bo-confirm')));
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the open screen's list (built lazily) to [key], then taps it.
+Future<void> tapVisible(WidgetTester tester, String key) async {
+  final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+  await tester.scrollUntilVisible(find.byKey(Key(key)), 150, scrollable: page);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(Key(key)));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('an admin sees every job with what is waiting', (tester) async {
+    await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office', 'Ada');
+      summary(b, caps());
+    });
+    await signIn(tester);
+    expect(find.text('Hello, Ada'), findsOneWidget);
+    for (final k in ['bo-reviews', 'bo-disburse', 'bo-slips', 'bo-checks']) {
+      expect(find.byKey(Key(k)), findsOneWidget);
+    }
+    expect(find.text('2 waiting'), findsOneWidget);
+    expect(find.text('1 waiting'), findsOneWidget);
+    expect(find.text('Nothing waiting'), findsOneWidget);
+  });
+
+  testWidgets('an accountant does not review loans', (tester) async {
+    await startApp(tester, setup: (b) {
+      b.loginAs(2, 6, 'back_office');
+      summary(b, caps(review: false));
+    });
+    await signIn(tester);
+    expect(find.byKey(const Key('bo-reviews')), findsNothing);
+    expect(find.byKey(const Key('bo-disburse')), findsOneWidget);
+  });
+
+  testWidgets('a customer offer needs the NIN checked, then sends the custom amount', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office');
+      summary(b, caps());
+      pendingLoans(b);
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-reviews');
+    expect(find.text('Cara Client'), findsOneWidget);
+    expect(find.text('Waiting for information'), findsNothing);
+    expect(find.text('Information sent'), findsOneWidget);
+
+    await openTile(tester, 'review-21');
+    expect(find.text('UGX 800,000'), findsOneWidget); // the loan limit, for staff
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, 'offer-custom');
+    await tester.enterText(find.byKey(const Key('offer-amount')), '1,500,000');
+    await tapVisible(tester, 'review-send');
+    expect(find.text('Three months allows at most UGX 1,000,000.'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('offer-amount')), '450,000');
+    await tapVisible(tester, 'review-send');
+    expect(find.text("Check the client's NIN before sending an offer."), findsOneWidget);
+    expect(rig.backend.sent('bo_review_loan'), isEmpty);
+
+    await tapVisible(tester, 'nin-checked');
+    await tapVisible(tester, 'review-send');
+    expect(find.textContaining('will be offered UGX 450,000'), findsOneWidget);
+    await confirmDialog(tester);
+
+    final body = rig.backend.sent('bo_review_loan').single.body;
+    expect(body['loan_id'], 21);
+    expect(body['decision'], 'approve');
+    expect(body['offer_choice'], 'custom');
+    expect(body['custom_amount'], 450000);
+    expect(body['nin_verified'], true);
+    // Back on the list, which is loaded again, with the server's message.
+    expect(find.text('Loan #21 approved.'), findsOneWidget);
+    expect(rig.backend.sent('bo_pending_loans').length, 2);
+  });
+
+  testWidgets('asking for information needs an officer and details; rejecting needs a reason', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office');
+      summary(b, caps());
+      pendingLoans(b);
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-reviews');
+    await openTile(tester, 'review-22');
+    expect(find.text('Attached'), findsOneWidget);
+
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, 'review-send');
+    expect(find.text('Give the client a reason.'), findsOneWidget);
+
+    await tester.tap(find.text('Ask'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('info-details')), 'Bank statement');
+    await tapVisible(tester, 'review-send');
+    expect(find.text('Choose the loan officer who will follow up.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('info-officer')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Otto Officer').last);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, 'review-send');
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_review_loan').single.body;
+    expect(body, containsPair('decision', 'request_info'));
+    expect(body, containsPair('officer_id', 4));
+    expect(body, containsPair('info_details', 'Bank statement'));
+  });
+
+  testWidgets('a payout is recorded with its method; a server refusal is shown', (tester) async {
+    var refuse = false;
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(2, 6, 'back_office');
+      summary(b, caps(review: false));
+      b.handlers['bo_disbursements'] = (_) => FakeBackend.ok({
+        'loans': [
+          {'id': 22, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '0700111222', 'amount': 300000, 'processing_fee': 10000,
+           'net_payout': 290000, 'term': '3 months', 'pay_to': 'mobile_money'},
+        ],
+        'topups': [
+          {'id': 5, 'loan_id': 31, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 200000, 'months': 2, 'current_balance': 1060000},
+        ],
+        'methods': [
+          {'code': 'cash', 'label': 'Cash'},
+          {'code': 'bank_transfer', 'label': 'Bank Transfer'},
+          {'code': 'mobile_money', 'label': 'Mobile Money'},
+        ],
+      });
+      b.handlers['bo_disburse'] = (req) => refuse
+          ? FakeBackend.json(409, {'status': 'error', 'message': 'This loan is not awaiting disbursement', 'data': null})
+          : FakeBackend.json(200, {'status': 'success', 'message': 'Loan #22 paid out. Reference: MM-1.', 'data': {}});
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-disburse');
+    expect(find.text('UGX 290,000'), findsOneWidget);
+    expect(find.byKey(const Key('topup-5')), findsOneWidget);
+
+    await openTile(tester, 'payout-22');
+    expect(find.text('0700111222'), findsOneWidget);
+    await tapVisible(tester, 'disburse-send');
+    expect(find.text('Choose how the money was sent.'), findsOneWidget);
+
+    await tapVisible(tester, 'method-mobile_money');
+    await tester.enterText(find.byKey(const Key('disburse-reference')), 'MM-1');
+    refuse = true;
+    await tapVisible(tester, 'disburse-send');
+    await confirmDialog(tester);
+    expect(find.text('This loan is not awaiting disbursement'), findsOneWidget);
+    expect(find.byKey(const Key('disburse-form')), findsOneWidget);
+
+    refuse = false;
+    await tapVisible(tester, 'disburse-send');
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_disburse').last.body;
+    expect(body, containsPair('kind', 'loan'));
+    expect(body, containsPair('id', 22));
+    expect(body, containsPair('method', 'mobile_money'));
+    expect(body, containsPair('reference', 'MM-1'));
+    expect(find.text('Loan #22 paid out. Reference: MM-1.'), findsOneWidget);
+  });
+
+  testWidgets('a slip is approved at the amount it shows, or rejected with a reason', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(2, 6, 'back_office');
+      summary(b, caps(review: false), slips: 1);
+      b.handlers['bo_payment_slips'] = (_) => FakeBackend.ok({
+        'slips': [
+          {'id': 41, 'loan_id': 31, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 100000, 'loan_balance': 960000,
+           'sent_on': '2026-12-12', 'method': 'Mobile Money', 'reference': 'TX9', 'has_slip': true},
+        ],
+      });
+      b.handlers['bo_payment_slip_file'] = (_) => FakeBackend.ok({'mime': 'application/pdf', 'base64': 'JVBERi0='});
+      b.handlers['bo_review_slip'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Payment approved.', 'data': {}});
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-slips');
+    await openTile(tester, 'slip-41');
+    await tapVisible(tester, 'slip-show');
+    expect(find.text('This slip is a PDF. Open it on the website.'), findsOneWidget);
+
+    await tapVisible(tester, 'slip-reject');
+    expect(find.text('Give the client a reason for rejecting the payment.'), findsOneWidget);
+    expect(rig.backend.sent('bo_review_slip'), isEmpty);
+
+    await tester.enterText(find.byKey(const Key('slip-amount')), '90,000');
+    await tapVisible(tester, 'slip-approve');
+    expect(find.text('UGX 90,000 comes off loan #31.'), findsOneWidget);
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_review_slip').single.body;
+    expect(body, containsPair('decision', 'approve'));
+    expect(body, containsPair('approved_amount', 90000));
+    expect(find.text('Payment approved.'), findsOneWidget);
+  });
+
+  testWidgets('a loan with repayments cannot be moved back; another can, with a reason', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(2, 6, 'back_office');
+      summary(b, caps(review: false));
+      b.handlers['bo_payouts'] = (_) => FakeBackend.ok({
+        'loans': [
+          {'id': 51, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 100000, 'balance': 110000,
+           'status': 'OUTSTANDING', 'approved_on': '2026-10-01', 'applied_on': '2026-10-01', 'has_payment': true},
+          {'id': 52, 'borrower': 'Cara Client', 'client_type': 'customer', 'phone': '', 'amount': 100000, 'balance': 110000,
+           'status': 'OUTSTANDING', 'approved_on': '2026-10-01', 'applied_on': '2026-10-01', 'has_payment': false},
+        ],
+        'methods': [
+          {'code': 'cash', 'label': 'Cash'},
+        ],
+      });
+      b.handlers['bo_answer_payout'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Moved back.', 'data': {}});
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-checks');
+    expect(find.text('Has repayments'), findsOneWidget);
+
+    await openTile(tester, 'check-51');
+    expect(find.text('This loan has repayments, so it cannot be moved back.'), findsOneWidget);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('check-reason')), findsNothing);
+    await tapVisible(tester, 'check-send');
+    expect(find.text('Enter the date the money was sent and how it was sent.'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await openTile(tester, 'check-52');
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('check-reason')), 'Bank shows no transfer');
+    await tapVisible(tester, 'check-send');
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_answer_payout').single.body;
+    expect(body, containsPair('loan_id', 52));
+    expect(body, containsPair('decision', 'move_back'));
+    expect(body, containsPair('reason', 'Bank shows no transfer'));
+  });
+
+  testWidgets('Esther sees office work on her officer home; other officers do not', (tester) async {
+    await startApp(tester, setup: (b) {
+      b.loginAs(3, 2, 'staff', 'Esther');
+      summary(b, caps(review: false, slips: false));
+    });
+    await signIn(tester);
+    expect(find.byKey(const Key('log-trip')), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('bo-disburse')), 200);
+    expect(find.byKey(const Key('bo-checks')), findsOneWidget);
+    expect(find.byKey(const Key('bo-slips')), findsNothing);
+  });
+
+  testWidgets('an officer the server refuses sees no office work and stays signed in', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(4, 2, 'staff', 'Otto');
+      b.handlers['bo_summary'] = (_) => FakeBackend.json(403, {'status': 'error', 'message': 'This account cannot use this feature.'});
+    });
+    await signIn(tester);
+    expect(find.byKey(const Key('log-trip')), findsOneWidget);
+    expect(find.text('OFFICE WORK'), findsNothing);
+    expect(rig.services.auth.user, isNotNull);
+  });
+}

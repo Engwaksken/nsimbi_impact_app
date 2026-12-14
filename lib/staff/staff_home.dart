@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 
 import '../auth/user.dart';
+import '../backoffice/backoffice_api.dart';
+import '../backoffice/backoffice_home.dart';
 import '../services.dart';
 import '../theme.dart';
 import '../ui/common.dart';
@@ -24,11 +26,17 @@ class StaffHome extends StatefulWidget {
 class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
   String? _syncMessage;
 
+  /// Office work this officer may also do (payouts), when the server allows it.
+  BoSummary? _office;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _sync(quiet: true));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sync(quiet: true);
+      _loadOffice();
+    });
   }
 
   @override
@@ -40,6 +48,16 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _sync(quiet: true);
+  }
+
+  /// Most officers have no office work: the server refuses them, and nothing shows.
+  Future<void> _loadOffice() async {
+    try {
+      final s = await ServicesScope.of(context).backOffice.summary();
+      if (mounted) setState(() => _office = s.caps.any ? s : null);
+    } catch (_) {
+      if (mounted) setState(() => _office = null);
+    }
   }
 
   Future<void> _sync({bool quiet = false}) async {
@@ -88,7 +106,9 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
       child: Scaffold(
         appBar: homeAppBar(title: t('Nsimbi field work'), intro: 'staff_home', onLogout: _signOut),
         body: RefreshIndicator(
-          onRefresh: () => _sync(),
+          onRefresh: () async {
+            await Future.wait([_sync(), _loadOffice()]);
+          },
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
@@ -164,6 +184,10 @@ class _StaffHomeState extends State<StaffHome> with WidgetsBindingObserver {
                 subtitle: t('Trips logged and money spent this month'),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TripsScreen(user: widget.user))),
               ),
+              if (_office != null) ...[
+                const SectionTitle('Office work'),
+                BackOfficeTiles(summary: _office!, onReturn: _loadOffice),
+              ],
             ],
           ),
         ),

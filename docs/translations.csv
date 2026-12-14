@@ -7,6 +7,7 @@ english,luganda,swahili,source,used_in
 1 trip,Olugendo 1,Safari 1,draft by Claude: please check with a speaker,staff/plan_screen.dart
 1 trip is pending sync.,Olugendo 1 lulindiridde okusindikibwa.,Safari 1 inasubiri kutumwa.,draft by Claude: please check with a speaker,staff/staff_home.dart
 1 trip is still on this phone and not saved on the server. It stays here and is sent when you sign in again.,Olugendo 1 lukyali ku ssimu eno era teruterekeddwa ku server. Lusigala wano era lujja kusindikibwa ng’ozzeemu okuyingira.,Safari 1 bado iko kwenye simu hii na haijahifadhiwa kwenye seva. Inabaki hapa na itatumwa utakapoingia tena.,draft by Claude: please check with a speaker,staff/staff_home.dart
+1 waiting,,,,backoffice/backoffice_home.dart
 1 week,Wiiki 1,Wiki 1,draft by Claude: please check with a speaker,client/loans_screens.dart
 "14 letters and numbers, as on your National ID","Ennukuta ne namba 14, nga bwe ziri ku ndagamuntu yo","Herufi na namba 14, kama zilivyo kwenye kitambulisho chako cha taifa",draft by Claude: please check with a speaker,register/register_screen.dart
 A clear photo of the front and back.,Ekifaananyi ekirabika obulungi eky’omu maaso n’emabega.,Picha inayoonekana vizuri ya mbele na nyuma.,draft by Claude: please check with a speaker,startup/models.dart
@@ -24,6 +25,7 @@ Account name,Erinnya lya akawunti,Jina la akaunti,draft by Claude: please check 
 Account not supported,Akawunti tekkirizibwa,Akaunti haitumiki hapa,draft by Claude: please check with a speaker,ui/info_screen.dart
 Account number,Ennamba ya akawunti,Namba ya akaunti,draft by Claude: please check with a speaker,client/profile_tab.dart eso/add_startup_screen.dart
 Account Security,Obukuumi bwa Akaunti,Usalama wa Akaunti,android app: account_security,register/register_screen.dart
+Accountant,,,,backoffice/backoffice_home.dart
 Active loan,Loan gy’olina kati,Mkopo wa sasa,draft by Claude: please check with a speaker,client/loans_screens.dart client/models.dart
 Activity,Omulimu,Shughuli,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 Add a clear photo of your payment slip or payment message.,Teekako ekifaananyi ekirabika obulungi ekya lisiiti oba eky’obubaka bw’okusasula.,Ongeza picha inayoonekana vizuri ya stakabadhi au ujumbe wa malipo.,draft by Claude: please check with a speaker,audio/prompts.dart
@@ -35,25 +37,43 @@ Add another photo,Yongerako ekifaananyi ekirala,Ongeza picha nyingine,draft by C
 Add at least one planned day.,Yongerako waakiri olunaku lumu olw’enteekateeka.,Ongeza angalau siku moja iliyopangwa.,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 "Add each place you will visit and who you will see, then save the plan.","Yongerako buli kifo ky’onookyalira n’abantu b’onoolaba, oluvannyuma otereke enteekateeka.","Ongeza kila mahali utakapotembelea na utakaoonana nao, kisha hifadhi mpango.",draft by Claude: please check with a speaker,audio/prompts.dart
 Add to my books,Yongera mu bitabo byange,Ongeza kwenye vitabu vyangu,draft by Claude: please check with a speaker,client/books_screen.dart
+Added to loan,,,,backoffice/payout_screens.dart
 Address copied,Endagiriro ekoppeddwa,Anwani imenakiliwa,draft by Claude: please check with a speaker,client/help_tab.dart
 "Admin and accountant work is done on the Nsimbi website, including officers' travel logs.","Emirimu gya admin n’omubalirizi w’ebitabo gikolebwa ku mukutu gwa Nsimbi ogwa yintaneeti, omuli n’ebiwandiiko by’eŋŋendo za ba ofiisa.","Kazi za msimamizi na mhasibu hufanyika kwenye tovuti ya Nsimbi, zikiwemo kumbukumbu za safari za maafisa.",draft by Claude: please check with a speaker,ui/info_screen.dart
+Administrator,,,,backoffice/backoffice_home.dart
 All,Byonna,Zote,draft by Claude: please check with a speaker,staff/my_clients_screen.dart
 All ({count}),Bonna ({count}),Wote ({count}),draft by Claude: please check with a speaker,staff/my_clients_screen.dart
 All districts,Disitulikiti zonna,Wilaya zote,draft by Claude: please check with a speaker,ui/district_field.dart
 Already a member? Log in,Olina akawunti? Yingira,Tayari ni mwanachama? Ingia,draft by Claude: please check with a speaker,register/register_screen.dart
 Amount,Omuwendo,Kiasi,draft by Claude: please check with a speaker,client/books_screen.dart
-Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
+Amount (UGX),,,,backoffice/review_screens.dart
+Amount asked for,,,,backoffice/review_screens.dart
 Amount Paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,client/loans_screens.dart
+Amount paid,Ssente Ezisasuddwa,Kiasi Kilicholipwa,android app: amount_paid,staff/trip_form_screen.dart
+Amount the client entered,,,,backoffice/slip_screens.dart
+Amount the slip shows (UGX),,,,backoffice/slip_screens.dart
+Amount to offer,,,,backoffice/review_screens.dart
 Amount you need,Ssente ze weetaaga,Kiasi unachohitaji,draft by Claude: please check with a speaker,startup/startup_apply_screen.dart
 Amount you paid,Ssente z’osasudde,Kiasi ulicholipa,draft by Claude: please check with a speaker,client/pay_screen.dart
+Another amount,,,,backoffice/review_screens.dart
 Application being reviewed,Okusaba kwekenneenyezebwa,Ombi linakaguliwa,draft by Claude: please check with a speaker,client/models.dart staff/models.dart
 Application sent,Okusaba kusindikiddwa,Ombi limetumwa,draft by Claude: please check with a speaker,client/apply_screen.dart startup/startup_apply_screen.dart
+Applied,,,,backoffice/payout_screens.dart backoffice/review_screens.dart
 Applied {date},Yasabibwa {date},Iliombwa {date},draft by Claude: please check with a speaker,startup/startup_home.dart
 Apply for a loan,Saba Loan,Omba Mkopo,android app: apply_for_loan,client/apply_screen.dart client/client_home.dart client/loans_screens.dart startup/startup_apply_screen.dart startup/startup_home.dart
-Approved,Ekkiriziddwa,Imeidhinishwa,draft by Claude: please check with a speaker,startup/models.dart
+Approve,,,,backoffice/review_screens.dart backoffice/slip_screens.dart
+Approve loan,,,,backoffice/review_screens.dart
+Approve payment,,,,backoffice/slip_screens.dart
+Approve this loan?,,,,backoffice/review_screens.dart
+Approve this payment?,,,,backoffice/slip_screens.dart
+Approved,Ekkiriziddwa,Imeidhinishwa,draft by Claude: please check with a speaker,backoffice/payout_screens.dart startup/models.dart
 Approved - being sent,Ekkiriziddwa - esindikibwa,Umeidhinishwa - pesa zinatumwa,draft by Claude: please check with a speaker,client/loans_screens.dart
+Approved {date},,,,backoffice/payout_screens.dart
 Approved – money being sent to you,Ekkiriziddwa – ssente zikusindikibwa,Imeidhinishwa – pesa zinatumwa kwako,draft by Claude: please check with a speaker,startup/models.dart
+Ask,,,,backoffice/review_screens.dart
+Ask for information,,,,backoffice/review_screens.dart
 Ask for the amount you need,Saba ssente ze weetaaga,Omba kiasi unachohitaji,draft by Claude: please check with a speaker,client/client_home.dart
+Ask for this information?,,,,backoffice/review_screens.dart
 Asset financing,Loan y’okugula ebikozesebwa,Ufadhili wa mali,draft by Claude: please check with a speaker,startup/models.dart
 At least {count} characters,Ennukuta ezitakka wansi wa {count},Angalau herufi {count},draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 At least {count} characters. Use one you do not use anywhere else.,Ennukuta ezitakka wansi wa {count}. Kozesa password gy’otakozesa walala wonna.,Angalau herufi {count}. Tumia nenosiri ambalo hutumii mahali pengine popote.,draft by Claude: please check with a speaker,ui/change_password_screen.dart
@@ -64,7 +84,9 @@ Attach this document.,Teekako ekiwandiiko kino.,Ambatisha hati hii.,draft by Cla
 Attach up to {count} files.,Teekako fayiro ezitasukka {count}.,Ambatisha hadi faili {count}.,draft by Claude: please check with a speaker,startup/models.dart
 Back,Emabega,Rudi,draft by Claude: please check with a speaker,register/consent_screen.dart register/register_screen.dart
 Back-office account,Akawunti y’abakozi ba ofiisi,Akaunti ya wafanyakazi wa ofisi,draft by Claude: please check with a speaker,ui/info_screen.dart
-Balance,Bbalansi,Salio,draft by Claude: please check with a speaker,client/loans_screens.dart startup/startup_home.dart
+Balance,Bbalansi,Salio,draft by Claude: please check with a speaker,backoffice/payout_screens.dart client/loans_screens.dart startup/startup_home.dart
+Balance now,,,,backoffice/payout_screens.dart
+Balance now {amount},,,,backoffice/payout_screens.dart
 Balance Remaining,Bbalansi Esigaddeyo,Salio Lililosalia,android app: balance_remaining,client/loans_screens.dart
 Balance to repay,Ezisigadde okusasula,Salio la kulipa,draft by Claude: please check with a speaker,client/client_home.dart
 Balance {amount},Bbalansi {amount},Salio {amount},draft by Claude: please check with a speaker,client/pay_screen.dart startup/startup_home.dart
@@ -91,16 +113,20 @@ Business sector,Ekika kya bizinensi,Sekta ya biashara,draft by Claude: please ch
 Business type,Ekika ky’Obusuubuzi,Aina ya Biashara,android app: bus_type,client/profile_screen.dart client/profile_tab.dart
 Buyer who issued the LPO,Omuguzi eyawa LPO,Mnunuzi aliyetoa LPO,draft by Claude: please check with a speaker,startup/startup_apply_screen.dart
 Call,Kuba Essimu,Piga Simu,android app: call,staff/my_clients_screen.dart
-Cancel,Sazaamu,Ghairi,android app: cancel,register/consent_screen.dart ui/account_actions.dart
+Cancel,Sazaamu,Ghairi,android app: cancel,backoffice/widgets.dart register/consent_screen.dart ui/account_actions.dart
 Cash at office,Ssente enkalu ku ofiisi,Pesa taslimu ofisini,draft by Claude: please check with a speaker,client/models.dart
 Change,Kyusa,Badilisha,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
+Change it if the slip shows a different amount.,,,,backoffice/slip_screens.dart
 Change password,Kyusa password,Badilisha nenosiri,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 Change plan,Kyusa enteekateeka,Badilisha mpango,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart staff/plan_screen.dart
 "Change your contact details or your next of kin, then save.","Kyusa ennamba zo oba omuntu wo ow’okumpi, oluvannyuma otereke.","Badilisha mawasiliano yako au ya ndugu yako wa karibu, kisha hifadhi.",draft by Claude: please check with a speaker,audio/prompts.dart
 Changing your details in the app is not available yet. Please contact the Nsimbi office.,Okukyusa ebikukwatako mu app tekunnatandika. Tuukirira ofiisi ya Nsimbi.,Kubadilisha maelezo yako kwenye programu bado hakupatikani. Tafadhali wasiliana na ofisi ya Nsimbi.,draft by Claude: please check with a speaker,client/profile_screen.dart
 Changing your password in the app is not available yet. Please use the Nsimbi website.,Okukyusa password mu app tekunnatandika. Kozesa omukutu gwa Nsimbi ogwa yintaneeti.,Kubadilisha nenosiri kwenye programu bado hakupatikani. Tafadhali tumia tovuti ya Nsimbi.,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 Check before saving,Kebera nga tonnatereka,Hakiki kabla ya kuhifadhi,draft by Claude: please check with a speaker,client/books_screen.dart
+Check reference (optional),,,,backoffice/review_screens.dart
 Check that each amount is right before you save.,Kebera oba nga ssente zonna ntuufu nga tonnatereka.,Hakikisha kila kiasi ni sahihi kabla ya kuhifadhi.,draft by Claude: please check with a speaker,audio/prompts.dart
+Check the client's NIN before sending an offer.,,,,backoffice/review_screens.dart
+"Check the request. Then approve it, ask for more information, or reject it.","Kebera okusaba. Oluvannyuma kkiriza, saba ebirala ebyetaagisa, oba gaana.","Angalia ombi. Kisha liidhinishe, omba maelezo zaidi, au likatae.",draft by Claude: please check with a speaker,audio/prompts.dart
 Check Your documents before sending it again.,Kebera Ebiwandiiko byo nga tonnakiddamu kukisindika.,Angalia Hati zako kabla ya kuituma tena.,draft by Claude: please check with a speaker,client/credit_screen.dart
 "Check your startup's contact details. Change what is wrong, then save.","Kebera ennamba n’ebirala ebikwata ku bizinensi yo. Kyusa ebikyamu, oluvannyuma otereke.","Angalia mawasiliano ya biashara yako. Badilisha yasiyo sahihi, kisha hifadhi.",draft by Claude: please check with a speaker,audio/prompts.dart
 Choose a date,Londa olunaku,Chagua tarehe,draft by Claude: please check with a speaker,register/register_screen.dart
@@ -113,10 +139,14 @@ Choose an activity.,Londa omulimu.,Chagua shughuli.,draft by Claude: please chec
 Choose client or startup,Londa kasitoma oba bizinensi ento,Chagua mteja au biashara changa,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Choose date,Londa olunaku,Chagua tarehe,draft by Claude: please check with a speaker,client/books_screen.dart
 Choose how long you need to repay.,Londa ebbanga lye weetaaga okusasula.,Chagua muda unaohitaji kulipa.,draft by Claude: please check with a speaker,startup/models.dart
+"Choose how the money was sent, then record the payout.","Londa engeri ssente gye zaaweerezeddwamu, oluvannyuma wandiika nti zaasasulwa.","Chagua jinsi pesa zilivyotumwa, kisha rekodi malipo.",draft by Claude: please check with a speaker,audio/prompts.dart
+Choose how the money was sent.,,,,backoffice/payout_screens.dart
 Choose how you travelled.,Londa engeri gye watambulamu.,Chagua jinsi ulivyosafiri.,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Choose photo,Londa ekifaananyi,Chagua picha,draft by Claude: please check with a speaker,client/photo_field.dart
 "Choose sale, stock bought or expense.","Londa kutunda, ebyamaguzi ebiguliddwa oba ensaasaanya.","Chagua mauzo, bidhaa zilizonunuliwa au matumizi.",draft by Claude: please check with a speaker,client/models.dart
+Choose the loan officer who will follow up.,,,,backoffice/review_screens.dart
 Choose the type of loan.,Londa ekika kya loan.,Chagua aina ya mkopo.,draft by Claude: please check with a speaker,startup/models.dart
+Choose what to do with this request.,,,,backoffice/review_screens.dart
 Choose your business sector.,Londa ekika kya bizinensi yo.,Chagua sekta ya biashara yako.,draft by Claude: please check with a speaker,audio/prompts.dart
 Choose your date of birth.,Londa olunaku lwe wazaalibwa.,Chagua tarehe yako ya kuzaliwa.,draft by Claude: please check with a speaker,audio/prompts.dart
 Choose your district,Londa disitulikiti yo,Chagua wilaya yako,draft by Claude: please check with a speaker,ui/district_field.dart
@@ -125,9 +155,10 @@ Choose your gender.,Londa ekikula kyo.,Chagua jinsia yako.,draft by Claude: plea
 Cleared,Esasuddwa yonna,Umelipwa wote,draft by Claude: please check with a speaker,client/loans_screens.dart
 Click Here,Nyiga Wano,Bonyeza Hapa,android app: click_here,ui/start_screens.dart
 Click on the above Icon to Listen,Nyiga ku kabonero akali waggulu okuwulira,Gusa Ikoni Hapo Juu Kusikiliza,"android app: click_on_above; luganda: corrected, draft by Claude, please check",ui/login_screen.dart
-Client,Kasitoma,Mteja,draft by Claude: please check with a speaker,staff/models.dart staff/trips_screen.dart
+Client,Kasitoma,Mteja,draft by Claude: please check with a speaker,backoffice/widgets.dart staff/models.dart staff/trips_screen.dart
 Client or startup (optional),Kasitoma oba bizinensi ento (si kya buwaze),Mteja au biashara changa (si lazima),draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 Client visit,Okukyalira kasitoma,Kumtembelea mteja,draft by Claude: please check with a speaker,staff/models.dart
+Client's answer,,,,backoffice/review_screens.dart
 Clients and startups assigned to you.,Bakasitoma ne bizinensi ento ezikuweereddwa.,Wateja na biashara changa uliokabidhiwa.,draft by Claude: please check with a speaker,staff/my_clients_screen.dart
 Coming week,Wiiki ejja,Wiki ijayo,draft by Claude: please check with a speaker,staff/plan_screen.dart
 Company / business name,Erinnya lya kkampuni / bizinensi,Jina la kampuni / biashara,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
@@ -149,6 +180,7 @@ Credit Score,Credit Score,Alama ya Mkopo,android app: credit_score_ — Swahili 
 Current loan,Loan eriwo kati,Mkopo wa sasa,draft by Claude: please check with a speaker,startup/startup_home.dart
 Current password,Password gy’olina kati,Nenosiri la sasa,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 Data Consent Inform,Ffoomu yo okukkiriza okufuna ebikukwatako,Ridhaa ya Data,"android app: data_consent_inform; luganda: corrected, draft by Claude, please check",register/consent_screen.dart
+Date it was sent,,,,backoffice/payout_screens.dart
 Date of birth,Olunaku lw’Okuzaalibwa,Tarehe ya Kuzaliwa,android app: f_dob,client/profile_tab.dart
 Date of birth (Day / Month / Year),Olunaku lw’okuzaalibwa (Olunaku / Omwezi / Omwaka),Tarehe ya kuzaliwa (Siku / Mwezi / Mwaka),draft by Claude: please check with a speaker,register/register_screen.dart
 Date of Birth (DD-MM-YYYY),Olunaku lw’Okuzaalibwa (DD-MM-YYYY),Tarehe ya Kuzaliwa (DD-MM-YYYY),"android app: select_date_of_birth; luganda and swahili: corrected, draft by Claude, please check",register/register_screen.dart
@@ -205,10 +237,13 @@ Enter a valid email address.,Wandiika email entuufu.,Weka barua pepe sahihi.,dra
 "Enter a valid phone number, or leave it empty.","Wandiika ennamba y’essimu entuufu, oba leka nga tewali.","Weka namba sahihi ya simu, au acha wazi.",draft by Claude: please check with a speaker,client/models.dart
 Enter the amount in shillings.,Wandiika omuwendo mu silingi.,Weka kiasi kwa shilingi.,draft by Claude: please check with a speaker,client/models.dart
 Enter the amount in whole shillings.,Wandiika omuwendo mu silingi enzijuvu.,Weka kiasi kwa shilingi kamili.,draft by Claude: please check with a speaker,startup/models.dart
+Enter the amount the slip shows.,,,,backoffice/slip_screens.dart
+"Enter the amount to offer (at least UGX 10,000).",,,,backoffice/review_screens.dart
 "Enter the amount you need, in whole shillings.","Wandiika ssente ze weetaaga, mu silingi enzijuvu.","Weka kiasi unachohitaji, kwa shilingi kamili.",draft by Claude: please check with a speaker,startup/models.dart
 "Enter the amount you paid, in whole shillings.","Wandiika ssente z’osasudde, mu silingi enzijuvu.","Weka kiasi ulicholipa, kwa shilingi kamili.",draft by Claude: please check with a speaker,client/models.dart
 Enter the amount you paid.,Wandiika ssente z’osasudde.,Weka kiasi ulicholipa.,draft by Claude: please check with a speaker,audio/prompts.dart staff/trip_form_screen.dart
 "Enter the amount you want to borrow, in whole shillings.","Wandiika ssente z’oyagala okwewola, mu silingi enzijuvu.","Weka kiasi unachotaka kukopa, kwa shilingi kamili.",draft by Claude: please check with a speaker,client/models.dart
+Enter the date the money was sent and how it was sent.,,,,backoffice/payout_screens.dart
 "Enter the details of a business you support. We review each startup; once approved, the founder signs in with the username and password below to apply for financing.","Wandiika ebikwata ku bizinensi gy’oyamba. Twekenneenya buli bizinensi ento; bw’ekkirizibwa, omutandisi ayingira n’erinnya ly’okukozesa ne password ebiri wansi okusaba ssente.","Weka maelezo ya biashara unayosaidia. Tunakagua kila biashara changa; ikishaidhinishwa, mwanzilishi anaingia kwa jina la mtumiaji na nenosiri lililo hapa chini ili kuomba ufadhili.",draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 Enter the founder or CEO's name.,Wandiika erinnya ly’omutandisi oba CEO.,Weka jina la mwanzilishi au Mkurugenzi Mkuu.,draft by Claude: please check with a speaker,startup/models.dart
 Enter the founder's NIN.,Wandiika NIN y’omutandisi.,Weka NIN ya mwanzilishi.,draft by Claude: please check with a speaker,startup/models.dart
@@ -235,7 +270,9 @@ Enter your password,Yingizamu pasiwadi yo,Weka Nenosiri,android app: enter_your_
 Enter your password.,Wandiika password yo.,Tafadhali weka nenosiri lako.,draft by Claude: please check with a speaker,audio/prompts.dart
 Enter your phone number.,Wandiika ennamba yo ey’essimu.,Weka namba yako ya simu.,draft by Claude: please check with a speaker,audio/prompts.dart client/models.dart
 Entry saved to your books.,Ekiwandiiko kiterekeddwa mu bitabo byo.,Ingizo limehifadhiwa kwenye vitabu vyako.,draft by Claude: please check with a speaker,client/books_screen.dart
+Every loan being repaid has its payout recorded.,,,,backoffice/payout_screens.dart
 Expected growth or impact,Enkulaakulana gy’osuubira,Ukuaji au matokeo unayotarajia,draft by Claude: please check with a speaker,client/apply_screen.dart startup/startup_apply_screen.dart
+Expected impact,,,,backoffice/review_screens.dart
 Expense,Ensaasaanya,Matumizi,android app: expense,client/models.dart
 Expenses,Ensaasaanya,Matumizi,android app: reports_expenses,client/books_screen.dart
 "Fill in the startup's details and add its documents, then send.","Jjuza ebikwata ku bizinensi era oteekeko ebiwandiiko byayo, oluvannyuma osindike.","Jaza maelezo ya biashara changa na uongeze hati zake, kisha tuma.",draft by Claude: please check with a speaker,audio/prompts.dart
@@ -250,8 +287,8 @@ Fix and send trip,Tereeza osindike olugendo,Rekebisha na utume safari,draft by C
 Flexible repayment options,Enkola z’okusasula ezigenda n’embeera yo,Chaguzi Rahisi za Malipo,android app: flexible_repayment_options,ui/start_screens.dart
 "For example a board resolution or letter of authority signed by the directors, or the company form / business registration showing the founder as director, partner or owner.","Okugeza, ekyasalibwawo olukiiko oba ebbaluwa ekkiriza ng’etekeddwako omukono gwa ba dayirekita, oba foomu ya kkampuni / ekiwandiiko ky’okuwandiisa bizinensi ekiraga omutandisi nga dayirekita, omu ku beegasse oba nnannyini yo.","Kwa mfano, azimio la bodi au barua ya idhini iliyosainiwa na wakurugenzi, au fomu ya kampuni / usajili wa biashara unaoonyesha mwanzilishi kama mkurugenzi, mshirika au mmiliki.",draft by Claude: please check with a speaker,startup/models.dart
 "For more information, feel free to talk to us","Okumanya ebisingawo, wulira ng’oli wa ddembe okwogera naffe","Kwa maelezo zaidi, jisikie huru kuzungumza nasi",draft by Claude: please check with a speaker,client/help_tab.dart
-Founder / CEO,Omutandisi / CEO,Mwanzilishi / Mkurugenzi Mkuu,draft by Claude: please check with a speaker,startup/startup_contact_screen.dart
 FOUNDER / CEO,OMUTANDISI / CEO,MWANZILISHI / MKURUGENZI MKUU,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
+Founder / CEO,Omutandisi / CEO,Mwanzilishi / Mkurugenzi Mkuu,draft by Claude: please check with a speaker,startup/startup_contact_screen.dart
 Founder / CEO NIN,NIN y’omutandisi / CEO,NIN ya mwanzilishi / Mkurugenzi Mkuu,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 From the mobile money message or bank slip,Giggye mu bubaka bwa mobile money oba ku lisiiti ya bbanka,Kutoka kwenye ujumbe wa pesa ya simu au stakabadhi ya benki,draft by Claude: please check with a speaker,client/pay_screen.dart
 Full name,Amannya Amujjuvu,Jina Kamili,android app: full_name,eso/add_startup_screen.dart
@@ -259,10 +296,13 @@ Fully Paid,Esasuddwa Yonna,Imelipwa Kikamilifu,android app: fully_paid,client/lo
 Gender,Ekikula,Jinsia,android app: c_gender,client/profile_tab.dart register/register_screen.dart
 Get a Bigger Loan,Yongera ku Limit Yo,Ongeza Kiwango Chako,android app: increase_your_limit,client/loans_screens.dart
 GET STARTED,TANDIKA,ANZA,draft by Claude: please check with a speaker,ui/start_screens.dart
+Give the client a reason for rejecting the payment.,,,,backoffice/slip_screens.dart
+Give the client a reason.,,,,backoffice/review_screens.dart
 Go back,Ddayo,Rudi nyuma,draft by Claude: please check with a speaker,client/offer_screen.dart
 Go back and refresh to see whether your answer was received.,Ddayo ozze obuggya olabe oba okuddamu kwo kwatuuka.,Rudi nyuma na uonyeshe upya ili kuona kama jibu lako lilipokelewa.,draft by Claude: please check with a speaker,client/offer_screen.dart
+Has repayments,,,,backoffice/payout_screens.dart
 Have no account?,Tolina akawunti?,Huna Akaunti?,android app: have_no_account (Luganda shortened: the button says Wewandiise),ui/login_screen.dart
-"Hello, {name}","Gyebale ko, {name}","Habari, {name}",draft by Claude: please check with a speaker,eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
+"Hello, {name}","Gyebale ko, {name}","Habari, {name}",draft by Claude: please check with a speaker,backoffice/backoffice_home.dart eso/eso_home.dart staff/staff_home.dart startup/startup_home.dart ui/info_screen.dart
 Help,Obuyambi,Msaada,android app: help,client/client_home.dart client/help_tab.dart
 "Here you can apply for a loan, pay your loan, keep your books and check your credit score.","Wano osobola okusaba loan, okusasula loan yo, okukuuma ebitabo bya bizinensi yo, n’okulaba obubonero bwo obwa loan.","Hapa unaweza kuomba mkopo, kulipa mkopo wako, kuweka hesabu za biashara yako, na kuangalia alama yako ya mkopo.",draft by Claude: please check with a speaker,audio/prompts.dart
 "Here you can log a trip, plan your week and see your clients and your trips.","Wano osobola okuwandiika olugendo, okuteekateeka wiiki yo, n’okulaba bakasitoma bo n’eŋŋendo zo.","Hapa unaweza kurekodi safari, kupanga wiki yako na kuona wateja na safari zako.",draft by Claude: please check with a speaker,audio/prompts.dart
@@ -271,14 +311,17 @@ Hide password,Kweka password,Ficha nenosiri,draft by Claude: please check with a
 Home,Awaka,Nyumbani,android app: home,client/client_home.dart
 How did you pay?,Wasasula otya?,Ulilipaje?,draft by Claude: please check with a speaker,client/pay_screen.dart
 HOW DID YOU TRAVEL?,WATAMBULA OTYA?,ULISAFIRIJE?,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
+How do you know it was not sent?,,,,backoffice/payout_screens.dart
 How is your next of kin related to you?,Omuntu wo ow’okumpi akuyitako ki?,Ndugu yako wa karibu ana uhusiano gani nawe?,draft by Claude: please check with a speaker,audio/prompts.dart
 How long has the business run?,Bizinensi yo emaze bbanga ki ng’ekola?,Biashara yako imeendeshwa kwa muda gani?,draft by Claude: please check with a speaker,audio/prompts.dart register/register_screen.dart
 How much do you want to borrow?,Oyagala kwewola ssente mmeka?,Unataka kukopa kiasi gani?,draft by Claude: please check with a speaker,audio/prompts.dart client/apply_screen.dart
 How much money did you make last week?,Wiiki ewedde wafunye ssente mmeka?,"Je, ulipata kiasi gani wiki iliyopita?",android app: amount_last,audio/prompts.dart register/register_screen.dart
 How much money did you make this week?,Wiiki eno wafunye ssente mmeka?,"Je, ulipata kiasi gani wiki hii?",android app: amount_this,audio/prompts.dart register/register_screen.dart
 How to Get a Bigger Loan,Engeri y’Okwongera ku Limit Yo,Jinsi ya Kuongeza Kiwango Chako,android app: how_to_increase_your_limit,client/loans_screens.dart
+How was it sent?,,,,backoffice/payout_screens.dart
 I agree to Continue,Nzikiriza okweyongerayo,Nakubali kuendelea,android app: i_agree_to_continue,register/consent_screen.dart
 "I agree to provide my personal information to this application, including but not limited to my name, email, phone number, and other required details, for the purpose of creating and managing my account. I understand that my data will be stored securely and used in accordance with the Privacy Policy of this application.","Nzikiriza okuwa ebinkwatako eri enkola eno, omuli naye nga tekikoma ku linnya lyange, email, ennamba y’essimu n’ebintu ebirala ebyetaagisa, n’ekigendererwa eky’okukola n’okuddukanya akawunti yange. Ntegedde nti obubaka obunkwatako bujja kuterekebwa mu ngeri ey’obukuumi era bukozesebwe okusinziira ku Nkola y’eby’ekyama ey’enkola eno.","Ninakubali kutoa taarifa zangu binafsi kwa programu hii, ikiwa ni pamoja na, lakini si tu, jina langu, barua pepe, namba ya simu na maelezo mengine yanayohitajika, kwa madhumuni ya kufungua na kusimamia akaunti yangu. Ninaelewa kwamba taarifa zangu zitahifadhiwa kwa usalama na kutumiwa kulingana na Sera ya Faragha ya programu hii.",android app: consent_text; draft by Claude: please check with a speaker,audio/prompts.dart register/consent_screen.dart
+I checked the client's NIN,,,,backoffice/review_screens.dart
 I confirm that I have read and agree to the terms and conditions.,Nkakasa nti nsomye era nzikiriziganya n’ebiragiro n’obukwakkulizo.,Ninathibitisha kwamba nimesoma na ninakubali vigezo na masharti.,"android app: consent_check; swahili: corrected, draft by Claude, please check",register/consent_screen.dart
 I confirm the information and documents are correct.,Nkakasa nti ebyo bye mpadde n’ebiwandiiko bituufu.,Ninathibitisha kuwa taarifa na hati ni sahihi.,draft by Claude: please check with a speaker,startup/startup_apply_screen.dart
 Identity Verification,Okukakasa Ekikwogerako,Uthibitisho wa Utambulisho,draft by Claude: please check with a speaker,register/register_screen.dart
@@ -289,6 +332,8 @@ Improve on your business income to stand a chance for a higher loan amount.,Yong
 In which village or town is your business?,Bizinensi yo esangibwa ku kyalo ki oba mu kibuga ki?,Biashara yako iko katika kijiji au mji gani?,draft by Claude: please check with a speaker,audio/prompts.dart register/register_screen.dart
 Inactive,Tekola,Haitumiki,draft by Claude: please check with a speaker,startup/models.dart
 Increase your business income and keep good records in Books,Yongera ku ssente bizinensi yo z’eyingiza era okuume bulungi ebiwandiiko mu Bbuku,Ongeza mapato ya biashara yako na uweke kumbukumbu nzuri kwenye Vitabu,draft by Claude: please check with a speaker,client/loans_screens.dart
+Information asked for,,,,backoffice/review_screens.dart
+Information sent,,,,backoffice/review_screens.dart
 Inside your business,Munda mu bizinensi yo,Ndani ya biashara yako,draft by Claude: please check with a speaker,register/register_screen.dart
 Interest,Amagoba,Riba,android app: interest,client/loans_screens.dart client/offer_screen.dart
 Interest total,Amagoba gonna awamu,Jumla ya riba,draft by Claude: please check with a speaker,client/offer_screen.dart
@@ -305,23 +350,29 @@ Last name,Erinnya ery’Enkomerero,Jina la Mwisho,android app: last_name,registe
 Last name is required,Erinnya ly’ekika lyetaagisa,Jina la mwisho linahitajika,draft by Claude: please check with a speaker,register/register_api.dart
 Later,Oluvannyuma,Baadaye,draft by Claude: please check with a speaker,client/books_screen.dart client/client_home.dart
 Loading...,Kikyatikkirwa...,Inapakia...,android app: loading,client/client_home.dart ui/start_screens.dart
-Loan #{id},Loan #{id},Mkopo #{id},draft by Claude: please check with a speaker,client/loans_screens.dart startup/startup_home.dart
-LOAN AMOUNT,OMUWENDO GWA LOAN,KIASI CHA MKOPO,draft by Claude: please check with a speaker,client/loans_screens.dart
+Loan,,,,backoffice/payout_screens.dart backoffice/review_screens.dart
+Loan #{id},Loan #{id},Mkopo #{id},draft by Claude: please check with a speaker,backoffice/payout_screens.dart backoffice/review_screens.dart backoffice/slip_screens.dart client/loans_screens.dart startup/startup_home.dart
+Loan #{id} goes back to the loans waiting to be paid out. Late penalties charged meanwhile are taken off.,,,,backoffice/payout_screens.dart
 Loan Amount,Omuwendo gwa Loan,Kiasi cha Mkopo,draft by Claude: please check with a speaker,client/loans_screens.dart
+LOAN AMOUNT,OMUWENDO GWA LOAN,KIASI CHA MKOPO,draft by Claude: please check with a speaker,client/loans_screens.dart
 Loan application follow-up,Okugoberera okusaba loan,Ufuatiliaji wa ombi la mkopo,draft by Claude: please check with a speaker,staff/models.dart
 Loan application started,Okusaba loan kutandikiddwa,Ombi la mkopo limeanzishwa,draft by Claude: please check with a speaker,staff/models.dart
-Loan balance,Bbalansi ya loan,Salio la mkopo,draft by Claude: please check with a speaker,client/client_home.dart client/profile_tab.dart
+Loan balance,Bbalansi ya loan,Salio la mkopo,draft by Claude: please check with a speaker,backoffice/slip_screens.dart client/client_home.dart client/profile_tab.dart
 Loan Details,Ebikwata ku Loan,Maelezo ya Mkopo,android app: loan_details,client/loans_screens.dart
 Loan Fully Paid,Loan Esasuddwa Yonna,Mkopo Umelipwa Kikamilifu,android app: loan_fully_paid,client/client_home.dart client/loans_screens.dart
 Loan History,Ebyafaayo bya Loan,Historia ya Mikopo,android app: loan_history,client/loans_screens.dart
+Loan limit,,,,backoffice/review_screens.dart
 Loan offer,Loan gye tukuwa,Ofa ya mkopo,draft by Claude: please check with a speaker,client/client_home.dart
 Loan officer,Ofiisa wa loan,Afisa mikopo,draft by Claude: please check with a speaker,staff/staff_home.dart
+Loan officer to follow up,,,,backoffice/review_screens.dart
 Loan period,Ebbanga lya Loan,Muda wa Mkopo,android app: loan_period,client/offer_screen.dart startup/startup_apply_screen.dart
 Loan status,Loan w’etuuse,Hali ya mkopo,draft by Claude: please check with a speaker,client/profile_tab.dart
 Loan status:,Loan w’etuuse:,Hali ya mkopo:,draft by Claude: please check with a speaker,client/loans_screens.dart
 Loan Summary,Loan mu Bufunze,Muhtasari wa Mkopo,draft by Claude: please check with a speaker,client/loans_screens.dart client/profile_tab.dart
-Loans,Loan,Mikopo,android app: loans,client/client_home.dart
+Loan {amount} less the {fee} fee,,,,backoffice/payout_screens.dart
+Loans,Loan,Mikopo,android app: loans,backoffice/payout_screens.dart client/client_home.dart
 LOANS,Loan,Mikopo,android app: loans,startup/startup_home.dart
+Loans to review,,,,backoffice/backoffice_home.dart backoffice/review_screens.dart
 Local Purchase Order (LPO),Local Purchase Order (LPO),Hati ya Ununuzi (LPO),draft by Claude: please check with a speaker,startup/models.dart
 Location / village,Ekifo / ekyalo,Mahali / kijiji,draft by Claude: please check with a speaker,client/profile_screen.dart client/profile_tab.dart
 Log a trip,Wandiika olugendo,Rekodi safari,draft by Claude: please check with a speaker,staff/staff_home.dart staff/trip_form_screen.dart
@@ -331,10 +382,13 @@ Log In,Yingira,Ingia,draft by Claude: please check with a speaker,register/regis
 Log out,Fuluma,Toka,android app: logout,ui/account_actions.dart
 Log out?,Oyagala kufuluma?,Unataka kutoka?,android app: logout_confirm_title,ui/account_actions.dart
 Login to your Account,Yingira mu akawunti yo,Ingia kwenye Akaunti yako,"android app: login; luganda: corrected, draft by Claude, please check",ui/login_screen.dart
+"Look at the slip. Approve the amount it shows, or reject it with a reason.","Tunuulira risiiti. Kkiriza omuwendo gw’eraga, oba gigaane ng’owa ensonga.","Angalia risiti. Idhinisha kiasi kinachoonyeshwa, au ikatae ukitoa sababu.",draft by Claude: please check with a speaker,audio/prompts.dart
 LPO financing,Loan ya LPO,Ufadhili wa LPO,draft by Claude: please check with a speaker,startup/models.dart
 Make plan,Kola enteekateeka,Tengeneza mpango,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart staff/plan_screen.dart
 Meeting with an ESO,Okusisinkana ESO,Mkutano na ESO,draft by Claude: please check with a speaker,staff/models.dart
+Message to the client (optional),,,,backoffice/review_screens.dart
 Met the client or startup,Nasisinkanye kasitoma oba bizinensi ento,Nilikutana na mteja au biashara changa,draft by Claude: please check with a speaker,staff/models.dart
+Method,,,,backoffice/slip_screens.dart
 Mobile Money,Mobile Money,Pesa ya Simu,android app: mobile_money,client/models.dart
 Money in,Ssente eziyingira,Pesa zilizoingia,android app: money_in,client/books_screen.dart
 Money out,Ssente ezifuluma,Pesa zilizotoka,"android app: money_out; luganda: corrected, draft by Claude, please check",client/books_screen.dart
@@ -342,6 +396,8 @@ Month,Omwezi,Mwezi,android app: reports_month,client/books_screen.dart
 Monthly Installment,Okusasula kwa Buli Mwezi,Malipo ya Kila Mwezi,android app: monthly_installment,client/loans_screens.dart
 More information,Ebisingawo,Maelezo Zaidi,"android app: more_info; luganda: corrected, draft by Claude, please check",register/register_screen.dart
 More information requested,Waliwo ebirala ebyetaagisa,Maelezo zaidi yameombwa,draft by Claude: please check with a speaker,client/models.dart
+Move back,,,,backoffice/payout_screens.dart
+Move this loan back?,,,,backoffice/payout_screens.dart
 My clients,Bakasitoma bange,Wateja wangu,draft by Claude: please check with a speaker,staff/my_clients_screen.dart staff/staff_home.dart
 My details,Ebinkwatako,Maelezo yangu,draft by Claude: please check with a speaker,client/profile_screen.dart startup/startup_contact_screen.dart startup/startup_home.dart
 My loan,Loan Yange,Mkopo Wangu,"android app: your_loan_limit; luganda and swahili: corrected, draft by Claude, please check",client/client_home.dart client/loans_screens.dart
@@ -365,8 +421,10 @@ Next of kin name is required,Erinnya ly’omuntu wo ow’okumpi lyetaagisa,Jina 
 Next of kin phone is required,Essimu y’omuntu wo ow’okumpi yeetaagisa,Simu ya ndugu wa karibu inahitajika,draft by Claude: please check with a speaker,register/register_api.dart
 Next Payment,Okusasula Okuddako,Malipo Yanayofuata,android app: next_payment,client/loans_screens.dart
 Next week,Wiiki eddako,Wiki inayofuata,draft by Claude: please check with a speaker,staff/plan_screen.dart
+No,,,,backoffice/payout_screens.dart
 No active loan,Tolina loan kati,Huna mkopo kwa sasa,draft by Claude: please check with a speaker,client/client_home.dart client/loans_screens.dart
 No activity chosen,Tewali mulimu gulondeddwa,Hakuna shughuli iliyochaguliwa,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
+No approved loans or top-ups are waiting to be paid out.,,,,backoffice/payout_screens.dart
 No clients are assigned to you yet.,Tewali bakasitoma bakuweereddwa.,Bado hujakabidhiwa wateja.,draft by Claude: please check with a speaker,staff/my_clients_screen.dart
 No clients match.,Tewali bakasitoma bafaanana.,Hakuna wateja wanaolingana.,draft by Claude: please check with a speaker,staff/my_clients_screen.dart
 No connection to the server. Check your internet and try again.,Tewali kuyungibwa ku server. Kebera yintaneeti yo oddemu ogezeeko.,Hakuna muunganisho na seva. Angalia intaneti yako na ujaribu tena.,draft by Claude: please check with a speaker,api/api_client.dart
@@ -374,27 +432,34 @@ No current loan,Tewali loan kati,Hakuna mkopo kwa sasa,draft by Claude: please c
 No district matches.,Tewali disitulikiti efaanana.,Hakuna wilaya inayolingana.,draft by Claude: please check with a speaker,ui/district_field.dart
 No loan,Tewali loan,Hakuna mkopo,draft by Claude: please check with a speaker,staff/models.dart
 No Loan History Found,Tewali byafaayo bya loan bizuuliddwa,Hakuna historia ya mkopo,android app: no_loan_history_found,client/loans_screens.dart
+No loan requests are waiting for review.,,,,backoffice/review_screens.dart
 No loans are open for applications right now. Please try again later.,Tewali loan ziggule kusabibwa kati. Ddamu ogezeeko oluvannyuma.,Hakuna mikopo iliyo wazi kwa maombi kwa sasa. Tafadhali jaribu tena baadaye.,draft by Claude: please check with a speaker,client/apply_screen.dart
 No loans yet.,Tewannabaawo loan.,Hakuna mikopo bado.,draft by Claude: please check with a speaker,startup/startup_home.dart
 No matching clients or startups.,Tewali bakasitoma oba bizinensi ento ezifaanana.,Hakuna wateja au biashara changa zinazolingana.,draft by Claude: please check with a speaker,staff/subject_picker.dart
+No NIN on file,,,,backoffice/review_screens.dart
+No payments are waiting for review.,,,,backoffice/slip_screens.dart
 No place,Tewali kifo,Hakuna mahali,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 "No plan for this week yet. Tap ""Make plan"" to add the places and people you will visit.","Tewannabaawo nteekateeka ya wiiki eno. Nyiga ku ""Kola enteekateeka"" okwongerako ebifo n’abantu b’onookyalira.","Hakuna mpango wa wiki hii bado. Gusa ""Tengeneza mpango"" ili kuongeza mahali na watu utakaowatembelea.",draft by Claude: please check with a speaker,staff/plan_screen.dart
 No plan was made for this week.,Tewali nteekateeka yakolebwa ya wiiki eno.,Hakuna mpango uliotengenezwa kwa wiki hii.,draft by Claude: please check with a speaker,staff/plan_screen.dart
+No slip was attached.,,,,backoffice/slip_screens.dart
 "No startups yet. Register the businesses you support, and our team will review them.","Tewannabaawo bizinensi nto. Wandiisa bizinensi z’oyamba, abakozi baffe bajja kuzeekenneenya.","Hakuna biashara changa bado. Sajili biashara unazosaidia, na timu yetu itazikagua.",draft by Claude: please check with a speaker,eso/eso_home.dart
 No trips saved this month.,Tewali ŋŋendo ziterekeddwa omwezi guno.,Hakuna safari zilizohifadhiwa mwezi huu.,draft by Claude: please check with a speaker,staff/trips_screen.dart
+Nobody recorded sending the money for these loans. Tap one to answer.,Tewali yawandiika nti ssente za loan zino zaaweerezeddwa. Nyiga ku emu okuddamu.,Hakuna aliyerekodi kutuma pesa za mikopo hii. Gusa mmoja ili kujibu.,draft by Claude: please check with a speaker,audio/prompts.dart
 None yet.,Tewannabaawo.,Hakuna bado.,draft by Claude: please check with a speaker,client/credit_screen.dart
 Not accepted,Tekukkiriziddwa,Haijakubaliwa,draft by Claude: please check with a speaker,startup/startup_home.dart
 Not approved,Tekkiriziddwa,Haijaidhinishwa,draft by Claude: please check with a speaker,client/models.dart startup/models.dart
 Not on the server yet.,Terunnatuuka ku server.,Bado haiko kwenye seva.,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Not on the server yet: {reason},Terunnatuuka ku server: {reason},Bado haiko kwenye seva: {reason},draft by Claude: please check with a speaker,staff/trip_form_screen.dart
+Not set,,,,backoffice/review_screens.dart
 NOTES,EBIRALA,MAELEZO,draft by Claude: please check with a speaker,staff/plan_screen.dart
-Notes (optional),Ebirala (si kya buwaze),Maelezo (si lazima),draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
+Notes (optional),Ebirala (si kya buwaze),Maelezo (si lazima),draft by Claude: please check with a speaker,backoffice/payout_screens.dart staff/plan_edit_screen.dart
 Notes for the week (optional),Ebirala ebikwata ku wiiki (si kya buwaze),Maelezo ya wiki (si lazima),draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 Notes on the outcome (optional),Ebikwata ku byavaamu (si kya buwaze),Maelezo ya matokeo (si lazima),draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Nothing planned for today. You can still log the trip.,Tewali kitegekeddwa leero. Osobola okuwandiika olugendo.,Hakuna kilichopangwa leo. Bado unaweza kurekodi safari.,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Nothing recorded in this period.,Tewali kyawandiikibwa mu bbanga lino.,Hakuna kilichorekodiwa katika kipindi hiki.,draft by Claude: please check with a speaker,client/books_screen.dart
 Nothing recorded yet.,Tewali kyawandiikiddwa.,Hakuna kilichorekodiwa bado.,draft by Claude: please check with a speaker,client/books_screen.dart
 "Nothing to record was found. Try e.g. ""sold 3 bags of sugar for 15000"".","Tetuzudde kya kuwandiika. Gezaako, okugeza, ""natunze ensawo 3 eza ssukaali ku 15000"".","Hakuna cha kurekodi kilichopatikana. Jaribu k.m. ""niliuza mifuko 3 ya sukari kwa 15000"".",draft by Claude: please check with a speaker,client/books_screen.dart
+Nothing waiting,,,,backoffice/backoffice_home.dart
 "Nothing was heard. Try again, or type it.","Tetuwulidde kintu. Ddamu ogezeeko, oba kiwandiike.","Hakuna kilichosikika. Jaribu tena, au andika.",draft by Claude: please check with a speaker,client/books_screen.dart
 "Nothing was heard. {language} speech may not be available on this phone: try English, or type it.","Tetuwulidde kintu. Essimu eno eyinza obutategeera {language}: gezaako Olungereza, oba kiwandiike.","Hakuna kilichosikika. Huenda simu hii haitambui matamshi ya {language}: jaribu Kiingereza, au andika.",draft by Claude: please check with a speaker,client/books_screen.dart
 Nsimbi field work,Emirimu gya Nsimbi egy’ebweru wa ofiisi,Kazi za uwanjani za Nsimbi,draft by Claude: please check with a speaker,staff/staff_home.dart
@@ -411,10 +476,13 @@ Offer ready,Loan etegese okukkirizibwa,Ofa iko tayari,draft by Claude: please ch
 Offer waiting for your answer,Loan erindiridde okuddamu kwo,Ofa inasubiri jibu lako,draft by Claude: please check with a speaker,client/models.dart
 Office Address:,Endagiriro y’Ofiisi:,Anwani ya Ofisi:,android app: office_address,client/help_tab.dart
 Office asked for more information,Ofiisi yasabye ebisingawo,Ofisi iliomba maelezo zaidi,draft by Claude: please check with a speaker,staff/models.dart
+Office work,,,,staff/staff_home.dart
 "ON THIS PHONE, NOT YET SAVED","EZIRI KU SSIMU ENO, EZITANNATEREKEBWA","KWENYE SIMU HII, BADO HAZIJAHIFADHIWA",draft by Claude: please check with a speaker,staff/trips_screen.dart
 Optional.,Si kya buwaze.,Si lazima.,draft by Claude: please check with a speaker,startup/models.dart
 Optional: certificate of incorporation or business name registration.,Si kya buwaze: satifikeeti y’okutandikawo kkampuni oba ey’okuwandiisa erinnya lya bizinensi.,Si lazima: cheti cha kuanzishwa kwa kampuni au cha usajili wa jina la biashara.,draft by Claude: please check with a speaker,startup/models.dart
 "Optional: client or startup, purpose, outcome","Si kya buwaze: kasitoma oba bizinensi ento, ekigendererwa, ebyavaamu","Si lazima: mteja au biashara changa, kusudi, matokeo",draft by Claude: please check with a speaker,staff/trip_form_screen.dart
+Or reject,,,,backoffice/slip_screens.dart
+Organisation,,,,backoffice/widgets.dart
 Other,Ekirala,Nyingine,draft by Claude: please check with a speaker,client/models.dart staff/models.dart
 Our team will review it. The founder can sign in once it is approved.,Abakozi baffe bajja kugyekenneenya. Omutandisi asobola okuyingira ng’emaze okukkirizibwa.,Timu yetu itaikagua. Mwanzilishi anaweza kuingia ikishaidhinishwa.,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 Outcome,Ebyavaamu,Matokeo,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
@@ -435,9 +503,16 @@ Passwords do not match,Password tezifaanagana,Manenosiri hayafanani,draft by Cla
 Past week,Wiiki eyayita,Wiki iliyopita,draft by Claude: please check with a speaker,staff/plan_screen.dart
 Pay loan,Sasula loan,Lipa mkopo,draft by Claude: please check with a speaker,client/pay_screen.dart startup/startup_home.dart
 Pay Now,Sasula Kati,Lipa Sasa,android app: pay_now,client/client_home.dart client/loans_screens.dart
+Pay out loan #{id},,,,backoffice/payout_screens.dart
+Pay out loans,,,,backoffice/backoffice_home.dart backoffice/payout_screens.dart
+Pay out top-up #{id},,,,backoffice/payout_screens.dart
+Pay to,,,,backoffice/payout_screens.dart
+Payment for loan #{id},,,,backoffice/slip_screens.dart
 Payment sent for review,Okusasula kusindikiddwa kukeberebwe,Malipo yametumwa kukaguliwa,draft by Claude: please check with a speaker,client/pay_screen.dart
 Payment slip,Lisiiti y’okusasula,Stakabadhi ya malipo,draft by Claude: please check with a speaker,client/pay_screen.dart
+Payment slips,,,,backoffice/backoffice_home.dart backoffice/slip_screens.dart
 PAYMENTS,OKUSASULA,MALIPO,draft by Claude: please check with a speaker,startup/startup_home.dart
+Payouts to check,,,,backoffice/backoffice_home.dart backoffice/payout_screens.dart
 PDF statements can be uploaded on the Nsimbi website.,Sitaatimenti eza PDF osobola okuziteeka ku mukutu gwa Nsimbi ogwa yintaneeti.,Taarifa za PDF zinaweza kupakiwa kwenye tovuti ya Nsimbi.,draft by Claude: please check with a speaker,client/credit_screen.dart
 Pending,Erindiridde,Inasubiri,draft by Claude: please check with a speaker,client/loans_screens.dart
 Pending approval,Erindiridde okukkirizibwa,Inasubiri idhini,draft by Claude: please check with a speaker,client/loans_screens.dart
@@ -445,7 +520,7 @@ Pending sync,Erindiridde okusindikibwa,Inasubiri kutumwa,draft by Claude: please
 Period,Ebbanga,Muda,android app: period,client/loans_screens.dart
 Personal and business information,Amawulire ag’obuntu n’ag’obusuubuzi,Taarifa za Kibinafsi na Biashara,android app: personal_and_business_information,register/consent_screen.dart
 Personal Information,Amawulire Go Ag’obuntu,Taarifa Binafsi,android app: personal_information,client/profile_tab.dart register/register_screen.dart
-Phone,Essimu,Simu,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
+Phone,Essimu,Simu,draft by Claude: please check with a speaker,backoffice/payout_screens.dart backoffice/slip_screens.dart eso/add_startup_screen.dart
 Phone number,Ennamba y’Essimu,Namba ya Simu,android app: phone_number,client/profile_screen.dart client/profile_tab.dart register/register_screen.dart startup/startup_contact_screen.dart
 Phone number is required,Ennamba y’essimu yeetaagisa,Namba ya simu inahitajika,draft by Claude: please check with a speaker,register/register_api.dart
 Photo added: {name},Ekifaananyi kiteekeddwako: {name},Picha imeongezwa: {name},draft by Claude: please check with a speaker,client/photo_field.dart
@@ -475,7 +550,7 @@ Press back again to exit,Nyiga emabega nate okufuluma,Bonyeza nyuma tena ili kut
 Previous month,Omwezi oguyise,Mwezi uliopita,draft by Claude: please check with a speaker,staff/trips_screen.dart
 Previous week,Wiiki eyasooka,Wiki iliyotangulia,draft by Claude: please check with a speaker,staff/plan_screen.dart
 Principal Amount,Ssente Ezakopeddwa,Kiasi Kikuu,android app: principal_amount,client/loans_screens.dart
-Processing fee,Ssente z’okukola ku loan,Ada ya uchakataji,draft by Claude: please check with a speaker,client/offer_screen.dart
+Processing fee,Ssente z’okukola ku loan,Ada ya uchakataji,draft by Claude: please check with a speaker,backoffice/payout_screens.dart client/offer_screen.dart
 Processing fee {amount},Ssente z’okukola ku loan {amount},Ada ya uchakataji {amount},draft by Claude: please check with a speaker,client/apply_screen.dart
 Profile,Profayiro,Profaili,android app: profile,client/client_home.dart client/profile_tab.dart
 Profit,Amagoba agafuniddwa,Faida,draft by Claude: please check with a speaker,client/books_screen.dart
@@ -485,16 +560,26 @@ Quantity (optional),Obungi (si kya buwaze),Idadi (si lazima),draft by Claude: pl
 Quick Actions,Ebikolebwa Amangu,Vitendo Haraka,android app: quick_actions,client/client_home.dart
 Quick and secure loan processing,Okukola ku loan amangu era mu bukuumi,Usindikaji wa Mkopo Haraka na Salama,android app: quick_and_secure_loan_processing,ui/start_screens.dart
 RAISE YOUR SCORE,YONGERA KU SCORE YO,ONGEZA ALAMA YAKO,draft by Claude: please check with a speaker,client/credit_screen.dart
-Reason for the loan,Ensonga lwaki weetaaga loan,Sababu ya mkopo,draft by Claude: please check with a speaker,client/apply_screen.dart startup/startup_apply_screen.dart
+Reason (the client will see it),,,,backoffice/review_screens.dart backoffice/slip_screens.dart
+Reason for the loan,Ensonga lwaki weetaaga loan,Sababu ya mkopo,draft by Claude: please check with a speaker,backoffice/review_screens.dart client/apply_screen.dart startup/startup_apply_screen.dart
 RECENT ENTRIES,EBIWANDIIKO EBYAKAKOLEBWA,MAINGIZO YA KARIBUNI,draft by Claude: please check with a speaker,client/books_screen.dart
+Record payout,,,,backoffice/payout_screens.dart
 Record sales & expenses by voice,Wandiika by’otunda n’ensaasaanya ng’oyogera,Rekodi mauzo na matumizi kwa sauti,draft by Claude: please check with a speaker,client/client_home.dart
+Record this payout?,,,,backoffice/payout_screens.dart
 Recruiting new clients,Okufuna bakasitoma abapya,Kutafuta wateja wapya,draft by Claude: please check with a speaker,staff/models.dart
+Reference,,,,backoffice/slip_screens.dart
+Reference {ref},,,,backoffice/slip_screens.dart
 "Refresh the home screen before trying again: if it shows your application being reviewed, it was received.","Sooka ozze obuggya olupapula lw’Awaka nga tonnaddamu: bwe lulaga nti okusaba kwo kwekenneenyezebwa, kwatuuka.","Onyesha upya ukurasa wa Nyumbani kabla ya kujaribu tena: ukionyesha kwamba ombi lako linakaguliwa, lilipokelewa.",draft by Claude: please check with a speaker,client/apply_screen.dart
 Register a startup,Wandiisa bizinensi ento,Sajili biashara changa,draft by Claude: please check with a speaker,eso/add_startup_screen.dart eso/eso_home.dart
 Register startup,Wandiisa bizinensi ento,Sajili biashara changa,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 Registered {date},Yawandiisibwa {date},Ilisajiliwa {date},draft by Claude: please check with a speaker,eso/eso_home.dart
 Registration number (optional),Ennamba y’okuwandiisibwa (si kya buwaze),Namba ya usajili (si lazima),draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 Registration Successful,Okwewandiisa Kuwedde Bulungi,Usajili Umefanikiwa,draft by Claude: please check with a speaker,register/register_screen.dart
+Reject,,,,backoffice/review_screens.dart backoffice/slip_screens.dart
+Reject loan,,,,backoffice/review_screens.dart
+Reject payment,,,,backoffice/slip_screens.dart
+Reject this loan?,,,,backoffice/review_screens.dart
+Reject this payment?,,,,backoffice/slip_screens.dart
 Relationship,Oluganda lwammwe,Uhusiano,draft by Claude: please check with a speaker,client/profile_tab.dart register/register_screen.dart
 Relationship is required,Oluganda lwammwe lwetaagisa,Uhusiano unahitajika,draft by Claude: please check with a speaker,register/register_api.dart
 "Relationship, e.g. sister","Oluganda, e.g. muganda wange","Uhusiano, k.m. dada",draft by Claude: please check with a speaker,client/profile_screen.dart
@@ -511,6 +596,7 @@ Repayment History,Ebyafaayo by’Okusasula,Historia ya Malipo,android app: repay
 Repayment Progress,Enkulaakulana y’Okusasula,Maendeleo ya Malipo,android app: repayment_progress,client/loans_screens.dart
 Repayments,Okusasula,Malipo,draft by Claude: please check with a speaker,client/offer_screen.dart
 Reports,Lipoota,Ripoti,android app: reports,client/books_screen.dart
+"Reports, settings and everything else are on the Nsimbi website.",,,,backoffice/backoffice_home.dart
 Retry,Ddamu ogezeeko,Jaribu tena,android app: voice_retry,client/apply_screen.dart client/books_screen.dart client/client_home.dart client/credit_screen.dart client/loans_screens.dart client/profile_tab.dart eso/eso_home.dart register/register_screen.dart staff/my_clients_screen.dart staff/plan_screen.dart staff/trips_screen.dart startup/startup_home.dart
 Sale,Kutunda,Mauzo,android app: sale,client/models.dart
 Sales (money in),Ebitundiddwa (ssente eziyingira),Mauzo (pesa zilizoingia),draft by Claude: please check with a speaker,client/books_screen.dart
@@ -522,19 +608,27 @@ Saved,Kiterekeddwa,Imehifadhiwa,"android app: entry_saved_title; luganda: correc
 Saved on the server. Trips still on this phone are not counted.,Ziterekeddwa ku server. Eŋŋendo ezikyali ku ssimu eno tezibaliddwa.,Zimehifadhiwa kwenye seva. Safari ambazo bado ziko kwenye simu hii hazijahesabiwa.,draft by Claude: please check with a speaker,staff/trips_screen.dart
 Saved on this phone,Luterekeddwa ku ssimu eno,Imehifadhiwa kwenye simu hii,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Say briefly what the business does.,Nnyonnyola mu bufunze bizinensi ky’ekola.,Eleza kwa ufupi biashara inafanya nini.,draft by Claude: please check with a speaker,startup/models.dart
+Say how you know the money was not sent.,,,,backoffice/payout_screens.dart
+Say what information is needed.,,,,backoffice/review_screens.dart
 "Say what you sold, bought or spent","Yogera by’otunze, by’oguze oba by’osaasaanyizza","Sema ulichouza, ulichonunua au ulichotumia",draft by Claude: please check with a speaker,client/books_screen.dart
+"Say whether the money was sent. If it was, enter the date and how it was sent.","Gamba oba ssente zaaweerezeddwa. Bwe kiba bwe kityo, wandiika olunaku n’engeri gye zaaweerezeddwamu.","Sema kama pesa zilitumwa. Kama zilitumwa, weka tarehe na jinsi zilivyotumwa.",draft by Claude: please check with a speaker,audio/prompts.dart
 Search districts,Noonya disitulikiti,Tafuta wilaya,draft by Claude: please check with a speaker,ui/district_field.dart
 Search your clients and startups,Noonya mu bakasitoma bo ne bizinensi ento,Tafuta wateja wako na biashara changa,draft by Claude: please check with a speaker,staff/subject_picker.dart
 Sector / what you sell,Ekika kya bizinensi / bye mutunda,Sekta / mnachouza,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 See all your past payments,Laba byonna bye wasasula emabega,Tazama malipo yako yote ya awali,draft by Claude: please check with a speaker,client/client_home.dart
 Select your language,Londa olulimi lwo,Chagua Lugha Yako,android app: select_your_language,ui/login_screen.dart
 Selfie (face only),Ekifaananyi kyo (obwenyi bwokka),Picha yako (uso pekee),"android app: profile_image; luganda and swahili: corrected, draft by Claude, please check",register/register_screen.dart
+Send,,,,backoffice/payout_screens.dart
 Send application,Sindika okusaba,Tuma ombi,draft by Claude: please check with a speaker,client/apply_screen.dart startup/startup_apply_screen.dart
 Send now,Sindika kati,Tuma sasa,draft by Claude: please check with a speaker,staff/staff_home.dart staff/trips_screen.dart
+Send offer,,,,backoffice/review_screens.dart
 Send payment for review,Sindika okusasula kukeberebwe,Tuma malipo yakaguliwe,draft by Claude: please check with a speaker,client/pay_screen.dart
+Send this offer?,,,,backoffice/review_screens.dart
+Sent,,,,backoffice/slip_screens.dart
 Sent to you,Ezikusindikibwa,Utakazotumiwa,draft by Claude: please check with a speaker,client/offer_screen.dart
 Show more,Laga ebirala,Onyesha zaidi,draft by Claude: please check with a speaker,client/books_screen.dart staff/my_clients_screen.dart staff/trips_screen.dart
 Show password,Laga password,Onyesha nenosiri,draft by Claude: please check with a speaker,eso/add_startup_screen.dart register/register_screen.dart ui/change_password_screen.dart ui/login_screen.dart
+Show the slip,,,,backoffice/slip_screens.dart
 Sign in,Yingira,Ingia,draft by Claude: please check with a speaker,ui/login_screen.dart
 "Sign in with your email, phone number or username, and your password. If you have no account, tap Sign Up.","Yingira n’email yo, ennamba y’essimu oba erinnya ly’okukozesa, ne password yo. Bw’oba tolina akawunti, nyiga ku Wewandiise.","Ingia kwa barua pepe, namba ya simu au jina la mtumiaji, na nenosiri lako. Kama huna akaunti, gusa Jisajili.",draft by Claude: please check with a speaker,audio/prompts.dart
 Sign Up,Wewandiise,Jisajili,android app: register_now,ui/login_screen.dart
@@ -546,10 +640,11 @@ Speak to record,Yogera owandiike,Zungumza kurekodi,android app: speak_to_record,
 Special hire,Special hire,Gari la kukodi,draft by Claude: please check with a speaker,staff/models.dart
 Speech could not be started. Please type it.,Okuwuliriza eddoboozi tekutandise. Kiwandiike.,Kusikiliza sauti hakukuanza. Tafadhali andika.,draft by Claude: please check with a speaker,client/books_screen.dart
 Spent on travel,Ezisaasaanyiziddwa ku ntambula,Zilizotumika kwa usafiri,draft by Claude: please check with a speaker,staff/trips_screen.dart
+Staff member,,,,backoffice/widgets.dart
 "Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.","Abakozi baffe bajja kwekenneenya okusaba kwo bakuweereze loan gye bakuwa, n’omuwendo gwennyini, amagoba n’engeri y’okusasula. Osobola okugikkiriza oba okugigaana.","Wafanyakazi wetu watakagua ombi lako na kukutumia ofa yenye kiasi kamili, riba na malipo. Unaweza kuikubali au kuikataa.",draft by Claude: please check with a speaker,client/apply_screen.dart
 Stand in front of your business. Show the business name if it is on or above the door.,Yimirira mu maaso ga bizinensi yo. Laga erinnya lya bizinensi bwe liba ku luggi oba waggulu waalwo.,Simama mbele ya biashara yako. Onyesha jina la biashara kama liko kwenye mlango au juu yake.,draft by Claude: please check with a speaker,register/register_screen.dart
 Standard loan,Loan eya bulijjo,Mkopo wa kawaida,draft by Claude: please check with a speaker,startup/models.dart
-Startup,Bizinensi ento,Biashara changa,draft by Claude: please check with a speaker,staff/models.dart staff/trips_screen.dart startup/startup_contact_screen.dart
+Startup,Bizinensi ento,Biashara changa,draft by Claude: please check with a speaker,backoffice/widgets.dart staff/models.dart staff/trips_screen.dart startup/startup_contact_screen.dart
 Startup registered,Bizinensi ento ewandiisiddwa,Biashara changa imesajiliwa,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 Startup visit,Okukyalira bizinensi ento,Kutembelea biashara changa,draft by Claude: please check with a speaker,staff/models.dart
 Step {n} of 3,Omutendera {n} ku 3,Hatua {n} ya 3,draft by Claude: please check with a speaker,register/register_screen.dart
@@ -583,8 +678,11 @@ That is more than your balance of {amount}.,Ezo zisinga bbalansi yo eya {amount}
 The amount must be at most {amount}.,Omuwendo tegulina kusukka {amount}.,Kiasi kisizidi {amount}.,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 THE BUSINESS,BIZINENSI,BIASHARA,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
 "The camera could not be opened. Allow camera access for Nsimbi Impact in your phone settings, or choose a photo instead.","Kkamera tegguse. Kkiriza Nsimbi Impact okukozesa kkamera mu settings z’essimu yo, oba londa ekifaananyi.","Kamera haikuweza kufunguliwa. Ruhusu Nsimbi Impact kutumia kamera kwenye mipangilio ya simu yako, au chagua picha badala yake.",draft by Claude: please check with a speaker,client/photo_field.dart
+The client and the loan officer will be told what is needed.,,,,backoffice/review_screens.dart
+The client will be told the reason.,,,,backoffice/review_screens.dart backoffice/slip_screens.dart
 The day must be in this week.,Olunaku lulina okuba mu wiiki eno.,Siku lazima iwe ndani ya wiki hii.,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 The loan amount must be at least {amount}.,Loan terina kukka wansi wa {amount}.,Kiasi cha mkopo lazima kiwe angalau {amount}.,draft by Claude: please check with a speaker,startup/models.dart
+The money for loan #{id} was sent on {date}.,,,,backoffice/payout_screens.dart
 The new password is too long (at most {count} characters).,Password empya mpanvu nnyo (tesukka nnukuta {count}).,Nenosiri jipya ni refu mno (lisizidi herufi {count}).,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 The new password must be different from the current one.,Password empya erina okuba ey’enjawulo ku gy’olina kati.,Nenosiri jipya lazima liwe tofauti na la sasa.,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 The new password needs at least {count} characters.,Password empya yeetaaga ennukuta ezitakka wansi wa {count}.,Nenosiri jipya linahitaji angalau herufi {count}.,draft by Claude: please check with a speaker,ui/change_password_screen.dart
@@ -604,11 +702,16 @@ The trip time cannot be in the future.,Essaawa y’olugendo tesobola kuba ya mu 
 The two new passwords are not the same.,Password empya zombi tezifaanagana.,Manenosiri mapya mawili hayafanani.,draft by Claude: please check with a speaker,ui/change_password_screen.dart
 The two passwords are not the same.,Password zombi tezifaanagana.,Manenosiri mawili hayafanani.,draft by Claude: please check with a speaker,startup/models.dart
 "These are the details of your loan: the amount, what you have paid and what is left to pay.","Bino bye bikwata ku loan yo: ssente ze wewola, z’osasudde, n’ezisigaddeyo okusasula.","Haya ni maelezo ya mkopo wako: kiasi, ulicholipa na kilichobaki kulipwa.",draft by Claude: please check with a speaker,audio/prompts.dart
+These are the loans and payments waiting for you. Tap a box to open it.,Zino ze loan n’ensasula ezikulindiridde. Nyiga ku kasanduku okukiggulawo.,Hii ni mikopo na malipo yanayokusubiri. Gusa kisanduku ili kukifungua.,draft by Claude: please check with a speaker,audio/prompts.dart
 These are the startups you support. Tap Register a startup to add one.,Zino ze bizinensi ento z’oyamba. Nyiga ku Wandiisa bizinensi ento okwongerako endala.,Hizi ni biashara changa unazosaidia. Gusa Sajili biashara changa ili kuongeza nyingine.,draft by Claude: please check with a speaker,audio/prompts.dart
 These are the trips you logged and the money you spent this month.,Zino ze ŋŋendo ze wawandiika ne ssente ze wasaasaanya omwezi guno.,Hizi ni safari ulizorekodi na pesa ulizotumia mwezi huu.,draft by Claude: please check with a speaker,audio/prompts.dart
 These are your clients. Those who are late to pay come first.,Bano be bakasitoma bo. Abaluddewo okusasula be basooka.,Hawa ni wateja wako. Waliochelewa kulipa wako mwanzo.,draft by Claude: please check with a speaker,audio/prompts.dart
 These are your details. Tap Edit to change your contacts or your next of kin.,Bino bye bikukwatako. Nyiga ku Kyusa okukyusa ennamba zo oba omuntu wo ow’okumpi.,Haya ni maelezo yako. Gusa Hariri ili kubadilisha mawasiliano yako au ya ndugu yako wa karibu.,draft by Claude: please check with a speaker,audio/prompts.dart
 These are your loans. Tap a loan to see its details.,Zino ze loan zo. Nyiga ku loan okulaba ebigikwatako.,Hii ni mikopo yako. Gusa mkopo kuona maelezo yake.,draft by Claude: please check with a speaker,audio/prompts.dart
+These loan requests are waiting for your decision. Tap one to see it.,Okusaba kwa loan kuno kulindiridde ky’osalawo. Nyiga ku kumu okukulaba.,Maombi haya ya mikopo yanasubiri uamuzi wako. Gusa moja ili kuliona.,draft by Claude: please check with a speaker,audio/prompts.dart
+These loans and top-ups are approved. Tap one when you have sent the money.,Loan ne top-up zino zikkiriziddwa. Nyiga ku emu ng’omaze okuweereza ssente.,Mikopo na nyongeza hizi zimeidhinishwa. Gusa mmoja ukishatuma pesa.,draft by Claude: please check with a speaker,audio/prompts.dart
+"These loans are being repaid, but nobody recorded sending the money. Record when it was sent, or move the loan back to be paid out.",,,,backoffice/payout_screens.dart
+These payments are waiting for review. Tap one to see the slip.,Ensasula zino zirindiridde okukeberwa. Nyiga ku emu okulaba risiiti.,Malipo haya yanasubiri kukaguliwa. Gusa moja ili kuona risiti.,draft by Claude: please check with a speaker,audio/prompts.dart
 "They are on this phone, not yet on the server.","Ziri ku ssimu eno, tezinnatuuka ku server.","Ziko kwenye simu hii, bado haziko kwenye seva.",draft by Claude: please check with a speaker,staff/staff_home.dart
 They were not available,Tebaabaddewo,Hawakupatikana,draft by Claude: please check with a speaker,staff/models.dart
 This account cannot use this feature.,Akawunti eno tesobola kukozesa kino.,Akaunti hii haiwezi kutumia kipengele hiki.,draft by Claude: please check with a speaker,api/api_client.dart
@@ -617,10 +720,13 @@ This account type cannot use the app. Please contact the Nsimbi office.,Ekika ky
 This is your credit score. Upload documents and pay on time to improve it.,Buno bwe bubonero bwo obwa loan. Teekako ebiwandiiko era osasule mu budde okubwongera.,Hii ni alama yako ya mkopo. Pakia hati na ulipe kwa wakati ili kuiboresha.,draft by Claude: please check with a speaker,audio/prompts.dart
 "This is your loan offer. Check the amount, the fees and what you will pay back. Then accept it or decline it.","Eno ye loan gye tukuwa. Kebera ssente, ebisale, ne ssente z’ojja okusasula. Oluvannyuma gikkirize oba gigaane.","Hii ni ofa yako ya mkopo. Angalia kiasi cha mkopo, ada, na jumla utakayorudisha. Kisha kubali au kataa ofa.",draft by Claude: please check with a speaker,audio/prompts.dart
 This is your plan for the week: where you will go and who you will see.,Eno ye nteekateeka yo eya wiiki: gy’onoogenda n’abantu b’onoolaba.,Huu ni mpango wako wa wiki: utakakoenda na utakaoonana nao.,draft by Claude: please check with a speaker,audio/prompts.dart
+This loan has no offer step: once approved it waits for the accountant to pay it out.,,,,backoffice/review_screens.dart
+"This loan has repayments, so it cannot be moved back.",,,,backoffice/payout_screens.dart
 This month,Omwezi Guno,Mwezi Huu,android app: books_this_month,client/books_screen.dart
 "This phone could not read aloud. Open the phone's settings, search for Text-to-speech and install a voice.","Essimu eno tesobodde kusoma mu ddoboozi. Ggulawo settings z’essimu, noonya Text-to-speech oteekeko eddoboozi.","Simu hii haikuweza kusoma kwa sauti. Fungua mipangilio ya simu, tafuta Text-to-speech na usakinishe sauti.","swahili: draft by Claude, please check",audio/speaker_button.dart
 "This report shows your sales, your expenses and your profit.","Lipoota eno eraga by’otunze, by’osaasaanyizza n’amagoba go.","Ripoti hii inaonyesha mauzo yako, matumizi yako na faida yako.",draft by Claude: please check with a speaker,audio/prompts.dart
 This shows how much you can borrow and where your loan has reached.,Wano olaba ssente z’osobola okwewola n’awo loan yo w’etuuse.,Hapa unaona kiasi unachoweza kukopa na hatua ambayo mkopo wako umefikia.,draft by Claude: please check with a speaker,audio/prompts.dart
+This slip is a PDF. Open it on the website.,,,,backoffice/slip_screens.dart
 This week,Wiiki Eno,Wiki Hii,android app: books_this_week,client/books_screen.dart staff/plan_screen.dart
 This week can no longer be changed.,Wiiki eno tekyasobola kukyusibwa.,Wiki hii haiwezi kubadilishwa tena.,draft by Claude: please check with a speaker,staff/plan_screen.dart
 This week's plan,Enteekateeka ya wiiki eno,Mpango wa wiki hii,draft by Claude: please check with a speaker,staff/staff_home.dart
@@ -633,6 +739,8 @@ To continue...,Okugenda mu maaso...,Ili kuendelea...,android app: to_continue,ui
 "To pay your loan, enter the amount, choose how you paid and attach a photo of your payment slip.","Okusasula loan yo, wandiika ssente z’osasudde, londa engeri gy’osasuddemu, era oteekeko ekifaananyi kya lisiiti yo.","Ili kulipa mkopo wako, weka kiasi ulicholipa, chagua njia uliyotumia kulipa, kisha ambatisha picha ya stakabadhi ya malipo.",draft by Claude: please check with a speaker,audio/prompts.dart
 Today,Leero,Leo,android app: books_today,client/books_screen.dart
 TODAY'S PLAN,ENTEEKATEEKA Y’ALEERO,MPANGO WA LEO,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
+Top-up on loan #{id},,,,backoffice/payout_screens.dart
+Top-ups,,,,backoffice/payout_screens.dart
 Total,Omugatte,Jumla,draft by Claude: please check with a speaker,client/loans_screens.dart
 Total Repayable,Omugatte Gw’Okusasula,Jumla ya Kulipwa,android app: total_repayable,client/loans_screens.dart
 "Town, street or market","Ekibuga, oluguudo oba akatale","Mji, mtaa au soko",draft by Claude: please check with a speaker,eso/add_startup_screen.dart
@@ -641,10 +749,12 @@ Training or group meeting,Okutendeka oba olukiiko lw’ekibiina,Mafunzo au mkuta
 Training or meeting held,Okutendeka oba olukiiko lubaddewo,Mafunzo au mkutano umefanyika,draft by Claude: please check with a speaker,staff/models.dart
 Transaction and financial records,Ebiwandiiko by’ensimbi n’enkolagana,Rekodi za Shughuli na Fedha,android app: transaction_and_financial_records,register/consent_screen.dart
 Transaction ID (optional),Ennamba y’okusasula (si kya buwaze),Namba ya muamala (si lazima),draft by Claude: please check with a speaker,client/pay_screen.dart
+Transaction reference (optional),,,,backoffice/payout_screens.dart
 Trip saved,Olugendo luterekeddwa,Safari imehifadhiwa,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
 Trips,Eŋŋendo,Safari,draft by Claude: please check with a speaker,staff/trips_screen.dart
 Trips logged and money spent this month,Eŋŋendo eziwandiikiddwa ne ssente ezisaasaanyiziddwa omwezi guno,Safari zilizorekodiwa na pesa zilizotumika mwezi huu,draft by Claude: please check with a speaker,staff/staff_home.dart
 Trips older than {days} days cannot be logged here. Tell your supervisor.,Eŋŋendo ezisussa ennaku {days} tezisobola kuwandiikibwa wano. Buulira akukulira.,Safari za zaidi ya siku {days} haziwezi kurekodiwa hapa. Mwambie msimamizi wako.,draft by Claude: please check with a speaker,staff/trip_form_screen.dart
+Try again,,,,backoffice/backoffice_home.dart backoffice/widgets.dart
 Turn off the voice guide,Ggyako eddoboozi erikulagirira,Zima mwongozo wa sauti,draft by Claude: please check with a speaker,audio/speaker_button.dart
 Turn on the voice guide,Teekako eddoboozi erikulagirira,Washa mwongozo wa sauti,draft by Claude: please check with a speaker,audio/speaker_button.dart
 Type of loan,Ekika kya loan,Aina ya mkopo,draft by Claude: please check with a speaker,startup/startup_apply_screen.dart
@@ -671,8 +781,10 @@ Village/Town is required,Ekyalo/Ekibuga kyetaagisa,Kijiji/Mji unahitajika,draft 
 "Voice guide is on. If you hear nothing, turn up the media volume.","Eddoboozi liri ku. Bw’oba towulira kintu, yongeza eddoboozi ly’essimu.","Mwongozo wa sauti umewashwa. Usiposikia kitu, ongeza sauti ya media.",draft by Claude: please check with a speaker,audio/speaker_button.dart
 Waiting for approval,Erindiridde okukkirizibwa,Inasubiri idhini,draft by Claude: please check with a speaker,startup/models.dart
 Waiting for confirmation: {amount},Zirindirira okukakasibwa: {amount},Inasubiri kuthibitishwa: {amount},draft by Claude: please check with a speaker,client/client_home.dart
+Waiting for information,,,,backoffice/review_screens.dart
 Waiting for review,Kulindirira okukeberebwa,Inasubiri kukaguliwa,draft by Claude: please check with a speaker,startup/startup_home.dart
 Walked,Natambuzza bigere,Kwa miguu,draft by Claude: please check with a speaker,staff/models.dart
+Was the money sent?,,,,backoffice/payout_screens.dart
 We buy the machine or equipment for the business. Attach the invoice or pro-forma from the supplier.,Tugulira bizinensi ekyuma oba ebikozesebwa. Teekako invoice oba pro-forma y’oyo abaguza.,Tunanunua mashine au vifaa kwa ajili ya biashara. Ambatisha ankara au pro-forma kutoka kwa msambazaji.,draft by Claude: please check with a speaker,startup/models.dart
 We can lend you,Tusobola okukuwola,Tunaweza kukukopesha,draft by Claude: please check with a speaker,client/offer_screen.dart
 We can offer you {amount}. Open it to accept or reject.,Tusobola okukuwa {amount}. Giggulewo ogikkirize oba ogigaane.,Tunaweza kukupa {amount}. Ifungue ili kukubali au kukataa.,draft by Claude: please check with a speaker,client/client_home.dart
@@ -692,8 +804,11 @@ Welcome!,Tukwaniriza!,Karibu!,android app: welcome_to,ui/start_screens.dart
 What,Kiki,Nini,draft by Claude: please check with a speaker,client/books_screen.dart
 "What did you sell, buy or spend?","Kiki ky’otunze, ky’oguze oba ky’osaasaanyizzaako?","Uliuza, ulinunua au ulitumia nini?",draft by Claude: please check with a speaker,client/books_screen.dart
 "What does the business do, and what would financing help it achieve?","Bizinensi ekola ki, era ssente zinaagiyamba kutuuka ku ki?","Biashara inafanya nini, na ufadhili utaisaidia kufikia nini?",draft by Claude: please check with a speaker,eso/add_startup_screen.dart
+What information is needed?,,,,backoffice/review_screens.dart
 What is your Business Name?,Bizinensi yo bagiyita batya?,Jina la Biashara Yako ni Nini?,"android app: what_is_your_business_name; luganda: corrected, draft by Claude, please check",audio/prompts.dart register/register_screen.dart
 "What it makes or sells, who buys from it, and what the financing will help it do","By’ekola oba by’etunda, abagigulako, ne ssente kye zinaagiyamba okukola","Inachotengeneza au kuuza, nani hununua, na ufadhili utaisaidia kufanya nini",draft by Claude: please check with a speaker,eso/add_startup_screen.dart
+What the system suggests: {amount},,,,backoffice/review_screens.dart
+What they asked for: {amount},,,,backoffice/review_screens.dart
 What we collect:,Bye tukuŋŋaanya:,Tunachokusanya:,"android app: what_we_collect; swahili: corrected, draft by Claude, please check",register/consent_screen.dart
 What will the financing be used for?,Ssente zino zinaakozesebwa ku ki?,Fedha hizi zitatumika kwa nini?,draft by Claude: please check with a speaker,startup/startup_apply_screen.dart
 What you can do,By’osobola okukola,Unachoweza kufanya,draft by Claude: please check with a speaker,ui/start_screens.dart
@@ -707,6 +822,9 @@ Who and what happened,Gwe walaba n’ebyabaawo,Uliyeonana naye na kilichotokea,d
 Working capital or another purpose. Attachments are optional.,Ssente z’okuddukanya bizinensi oba ekigendererwa ekirala. Okuteekako ebiwandiiko si kya buwaze.,Mtaji wa uendeshaji au madhumuni mengine. Viambatisho si lazima.,draft by Claude: please check with a speaker,startup/models.dart
 "Write what you sold, bought or spent.","Wandiika by’otunze, by’oguze oba by’osaasaanyizza.","Andika ulichouza, ulichonunua au ulichotumia.",draft by Claude: please check with a speaker,client/books_screen.dart
 Year started,Omwaka gwe yatandika,Mwaka ilipoanza,draft by Claude: please check with a speaker,eso/add_startup_screen.dart
+Yes,,,,backoffice/payout_screens.dart
+"Yes, it was sent",,,,backoffice/payout_screens.dart
+"Yes, send",,,,backoffice/review_screens.dart
 You accepted the offer. The money is being sent to you.,Okkirizza loan. Ssente zikusindikibwa.,Umekubali ofa. Pesa zinatumwa kwako.,draft by Claude: please check with a speaker,client/client_home.dart
 You also sign in with this email,Osobola n’okuyingira ng’okozesa email eno,Pia unaingia kwa barua pepe hii,draft by Claude: please check with a speaker,startup/startup_contact_screen.dart
 You are offline. Trips you log are kept on this phone and sent when you are back online.,Toli ku yintaneeti. Eŋŋendo z’owandiika zikuumibwa ku ssimu eno ne zisindikibwa ng’ozzeeko ku yintaneeti.,Huna mtandao. Safari unazorekodi zinahifadhiwa kwenye simu hii na kutumwa utakapopata mtandao.,draft by Claude: please check with a speaker,staff/staff_home.dart
@@ -729,6 +847,7 @@ Your application is being reviewed. Your offer will appear here.,Okusaba kwo kwe
 "Your application may or may not have been received. Pull down on the home screen to refresh: if it shows there, do not send it again.","Okusaba kwo kuyinza okuba nga kwatuuse oba nga tekwatuuse. Sika wansi ku lupapula lw’Awaka okuluzza obuggya: bwe kuba nga kulabikako, tokuddamu kukusindika.","Huenda ombi lako limepokelewa au halijapokelewa. Vuta chini kwenye ukurasa wa Nyumbani ili kuonyesha upya: likionekana hapo, usilitume tena.",draft by Claude: please check with a speaker,startup/startup_apply_screen.dart
 Your changes were not saved; the saved plan is shown below.,By’okyusizza tebiterekeddwa; enteekateeka eyaterekebwa eragiddwa wansi.,Mabadiliko yako hayakuhifadhiwa; mpango uliohifadhiwa umeonyeshwa hapa chini.,draft by Claude: please check with a speaker,staff/plan_edit_screen.dart
 Your data is encrypted and securely stored,Data yo ekwekebwa era eterekebwa mu bukuumi,Data Yako Imefichwa na Kuhifadhiwa kwa Usalama,android app: your_data_is_encrypted_and_securely_stored,register/consent_screen.dart
+Your decision,,,,backoffice/review_screens.dart
 Your details are not saved yet.,Ebikukwatako tebinnaterekebwa.,Maelezo yako bado hayajahifadhiwa.,draft by Claude: please check with a speaker,client/profile_screen.dart startup/startup_contact_screen.dart
 Your details are saved.,Ebikukwatako biterekeddwa.,Maelezo yako yamehifadhiwa.,draft by Claude: please check with a speaker,client/profile_screen.dart startup/startup_contact_screen.dart
 YOUR DOCUMENTS,EBIWANDIIKO BYO,HATI ZAKO,draft by Claude: please check with a speaker,client/credit_screen.dart
@@ -753,9 +872,12 @@ Your trip is saved.,Olugendo lwo luterekeddwa.,Safari yako imehifadhiwa.,draft b
 {amount} already sent and waiting for review,{amount} zaasindikiddwa dda era zirindirira okukeberebwa,{amount} tayari zimetumwa na zinasubiri kukaguliwa,draft by Claude: please check with a speaker,client/pay_screen.dart
 {amount} at the end of the loan,{amount} ku nkomerero ya loan,{amount} mwishoni mwa mkopo,draft by Claude: please check with a speaker,client/models.dart
 {amount} at the end of {term},{amount} ku nkomerero ya {term},{amount} mwishoni mwa {term},draft by Claude: please check with a speaker,client/models.dart
+{amount} comes off loan #{id}.,,,,backoffice/slip_screens.dart
 {amount} sent and waiting for a loan officer to check,{amount} zisindikiddwa era zirindirira ofiisa wa loan okuzikebera,{amount} zimetumwa na zinasubiri afisa mikopo azikague,draft by Claude: please check with a speaker,client/loans_screens.dart
 {amount} sent and waiting for our team to check,{amount} zisindikiddwa era zirindirira abakozi baffe okuzikebera,{amount} zimetumwa na zinasubiri timu yetu izikague,draft by Claude: please check with a speaker,startup/startup_home.dart
 {amount} to {place} will be removed from this phone. It was never saved on the server.,{amount} okugenda e {place} zijja kuggyibwa ku ssimu eno. Teziterekebwangako ku server.,{amount} kwenda {place} itaondolewa kwenye simu hii. Haikuwahi kuhifadhiwa kwenye seva.,draft by Claude: please check with a speaker,staff/trips_screen.dart
+{amount} was sent to {name}. It is added to their loan.,,,,backoffice/payout_screens.dart
+{amount} was sent to {name}. Their repayment period starts today.,,,,backoffice/payout_screens.dart
 {count} days,Ennaku {count},Siku {count},draft by Claude: please check with a speaker,client/loans_screens.dart
 {count} districts,Disitulikiti {count},Wilaya {count},draft by Claude: please check with a speaker,ui/district_field.dart
 {count} entries,Ebiwandiiko {count},Maingizo {count},draft by Claude: please check with a speaker,client/books_screen.dart
@@ -767,12 +889,15 @@ Your trip is saved.,Olugendo lwo luterekeddwa.,Safari yako imehifadhiwa.,draft b
 {count} trips,Eŋŋendo {count},Safari {count},draft by Claude: please check with a speaker,staff/plan_screen.dart
 {count} trips are pending sync.,Eŋŋendo {count} zirindiridde okusindikibwa.,Safari {count} zinasubiri kutumwa.,draft by Claude: please check with a speaker,staff/staff_home.dart
 {count} trips are still on this phone and not saved on the server. They stay here and are sent when you sign in again.,Eŋŋendo {count} zikyali ku ssimu eno era teziterekeddwa ku server. Zisigala wano era zijja kusindikibwa ng’ozzeemu okuyingira.,Safari {count} bado ziko kwenye simu hii na hazijahifadhiwa kwenye seva. Zinabaki hapa na zitatumwa utakapoingia tena.,draft by Claude: please check with a speaker,staff/staff_home.dart
+{count} waiting,,,,backoffice/backoffice_home.dart
 {count} weeks,Wiiki {count},Wiki {count},draft by Claude: please check with a speaker,client/loans_screens.dart
 {days} days overdue · {amount},Ennaku {days} ziyise · {amount},Siku {days} za kuchelewa · {amount},draft by Claude: please check with a speaker,staff/models.dart
 {months} months,Emyezi {months},Miezi {months},draft by Claude: please check with a speaker,client/loans_screens.dart startup/startup_home.dart
 {months} months · {rate}% interest,Emyezi {months} · amagoba {rate}%,Miezi {months} · riba {rate}%,draft by Claude: please check with a speaker,startup/models.dart
-{product} allows at most {amount}.,{product} tesukka {amount}.,{product} hairuhusu zaidi ya {amount}.,draft by Claude: please check with a speaker,client/models.dart
-{product} starts at {amount}.,{product} etandikira ku {amount}.,{product} inaanzia {amount}.,draft by Claude: please check with a speaker,client/models.dart
+{name} will be offered {amount} and asked to accept or reject it.,,,,backoffice/review_screens.dart
+{name}'s loan of {amount} will wait for the accountant to pay it out.,,,,backoffice/review_screens.dart
+{product} allows at most {amount}.,{product} tesukka {amount}.,{product} hairuhusu zaidi ya {amount}.,draft by Claude: please check with a speaker,backoffice/review_screens.dart client/models.dart
+{product} starts at {amount}.,{product} etandikira ku {amount}.,{product} inaanzia {amount}.,draft by Claude: please check with a speaker,backoffice/review_screens.dart client/models.dart
 {rate}% of the unpaid balance for every 30 days overdue,{rate}% ku bbalansi etannasasulwa buli nnaku 30 eziyise ku budde bw’okusasula,{rate}% ya salio ambalo halijalipwa kwa kila siku 30 za kuchelewa,draft by Claude: please check with a speaker,client/offer_screen.dart
 {rate}% per month,{rate}% buli mwezi,{rate}% kwa mwezi,draft by Claude: please check with a speaker,client/models.dart
 "{type} of {amount}, applied {date}","{type} eya {amount}, yasabibwa {date}","{type} ya {amount}, iliombwa {date}",draft by Claude: please check with a speaker,startup/startup_home.dart

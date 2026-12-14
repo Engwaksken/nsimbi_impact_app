@@ -4,6 +4,7 @@ import 'api/api_client.dart';
 import 'audio/voice_guide.dart';
 import 'auth/auth_controller.dart';
 import 'auth/first_run.dart';
+import 'backoffice/backoffice_api.dart';
 import 'client/client_api.dart';
 import 'client/photo_source.dart';
 import 'client/speech.dart';
@@ -30,6 +31,7 @@ class Services {
        client = ClientApi(api),
        startup = StartupApi(api),
        eso = EsoApi(api),
+       backOffice = BackOfficeApi(api),
        photos = photos ?? DevicePhotoSource(),
        speech = speech ?? DeviceSpeechInput(),
        dialer = dialer ?? DevicePhoneDialer(),
@@ -43,6 +45,7 @@ class Services {
   final ClientApi client;
   final StartupApi startup;
   final EsoApi eso;
+  final BackOfficeApi backOffice;
   final PhotoSource photos;
   final SpeechInput speech;
   final LanguageController language;

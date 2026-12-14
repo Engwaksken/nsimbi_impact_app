@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'auth/auth_controller.dart';
 import 'auth/user.dart';
+import 'backoffice/backoffice_home.dart';
 import 'client/client_home.dart';
 import 'eso/eso_home.dart';
 import 'services.dart';
@@ -117,6 +118,7 @@ class _AudienceRouterState extends State<AudienceRouter> {
                 Audience.client => ClientHome(key: ValueKey('client-${user.id}'), user: user),
                 Audience.startup => StartupHome(key: ValueKey('startup-${user.id}'), user: user),
                 Audience.eso => EsoHome(key: ValueKey('eso-${user.id}'), user: user),
+                Audience.backOffice => BackOfficeHome(key: ValueKey('bo-${user.id}'), user: user),
                 _ => InfoScreen(key: ValueKey('info-${user.id}'), user: user),
               },
           };

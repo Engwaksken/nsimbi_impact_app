@@ -10,6 +10,7 @@ import 'package:nsimbi_impact/auth/user.dart';
 import 'package:nsimbi_impact/l10n/l10n.dart';
 
 import 'fakes.dart';
+import 'backoffice_test.dart' show backOfficeData;
 import 'my_clients_test.dart' show rows;
 import 'register_test.dart' show fillStep1, fillStep2, openSignUp, tapButton;
 import 'role_ui_test.dart' show startApp;
@@ -66,6 +67,7 @@ final _homes = <_Home>[
       setup: (b) => b.handlers['startup_get'] = (_) => FakeBackend.ok(startupData(approved: ok, canApply: ok)),
     ),
   (name: 'eso', role: 7, audience: 'eso', setup: (b) => b.handlers['eso_get'] = (_) => FakeBackend.ok(esoData())),
+  (name: 'admin', role: 1, audience: 'back_office', setup: backOfficeData),
   (
     name: 'officer', role: 2, audience: 'staff',
     setup: (b) {

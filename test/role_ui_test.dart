@@ -94,18 +94,21 @@ void main() {
     expect(find.byKey(const Key('log-trip')), findsNothing);
   });
 
-  for (final c in [
-    (role: 1, audience: 'back_office', title: 'Back-office account'),
-    (role: 6, audience: 'back_office', title: 'Back-office account'),
-  ]) {
-    testWidgets('role ${c.role} gets the information screen only', (tester) async {
-      final rig = await startApp(tester, setup: (b) => b.loginAs(30, c.role, c.audience));
+  for (final role in [1, 6]) {
+    testWidgets('role $role gets the back-office home', (tester) async {
+      final rig = await startApp(tester, setup: (b) {
+        b.loginAs(30, role, 'back_office');
+        b.handlers['bo_summary'] = (_) => FakeBackend.ok({
+          'caps': {'review_loans': role == 1, 'disburse': true, 'payment_slips': true, 'check_payouts': true},
+          'counts': {'pending_loans': 0, 'to_disburse': 0, 'payment_slips': 0, 'payouts_to_check': 0},
+        });
+      });
       await signIn(tester);
-      expect(find.text(c.title), findsOneWidget);
+      expect(find.byKey(const Key('bo-home')), findsOneWidget);
+      expect(find.byKey(const Key('bo-reviews')), role == 1 ? findsOneWidget : findsNothing);
       expect(find.byKey(const Key('log-trip')), findsNothing);
       expect(find.byKey(const Key('client-greeting')), findsNothing);
-      // Nothing beyond sign-in is fetched for these audiences.
-      expect(rig.backend.requests.map((r) => r.action).toSet(), {'login'});
+      expect(rig.backend.requests.map((r) => r.action).toSet(), {'login', 'bo_summary'});
     });
   }
 
@@ -124,7 +127,7 @@ void main() {
     await startApp(tester, session: saved, setup: (b) {
       b.handlers['whoami'] = (_) => FakeBackend.ok(FakeBackend.user(10, 6, 'back_office'));
     });
-    expect(find.text('Back-office account'), findsOneWidget);
+    expect(find.byKey(const Key('bo-home')), findsOneWidget);
     expect(find.byKey(const Key('log-trip')), findsNothing);
   });
 

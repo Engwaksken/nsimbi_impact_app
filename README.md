@@ -18,7 +18,7 @@ The server sends each account's `audience` at sign-in (`login`, `whoami`):
 | 3 client, 4 staff borrower | client | Loan summary and history, apply for a loan, accept or decline an offer, pay with a slip photo, books, credit score and documents |
 | 5 startup | startup | Loans with balance and payments, pay with a slip photo, apply (standard, LPO or asset financing, with document photos), contact details |
 | 7 ESO | eso | Its own startups (no loan information), register a new startup with documents |
-| 1 admin, 6 accountant | back_office | Information screen: use the website (Finance → Travel Logs) |
+| 1 admin, 6 accountant | back_office | Back office (1.8): review loans (admins), pay out loans and top-ups, payment slips, payouts to check. Everything else on the website |
 
 All access rules are enforced by the server; the app only hides screens a user
 cannot use. See `nsimbi-loans/docs/mobile-api-outreach.md` for the API.

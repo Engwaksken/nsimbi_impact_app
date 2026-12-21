@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../api/api_client.dart';
 import '../client/client_api.dart' show ClientApi;
-import '../client/models.dart' show asMap;
+import '../client/models.dart' show asMap, otherLoansPayload;
 import '../client/photo_source.dart';
 import 'models.dart';
 
@@ -24,6 +24,8 @@ class StartupApi {
     required String financingParty,
     required String notes,
     required String expectedImpact,
+    required String? hasOtherLoans,
+    String otherLoansDetails = '',
     required List<PickedPhoto> attachments,
   }) async {
     final res = await api.call(
@@ -35,6 +37,7 @@ class StartupApi {
         'financing_party': financingParty.trim(),
         'notes': notes.trim(),
         'expected_impact': expectedImpact.trim(),
+        ...otherLoansPayload(hasOtherLoans, otherLoansDetails),
         'attachments': [for (final a in attachments) _file(a)],
       },
       ClientApi.uploadTimeout,

@@ -87,6 +87,11 @@ void main() {
       expect(validateLoanStory(' ', 'More sales').keys, ['loan_reason']);
       expect(validateLoanStory('Stock', '').keys, ['expected_impact']);
       expect(validateLoanStory('Stock', 'More sales'), isEmpty);
+      expect(validateOtherLoans(null, '').keys, ['has_existing_loans']);
+      expect(validateOtherLoans('yes', ' ').keys, ['existing_loans_details']);
+      expect(validateOtherLoans('yes', 'Bank'), isEmpty);
+      expect(validateOtherLoans('no', ''), isEmpty);
+      expect(otherLoansPayload('no', 'ignored'), {'has_existing_loans': 'no', 'existing_loans_details': ''});
     });
 
     test('payment needs an amount within the balance and a slip', () {
@@ -234,6 +239,8 @@ void main() {
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
       await tester.pumpAndSettle();
+      await tester.drag(find.byKey(const Key('apply-list')), const Offset(0, 10000)); // back up to the amount
+      await tester.pumpAndSettle();
       expect(find.textContaining('starts at UGX 50,000'), findsOneWidget);
       expect(rig.backend.sent('request_loan'), isEmpty);
 
@@ -241,12 +248,33 @@ void main() {
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
       await tester.pumpAndSettle();
-      expect(find.text('Tell us the reason for the loan.'), findsOneWidget);
-      expect(find.text('Tell us the growth or impact you expect from the loan.'), findsOneWidget);
+      await tester.drag(find.byKey(const Key('apply-list')), const Offset(0, 10000));
+      await tester.pumpAndSettle();
+      for (final message in [
+        'Tell us the reason for the loan.',
+        'Tell us the growth or impact you expect from the loan.',
+        'Tell us if you have any other loans right now.',
+      ]) {
+        await scrollTo(tester, find.text(message), 'apply-list');
+        expect(find.text(message), findsOneWidget);
+      }
+      expect(find.byKey(const Key('apply-other-loans-details')), findsNothing);
       expect(rig.backend.sent('request_loan'), isEmpty);
 
       await tester.enterText(find.byKey(const Key('apply-reason')), 'Buy more stock');
       await tester.enterText(find.byKey(const Key('apply-impact')), 'Double weekly sales');
+      // Yes needs the details.
+      await scrollTo(tester, find.byKey(const Key('apply-other-loans-yes')), 'apply-list');
+      await tester.tap(find.byKey(const Key('apply-other-loans-yes')));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
+      await tester.tap(find.byKey(const Key('apply-send')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tell us who you owe, how much is left and what you pay each month.'), findsOneWidget);
+      expect(rig.backend.sent('request_loan'), isEmpty);
+
+      await scrollTo(tester, find.byKey(const Key('apply-other-loans-details')), 'apply-list');
+      await tester.enterText(find.byKey(const Key('apply-other-loans-details')), 'SACCO, 500,000 left');
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
       await tester.pumpAndSettle();
@@ -257,6 +285,8 @@ void main() {
         'amount': 300000,
         'loan_reason': 'Buy more stock',
         'expected_impact': 'Double weekly sales',
+        'has_existing_loans': 'yes',
+        'existing_loans_details': 'SACCO, 500,000 left',
       });
       expect(find.text('Application sent'), findsWidgets);
     });
@@ -270,6 +300,9 @@ void main() {
       await tester.enterText(find.byKey(const Key('apply-amount')), '100000');
       await tester.enterText(find.byKey(const Key('apply-reason')), 'Buy more stock');
       await tester.enterText(find.byKey(const Key('apply-impact')), 'Double weekly sales');
+      await scrollTo(tester, find.byKey(const Key('apply-other-loans-no')), 'apply-list');
+      await tester.tap(find.byKey(const Key('apply-other-loans-no')));
+      await tester.pumpAndSettle();
       await scrollTo(tester, find.byKey(const Key('apply-send')), 'apply-list');
       await tester.tap(find.byKey(const Key('apply-send')));
       await tester.pumpAndSettle();

@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../audio/speaker_button.dart';
-import '../client/models.dart' show parseShillings;
+import '../client/models.dart' show parseShillings, validateOtherLoans;
+import '../client/other_loans_field.dart';
 import '../client/pay_screen.dart' show DoneScreen;
 import '../client/photo_field.dart';
 import '../client/photo_source.dart';
@@ -30,6 +31,8 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
   final _party = TextEditingController();
   final _notes = TextEditingController();
   final _impact = TextEditingController();
+  final _otherLoans = TextEditingController();
+  String? _hasOtherLoans;
   final _list = ScrollController();
   late FinancingType? _type = widget.data.financingTypes.isEmpty ? null : widget.data.financingTypes.first;
   LoanPeriod? _period;
@@ -46,6 +49,7 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
     _party.dispose();
     _notes.dispose();
     _impact.dispose();
+    _otherLoans.dispose();
     _list.dispose();
     super.dispose();
   }
@@ -63,7 +67,7 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
       attachments: _attachments.length,
       reason: _notes.text,
       impact: _impact.text,
-    );
+    )..addAll(validateOtherLoans(_hasOtherLoans, _otherLoans.text));
     if (!_confirmed) errors['confirm'] = t('Please confirm the information is correct.');
     setState(() {
       _errors = errors;
@@ -84,6 +88,8 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
         financingParty: _type!.document.isEmpty ? '' : _party.text,
         notes: _notes.text,
         expectedImpact: _impact.text,
+        hasOtherLoans: _hasOtherLoans,
+        otherLoansDetails: _otherLoans.text,
         attachments: _attachments,
       );
       if (!mounted) return;
@@ -267,6 +273,20 @@ class _StartupApplyScreenState extends State<StartupApplyScreen> {
                 errorText: _errors['expected_impact'],
               ),
             ),
+          ),
+          const SizedBox(height: 8),
+          OtherLoansField(
+            value: _hasOtherLoans,
+            details: _otherLoans,
+            enabled: !_sending,
+            errors: _errors,
+            keyPrefix: 'startup-apply-',
+            onChanged: (v) => setState(() {
+              _hasOtherLoans = v;
+              _errors = Map.of(_errors)
+                ..remove('has_existing_loans')
+                ..remove('existing_loans_details');
+            }),
           ),
           const SizedBox(height: 8),
           for (var i = 0; i < _attachments.length; i++)

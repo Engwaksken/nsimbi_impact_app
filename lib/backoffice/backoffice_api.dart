@@ -98,6 +98,8 @@ class PendingLoan {
       maxAmount = _money(j['max_amount']),
       reason = asString(j['reason']),
       expectedImpact = asString(j['expected_impact']),
+      hasOtherLoans = asString(j['has_existing_loans']),
+      otherLoansDetails = asString(j['existing_loans_details']),
       infoStatus = asString(j['info_status']),
       infoRequest = asString(j['info_request']),
       infoResponse = asString(j['info_response']),
@@ -120,6 +122,10 @@ class PendingLoan {
   final int maxAmount;
   final String reason;
   final String expectedImpact;
+
+  /// 'yes', 'no' or '' (applied before the question was asked).
+  final String hasOtherLoans;
+  final String otherLoansDetails;
   final String infoStatus;
   final String infoRequest;
   final String infoResponse;

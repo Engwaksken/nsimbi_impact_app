@@ -176,6 +176,14 @@ class _LoanReviewScreenState extends State<LoanReviewScreen> {
             (t('Applied'), l.appliedOn),
             (t('Reason for the loan'), l.reason),
             (t('Expected impact'), l.expectedImpact),
+            (
+              t('Other loans right now'),
+              switch (l.hasOtherLoans) {
+                'yes' => [t('Yes'), l.otherLoansDetails].where((s) => s.isNotEmpty).join(': '),
+                'no' => t('No'),
+                _ => t('Not asked'),
+              },
+            ),
             (t('Information asked for'), l.infoRequest),
             (t('Client\'s answer'), l.infoResponse),
           ]),

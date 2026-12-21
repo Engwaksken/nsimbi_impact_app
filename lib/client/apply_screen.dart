@@ -9,6 +9,7 @@ import '../staff/models.dart' show ugx;
 import '../theme.dart';
 import '../ui/common.dart';
 import 'models.dart';
+import 'other_loans_field.dart';
 import 'pay_screen.dart' show DoneScreen;
 
 /// Loan application: choose a loan product and the amount wanted. Staff
@@ -26,6 +27,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
   final _amount = TextEditingController();
   final _reason = TextEditingController();
   final _impact = TextEditingController();
+  final _otherLoans = TextEditingController();
+  String? _hasOtherLoans;
   LoanTerms? _terms;
   LoanProduct? _product;
   String? _loadError;
@@ -45,6 +48,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
     _amount.dispose();
     _reason.dispose();
     _impact.dispose();
+    _otherLoans.dispose();
     super.dispose();
   }
 
@@ -64,7 +68,10 @@ class _ApplyScreenState extends State<ApplyScreen> {
 
   Future<void> _send() async {
     final error = validateLoanAmount(_amount.text, _product);
-    final storyErrors = validateLoanStory(_reason.text, _impact.text);
+    final storyErrors = {
+      ...validateLoanStory(_reason.text, _impact.text),
+      ...validateOtherLoans(_hasOtherLoans, _otherLoans.text),
+    };
     setState(() {
       _amountError = _product == null ? null : error;
       _storyErrors = storyErrors;
@@ -81,6 +88,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
         amount: parseShillings(_amount.text)!,
         loanReason: _reason.text,
         expectedImpact: _impact.text,
+        hasOtherLoans: _hasOtherLoans,
+        otherLoansDetails: _otherLoans.text,
       );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
@@ -215,6 +224,20 @@ class _ApplyScreenState extends State<ApplyScreen> {
                 ),
                 onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('expected_impact')),
               ),
+            ),
+            const SizedBox(height: 8),
+            OtherLoansField(
+              value: _hasOtherLoans,
+              details: _otherLoans,
+              enabled: !_sending,
+              errors: _storyErrors,
+              keyPrefix: 'apply-',
+              onChanged: (v) => setState(() {
+                _hasOtherLoans = v;
+                _storyErrors = Map.of(_storyErrors)
+                  ..remove('has_existing_loans')
+                  ..remove('existing_loans_details');
+              }),
             ),
             const SizedBox(height: 16),
             MessageBox(

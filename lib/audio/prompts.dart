@@ -59,6 +59,10 @@ final spokenPrompts = <String, String>{
   'loan_amount': spoken('How much do you want to borrow?'),
   'loan_reason': spoken('Tell us the reason for the loan.'),
   'expected_impact': spoken('Tell us the growth or impact you expect from the loan.'),
+  'has_existing_loans': spoken(
+    'Do you have any other loans right now? Include banks, SACCOs, VSLA groups, mobile money loans and money lenders.',
+  ),
+  'existing_loans_details': spoken('Tell us who you owe, how much is left and what you pay each month.'),
 
   // What each other screen is for, said as it opens
   'login': spoken('Sign in with your email, phone number or username, and your password. If you have no account, tap Sign Up.'),

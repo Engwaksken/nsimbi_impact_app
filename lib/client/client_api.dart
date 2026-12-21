@@ -26,12 +26,15 @@ class ClientApi {
     required int amount,
     required String loanReason,
     required String expectedImpact,
+    required String? hasOtherLoans,
+    String otherLoansDetails = '',
   }) async {
     final res = await api.call('request_loan', {
       'product_id': productId,
       'amount': amount,
       'loan_reason': loanReason.trim(),
       'expected_impact': expectedImpact.trim(),
+      ...otherLoansPayload(hasOtherLoans, otherLoansDetails),
     });
     return asString(res['message']);
   }

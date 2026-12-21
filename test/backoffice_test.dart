@@ -35,6 +35,7 @@ void pendingLoans(FakeBackend b) {
         'applied_on': '2026-12-10', 'amount': 500000, 'requested_amount': 500000, 'system_amount': 400000, 'loan_limit': 800000,
         'term': '3 months', 'product': 'Three months', 'min_amount': 50000, 'max_amount': 1000000, 'reason': 'Stock for December',
         'expected_impact': 'More sales', 'info_status': '', 'info_request': '', 'info_response': '',
+        'has_existing_loans': 'yes', 'existing_loans_details': 'SACCO, 200,000 left',
         'makes_offer': true, 'nin': 'CM900', 'nin_verified': false,
       },
       {
@@ -141,6 +142,15 @@ Future<void> openTile(WidgetTester tester, String key) async {
 
 Future<void> confirmDialog(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('bo-confirm')));
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the open screen's list (built lazily) to [text], then taps it.
+Future<void> tapTextVisible(WidgetTester tester, String text) async {
+  final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+  await tester.scrollUntilVisible(find.text(text), 150, scrollable: page);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }
 
@@ -259,8 +269,8 @@ void main() {
 
     await openTile(tester, 'review-21');
     expect(find.text('UGX 800,000'), findsOneWidget); // the loan limit, for staff
-    await tester.tap(find.text('Approve'));
-    await tester.pumpAndSettle();
+    expect(find.text('Yes: SACCO, 200,000 left'), findsOneWidget); // other loans the borrower has
+    await tapTextVisible(tester, 'Approve');
     await tapVisible(tester, 'offer-custom');
     await tester.enterText(find.byKey(const Key('offer-amount')), '1,500,000');
     await tapVisible(tester, 'review-send');
@@ -297,9 +307,9 @@ void main() {
     await openTile(tester, 'bo-reviews');
     await openTile(tester, 'review-22');
     expect(find.text('Attached'), findsOneWidget);
+    expect(find.text('Not asked'), findsOneWidget); // applied before the other-loans question
 
-    await tester.tap(find.text('Reject'));
-    await tester.pumpAndSettle();
+    await tapTextVisible(tester, 'Reject');
     await tapVisible(tester, 'review-send');
     expect(find.text('Give the client a reason.'), findsOneWidget);
 

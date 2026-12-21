@@ -138,6 +138,22 @@ Map<String, String> validateLoanStory(String reason, String impact) => {
       if (impact.trim().isEmpty) 'expected_impact': t('Tell us the growth or impact you expect from the loan.'),
     };
 
+/// "Do you have any other loans right now?", asked on every application
+/// (client and startup). [has] is 'yes', 'no' or null when not answered.
+/// Returns errors keyed 'has_existing_loans' and 'existing_loans_details',
+/// the server's field names.
+Map<String, String> validateOtherLoans(String? has, String details) => {
+      if (has == null) 'has_existing_loans': t('Tell us if you have any other loans right now.'),
+      if (has == 'yes' && details.trim().isEmpty)
+        'existing_loans_details': t('Tell us who you owe, how much is left and what you pay each month.'),
+    };
+
+/// The answer as sent to request_loan and startup_request_loan.
+Map<String, String> otherLoansPayload(String? has, String details) => {
+      'has_existing_loans': has ?? '',
+      'existing_loans_details': has == 'yes' ? details.trim() : '',
+    };
+
 /// The offer staff made, from get_client data.offer.
 class LoanOffer {
   const LoanOffer(this.j);

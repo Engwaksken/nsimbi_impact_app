@@ -158,23 +158,35 @@ void main() {
       await enter(tester, 'startup-apply-party', 'Buyer Ltd');
       await tapKey(tester, 'startup-apply-send');
       expect(find.text('Please check the highlighted fields.'), findsOneWidget);
+      // The form is long and built lazily: scroll down to each message in turn.
+      final list = find.descendant(of: find.byKey(const Key('startup-apply-list')), matching: find.byType(Scrollable)).first;
+      for (final message in [
+        'Tell us the reason for the loan.',
+        'Tell us the growth or impact you expect from the loan.',
+        'Tell us if you have any other loans right now.',
+      ]) {
+        await tester.scrollUntilVisible(find.text(message), 200, scrollable: list);
+        expect(find.text(message), findsOneWidget);
+      }
       await scrollTo(tester, const Key('startup-apply-send'));
       expect(find.textContaining('Attach a photo of the Local Purchase Order (LPO).'), findsOneWidget);
       expect(find.textContaining('Please confirm'), findsOneWidget);
       expect(rig.backend.sent('startup_request_loan'), isEmpty);
 
-      expect(find.text('Tell us the reason for the loan.'), findsOneWidget);
-      expect(find.text('Tell us the growth or impact you expect from the loan.'), findsOneWidget);
-
       await tapKey(tester, 'attach-photo-gallery');
       expect(find.byKey(const Key('startup-attachment-0')), findsOneWidget);
+      await toTop(tester, 'startup-apply-list');
       await enter(tester, 'startup-apply-notes', 'Order of 40 chairs');
       await enter(tester, 'startup-apply-impact', 'Deliver the order and win a second buyer');
+      await tapKey(tester, 'startup-apply-other-loans-yes');
+      await enter(tester, 'startup-apply-other-loans-details', 'Stanbic, 8M left, 900k a month');
       await tapKey(tester, 'startup-apply-confirm');
       await tapKey(tester, 'startup-apply-send');
       final sent = rig.backend.sent('startup_request_loan').single.body;
       expect(sent['notes'], 'Order of 40 chairs');
       expect(sent['expected_impact'], 'Deliver the order and win a second buyer');
+      expect(sent['has_existing_loans'], 'yes');
+      expect(sent['existing_loans_details'], 'Stanbic, 8M left, 900k a month');
       expect(sent['loan_type'], 'lpo');
       expect(sent['amount'], 1200000);
       expect(sent['months'], 3);
@@ -196,6 +208,7 @@ void main() {
       await tester.pumpAndSettle();
       await enter(tester, 'startup-apply-notes', 'Working capital');
       await enter(tester, 'startup-apply-impact', 'Grow monthly sales');
+      await tapKey(tester, 'startup-apply-other-loans-no');
       await tapKey(tester, 'startup-apply-confirm');
       await tapKey(tester, 'startup-apply-send');
       expect(find.textContaining('already have an open loan'), findsOneWidget);

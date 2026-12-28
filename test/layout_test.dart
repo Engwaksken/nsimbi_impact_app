@@ -22,7 +22,7 @@ import 'startup_eso_test.dart' show esoData, startupData;
 const _small = Size(360, 640);
 
 Map<String, dynamic> _client(String status) => {
-  'loan_id': 41, 'fname': 'Amina', 'loan_status': status, 'loan_balance': status == 'OVERDUE' ? 230000 : 0,
+  'unread_notifications': 120, 'loan_id': 41, 'fname': 'Amina', 'loan_status': status, 'loan_balance': status == 'OVERDUE' ? 230000 : 0,
   'loan_limit': 500000, 'approved_amount': 345000, 'monthly_installment': 115000, 'credit_score': 7,
   'pending_payment_total': status == 'OVERDUE' ? 50000 : 0, 'due_date': '2026-12-01', 'next_payment': '2026-12-20',
   if (status == 'OFFERED')
@@ -45,6 +45,14 @@ void _member(FakeBackend b, String status) {
           'loan_balance': s == 'OVERDUE' ? 230000 : 0, 'loan_period': 3, 'loan_period_unit': 'months', 'loan_start_date': '2026-10-01',
           'due_date': '2027-01-01', 'next_payment': '2026-12-20', 'loan_status': s, 'monthly_installment': 115000,
         },
+    ],
+  });
+  b.handlers['get_notifications'] = (_) => FakeBackend.ok({
+    'notifications': [
+      {
+        'id': 1, 'loan_id': 41, 'event': 'payment_due', 'title': 'Loan payment due on 24 Jan 2027', 'is_new': true,
+        'body': 'UGX 497,467 for loan #41 is due on 24 Jan 2027.', 'created_at': '2027-01-17 08:00:00',
+      },
     ],
   });
   b.handlers['get_book_summary'] = (_) => FakeBackend.ok({'period': 'today', 'money_in': 1500000, 'money_out': 2900000});

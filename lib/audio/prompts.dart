@@ -88,6 +88,7 @@ final spokenPrompts = <String, String>{
   'loan_history': spoken('These are your loans. Tap a loan to see its details.'),
   'loan_details': spoken('These are the details of your loan: the amount, what you have paid and what is left to pay.'),
   'my_loan': spoken('This shows how much you can borrow and where your loan has reached.'),
+  'notifications': spoken('These are your messages about loans and payments. The newest is at the top.'),
   'offer': spoken('This is your loan offer. Check the amount, the fees and what you will pay back. Then accept it or decline it.'),
   'books': spoken('Keep your books here. Type or say what you sold and what you spent today.'),
   'books_check': spoken('Check that each amount is right before you save.'),

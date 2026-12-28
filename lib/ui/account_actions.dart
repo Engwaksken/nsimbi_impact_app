@@ -53,10 +53,12 @@ Future<void> confirmLogout(BuildContext context, {String? message}) async {
 
 /// The fixed top bar of a home screen: what the screen says, the language,
 /// the password and, last, Log out. It stays in place while the page scrolls.
-AppBar homeAppBar({required String title, required String intro, VoidCallback? onLogout}) => AppBar(
-  // Four buttons leave little room on a small phone: shrink the name to fit.
+/// [bell] is the member's notifications button.
+AppBar homeAppBar({required String title, required String intro, VoidCallback? onLogout, Widget? bell}) => AppBar(
+  // The buttons leave little room on a small phone: shrink the name to fit.
   title: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(title)),
   actions: [
+    ?bell,
     SpeakerButton(intro: intro),
     const LanguageMenu(),
     const ChangePasswordButton(),

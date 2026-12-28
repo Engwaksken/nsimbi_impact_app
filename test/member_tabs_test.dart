@@ -197,6 +197,44 @@ void main() {
     expect(find.text('24 Jan 2027'), findsOneWidget);
   });
 
+  testWidgets('the bell counts what is new and opens the notifications', (tester) async {
+    final rig = await open(tester, client: {'fname': 'Amina', 'loan_status': 'NONE', 'unread_notifications': 2});
+    final bell = find.byKey(const Key('notifications'));
+    expect(find.descendant(of: bell, matching: find.text('2')), findsOneWidget);
+    rig.backend.handlers['get_notifications'] = (_) => FakeBackend.ok({
+      'notifications': [
+        {'id': 9, 'title': 'Loan payment due on 24 Jan 2027', 'body': 'UGX 497,467 is due.', 'created_at': '2027-01-17 08:05:00', 'is_new': true},
+        {'id': 8, 'title': 'Payment confirmed', 'body': 'Thank you.', 'created_at': '2027-01-02 10:00:00', 'is_new': false},
+      ],
+    });
+    rig.backend.handlers['get_client'] = (_) => FakeBackend.ok({'fname': 'Amina', 'loan_status': 'NONE', 'unread_notifications': 0});
+    await tester.tap(bell);
+    await tester.pumpAndSettle();
+    expect(find.text('Loan payment due on 24 Jan 2027'), findsOneWidget);
+    expect(find.text('Payment confirmed'), findsOneWidget);
+    expect(find.text('17 Jan 2027, 08:05'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: bell, matching: find.text('2')), findsNothing, reason: 'they have been read');
+  });
+
+  testWidgets('no notifications, a failure, and an older server without them', (tester) async {
+    final rig = await open(tester, client: {'fname': 'Amina', 'loan_status': 'NONE', 'unread_notifications': 0});
+    rig.backend.handlers['get_notifications'] = (_) => FakeBackend.json(500, {'status': 'error', 'message': 'Something went wrong. Please try again.'});
+    await tester.tap(find.byKey(const Key('notifications')));
+    await tester.pumpAndSettle();
+    expect(find.text('Something went wrong. Please try again.'), findsOneWidget);
+    rig.backend.handlers['get_notifications'] = (_) => FakeBackend.ok({'notifications': []});
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('No notifications yet'), findsOneWidget);
+    rig.backend.handlers['get_client'] = (_) => FakeBackend.ok({'fname': 'Amina', 'loan_status': 'NONE'});
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notifications')), findsNothing);
+  });
+
   testWidgets('one installment due, or an older server: just the date', (tester) async {
     final loan = {..._loan(42, 'OUTSTANDING', balance: 230000), 'fname': 'Amina'};
     await open(tester, client: {...loan, 'next_payment_amount': 115001, 'late_amount': 0});

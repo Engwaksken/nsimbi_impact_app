@@ -15,6 +15,7 @@ import 'credit_screen.dart';
 import 'help_tab.dart';
 import 'loans_screens.dart';
 import 'models.dart';
+import 'notifications_screen.dart';
 import 'offer_screen.dart';
 import 'pay_screen.dart';
 import 'profile_tab.dart';
@@ -312,7 +313,17 @@ class _HomeTabState extends State<HomeTab> {
             ? widget.user.fname
             : widget.user.displayName;
         return Scaffold(
-          appBar: homeAppBar(title: 'NsimbiImpact', intro: 'services'),
+          appBar: homeAppBar(
+            title: 'NsimbiImpact',
+            intro: 'services',
+            // Older servers don't send the count and have no notifications to open.
+            bell: c?['unread_notifications'] == null
+                ? null
+                : NotificationBell(
+                    unread: asInt(c!['unread_notifications']),
+                    onPressed: () => _open(const NotificationsScreen()),
+                  ),
+          ),
           body: RefreshIndicator(
           onRefresh: _load,
           child: ListView(

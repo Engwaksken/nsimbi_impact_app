@@ -18,6 +18,10 @@ class ClientApi {
 
   Future<List<Map<String, dynamic>>> loans() async => asMapList((await api.call('get_loans'))['loans']);
 
+  /// Newest first; the server marks them read.
+  Future<List<Map<String, dynamic>>> notifications() async =>
+      asMapList(asMap((await api.call('get_notifications'))['data'])['notifications']);
+
   Future<LoanTerms> loanTerms() async => LoanTerms.fromJson(asMap((await api.call('get_loan_terms'))['data']));
 
   /// Returns the server's confirmation message.

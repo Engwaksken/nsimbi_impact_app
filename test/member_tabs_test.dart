@@ -219,6 +219,28 @@ void main() {
     expect(find.descendant(of: bell, matching: find.text('2')), findsNothing, reason: 'they have been read');
   });
 
+  testWidgets('a long notification is short until it is tapped', (tester) async {
+    final rig = await open(tester, client: {'fname': 'Amina', 'loan_status': 'NONE', 'unread_notifications': 0});
+    const full = 'Hello Amina, this is your weekly reminder.\n\nOpen My Books.';
+    rig.backend.handlers['get_notifications'] = (_) => FakeBackend.ok({
+      'notifications': [
+        {'id': 5, 'title': 'Record your sales this week', 'body': full, 'created_at': '2026-12-28 08:01:00', 'is_new': true},
+        {'id': 4, 'title': 'Payment confirmed', 'body': 'Thank you.', 'created_at': '2026-12-27 08:01:00', 'is_new': false},
+      ],
+    });
+    await tester.tap(find.byKey(const Key('notifications')));
+    await tester.pumpAndSettle();
+    const short = 'Hello Amina, this is your weekly reminder. Open My Books.';
+    expect(tester.widget<Text>(find.text(short)).maxLines, 2);
+    expect(find.byIcon(Icons.expand_more), findsOneWidget, reason: 'only the long one opens');
+    await tester.tap(find.byKey(const Key('notification-5')));
+    await tester.pumpAndSettle();
+    expect(find.text(full), findsOneWidget);
+    await tester.tap(find.byKey(const Key('notification-5')));
+    await tester.pumpAndSettle();
+    expect(find.text(short), findsOneWidget);
+  });
+
   testWidgets('no notifications, a failure, and an older server without them', (tester) async {
     final rig = await open(tester, client: {'fname': 'Amina', 'loan_status': 'NONE', 'unread_notifications': 0});
     rig.backend.handlers['get_notifications'] = (_) => FakeBackend.json(500, {'status': 'error', 'message': 'Something went wrong. Please try again.'});

@@ -38,6 +38,7 @@ class LoanRow {
         : asString(j['due_date']),
   );
   DateTime? get nextPayment => parseDate(asString(j['next_payment']));
+  int get lateAmount => asInt(j['late_amount']);
 
   bool get owing => LoanStatus.canPay(status, balance);
   bool get cleared => status == LoanStatus.cleared;
@@ -269,11 +270,12 @@ class _LoanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = loan;
-    final due = l.dueDate;
+    // While money is owed, the date that matters is the next installment.
+    final due = l.owing ? l.nextPayment ?? l.dueDate : l.dueDate;
     final daysLeft = due?.difference(DateTime.now()).inDays;
     final dueColor = !l.owing || daysLeft == null
         ? Brand.muted
-        : (daysLeft < 0
+        : (daysLeft < 0 || l.lateAmount > 0
               ? Brand.red
               : (daysLeft <= 3 ? Brand.orange : Brand.muted));
     Widget cell(String label, String value, [Color? color]) => Expanded(
@@ -539,7 +541,7 @@ class LoanDetailsScreen extends StatelessWidget {
                       ),
                       col(t('Period'), l.periodLabel),
                       col(
-                        t('Due Date'),
+                        t('Final Due Date'),
                         l.dueDate == null ? '—' : shortDate(l.dueDate!),
                         Brand.orange,
                       ),
@@ -566,6 +568,16 @@ class LoanDetailsScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (l.lateAmount > 0) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        '${t('Overdue')}: ${ugx(l.lateAmount)}',
+                        style: const TextStyle(
+                          color: Brand.red,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ],
                 ],
               ),
@@ -848,6 +860,13 @@ class MyLoanScreen extends StatelessWidget {
                       next == null ? '—' : shortDate(next),
                       Brand.orange,
                     ),
+                    if (asInt(c['late_amount']) > 0)
+                      detail(
+                        Icons.error_outline,
+                        t('Overdue'),
+                        ugx(asInt(c['late_amount'])),
+                        Brand.red,
+                      ),
                   ],
                 ),
               ),

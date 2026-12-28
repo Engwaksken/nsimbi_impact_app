@@ -17,6 +17,8 @@ class StartupLoan {
       pendingPayments = asInt(j['pending_payments']),
       balance = asInt(j['balance']),
       dueDate = asString(j['due_date']),
+      nextPayment = asString(j['next_payment']),
+      lateAmount = asInt(j['late_amount']),
       appliedOn = asString(j['applied_on']),
       status = asString(j['status']).toUpperCase(),
       canPay = j['can_pay'] == true,
@@ -32,6 +34,10 @@ class StartupLoan {
   final int pendingPayments;
   final int balance;
   final String dueDate;
+
+  /// The next installment's date; '' from servers that don't send it.
+  final String nextPayment;
+  final int lateAmount;
   final String appliedOn;
   final String status;
   final bool canPay;

@@ -115,6 +115,19 @@ void main() {
       expect(rig.backend.requests.map((r) => r.action).toSet(), {'login', 'startup_get'});
     });
 
+    testWidgets('the next payment and what is late are shown when the server sends them', (tester) async {
+      final account = startupData();
+      (account['loans'] as List).first
+        ..['due_date'] = '2027-02-24'
+        ..['next_payment'] = '2027-01-24'
+        ..['late_amount'] = 120000;
+      await start(tester, account);
+      await signIn(tester);
+      expect(find.text('Next Payment: 24 Jan 2027'), findsOneWidget);
+      expect(find.text('Overdue: UGX 120,000'), findsOneWidget);
+      expect(find.text('Final Due Date: 24 Feb 2027'), findsOneWidget);
+    });
+
     testWidgets('not yet approved: told so, and cannot apply', (tester) async {
       await start(tester, startupData(approved: false, loans: []));
       await signIn(tester);

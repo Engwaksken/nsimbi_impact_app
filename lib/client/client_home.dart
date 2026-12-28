@@ -427,6 +427,7 @@ class _HomeTabState extends State<HomeTab> {
     final balance = asInt(c?['loan_balance']);
     final pending = asInt(c?['pending_payment_total']);
     final offer = c == null ? null : _offer(c);
+    final late = status == LoanStatus.overdue || asInt(c?['late_amount']) > 0;
     final (String label, String value, String hint) = c == null
         ? (t('Loading...'), '–', '')
         : switch (status) {
@@ -437,7 +438,7 @@ class _HomeTabState extends State<HomeTab> {
                   ? t('Waiting for confirmation: {amount}', {
                       'amount': ugx(pending),
                     })
-                  : status == LoanStatus.overdue
+                  : late
                   ? t('Overdue - please pay')
                   : t('Balance to repay'),
             ),
@@ -492,10 +493,10 @@ class _HomeTabState extends State<HomeTab> {
                   GreenChip(
                     hint,
                     key: pending > 0 ? const Key('pending-payments') : null,
-                    color: status == LoanStatus.overdue
+                    color: late
                         ? Brand.red
                         : Brand.greenDark,
-                    background: status == LoanStatus.overdue
+                    background: late
                         ? const Color(0xFFFDECEA)
                         : Brand.greenTint,
                   ),
@@ -583,6 +584,10 @@ class _HomeTabState extends State<HomeTab> {
           ? asString(c['next_payment'])
           : asString(c['due_date']),
     );
+    // Sent by newer servers. The amount is shown only when it isn't simply the
+    // installment above (part paid, or something late added).
+    final nextAmount = asInt(c['next_payment_amount']);
+    final lateAmount = asInt(c['late_amount']);
     return [
       const SizedBox(height: 20),
       Text(
@@ -629,7 +634,7 @@ class _HomeTabState extends State<HomeTab> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          t('Due Date'),
+                          t('Next Payment'),
                           style: const TextStyle(
                             fontSize: 11,
                             color: Brand.muted,
@@ -637,11 +642,29 @@ class _HomeTabState extends State<HomeTab> {
                         ),
                         Text(
                           due == null ? '—' : shortDate(due),
+                          key: const Key('next-payment-date'),
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        if (nextAmount > 0 &&
+                            (nextAmount - installment).abs() > 1000)
+                          Text(
+                            ugx(nextAmount),
+                            key: const Key('next-payment-amount'),
+                            style: const TextStyle(fontSize: 13),
+                          ),
+                        if (lateAmount > 0)
+                          Text(
+                            '${t('Overdue')}: ${ugx(lateAmount)}',
+                            key: const Key('late-amount'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Brand.red,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                       ],
                     ),
                   ),

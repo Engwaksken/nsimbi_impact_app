@@ -163,6 +163,48 @@ void main() {
     expect(find.byKey(const Key('loans-apply')), findsOneWidget);
   });
 
+  testWidgets('home, loans and my loan show the next installment, not the final due date', (tester) async {
+    final loan = {
+      ..._loan(42, 'OUTSTANDING', balance: 230000),
+      'due_date': '2027-02-24',
+      'next_payment': '2027-01-24',
+      'next_payment_amount': 172500,
+      'late_amount': 57500,
+    };
+    await open(tester, client: {'fname': 'Amina', ...loan}, loans: [loan]);
+    final date = find.byKey(const Key('next-payment-date'));
+    await tester.ensureVisible(date);
+    expect(tester.widget<Text>(date).data, '24 Jan 2027');
+    expect(find.text('Next Payment'), findsOneWidget);
+    expect(find.text('UGX 172,500'), findsOneWidget, reason: 'more than one installment, so the amount is shown');
+    expect(find.text('Overdue: UGX 57,500'), findsOneWidget);
+    expect(find.text('Overdue - please pay'), findsOneWidget);
+
+    await tapHome(tester, 'action-my-loan');
+    expect(find.text('24 Jan 2027'), findsOneWidget);
+    expect(find.text('24 Feb 2027'), findsOneWidget);
+    expect(find.text('UGX 57,500'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('tab-loans')));
+    await tester.pumpAndSettle();
+    expect(find.text('Due: 24 Jan 2027'), findsOneWidget);
+    await tester.tap(find.text('LOAN AMOUNT').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Final Due Date'), findsOneWidget);
+    expect(find.text('24 Feb 2027'), findsOneWidget);
+    expect(find.text('24 Jan 2027'), findsOneWidget);
+  });
+
+  testWidgets('one installment due, or an older server: just the date', (tester) async {
+    final loan = {..._loan(42, 'OUTSTANDING', balance: 230000), 'fname': 'Amina'};
+    await open(tester, client: {...loan, 'next_payment_amount': 115001, 'late_amount': 0});
+    expect(find.byKey(const Key('next-payment-date')), findsOneWidget);
+    expect(find.byKey(const Key('next-payment-amount')), findsNothing);
+    expect(find.byKey(const Key('late-amount')), findsNothing);
+  });
+
   testWidgets('my loan shows the status and how to get more, never the loan limit', (
     tester,
   ) async {

@@ -171,6 +171,7 @@ class _StartupHomeState extends State<StartupHome> {
 
   Widget _summary(StartupLoan? current, StartupLoan? review) {
     final due = current == null ? null : parseDate(current.dueDate);
+    final next = current == null ? null : parseDate(current.nextPayment);
     return Card(
       color: Brand.blueTint,
       child: Padding(
@@ -192,7 +193,14 @@ class _StartupHomeState extends State<StartupHome> {
                 key: const Key('startup-balance'),
                 style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Brand.blue),
               ),
-              if (due != null) Text(t('Due by {date}', {'date': shortDate(due)})),
+              if (next != null) Text('${t('Next Payment')}: ${shortDate(next)}', key: const Key('startup-next-payment')),
+              if (current.lateAmount > 0)
+                Text(
+                  '${t('Overdue')}: ${ugx(current.lateAmount)}',
+                  style: const TextStyle(color: Brand.red, fontWeight: FontWeight.w700),
+                ),
+              if (due != null)
+                Text(next == null ? t('Due by {date}', {'date': shortDate(due)}) : '${t('Final Due Date')}: ${shortDate(due)}'),
               Text(t('Paid so far {amount}', {'amount': ugx(current.paid)})),
               if (current.pendingPayments > 0)
                 Padding(

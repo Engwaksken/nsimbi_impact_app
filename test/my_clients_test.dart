@@ -136,6 +136,28 @@ void main() {
     expect(find.text('Client: Amina Nakato'), findsOneWidget);
   });
 
+  testWidgets('the three dots on a client call them or log a trip', (tester) async {
+    final rig = await openMyClients(tester);
+    await tester.tap(find.byKey(const Key('client-menu-startup-7')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('action-view')), findsOneWidget);
+    expect(find.byKey(const Key('action-call')), findsNothing, reason: 'no phone number');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('client-menu-client-20')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('action-call')));
+    await tester.pumpAndSettle();
+    expect(rig.dialer.dialled, ['0772 123456']);
+
+    await tester.tap(find.byKey(const Key('client-menu-client-20')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('action-log-trip')));
+    await tester.pumpAndSettle();
+    expect(find.text('Client: Amina Nakato'), findsOneWidget);
+  });
+
   testWidgets('a failed load says why and can be retried', (tester) async {
     var fail = true;
     final rig = await openMyClients(tester, setup: (b) {

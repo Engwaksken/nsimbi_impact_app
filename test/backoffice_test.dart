@@ -37,6 +37,10 @@ void pendingLoans(FakeBackend b) {
         'expected_impact': 'More sales', 'info_status': '', 'info_request': '', 'info_response': '',
         'has_existing_loans': 'yes', 'existing_loans_details': 'SACCO, 200,000 left',
         'makes_offer': true, 'nin': 'CM900', 'nin_verified': false,
+        'repayment_record': {
+          'level': 'late', 'label': 'Late now',
+          'text': 'Behind by UGX 100,000 on loan #12, 27 days late now. 1 of 2 payments due so far were late; the longest delay was 27 days.',
+        },
       },
       {
         'id': 22, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'status': 'INFO_PROVIDED',
@@ -241,6 +245,24 @@ void main() {
     expect(body, containsPair('decision', 'reject'));
     expect(body, containsPair('reason', 'Balance too high'));
     expect(find.text('Top-up request rejected.'), findsOneWidget);
+  });
+
+  testWidgets('reviewers see how the client has repaid before', (tester) async {
+    await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office');
+      summary(b, caps());
+      pendingLoans(b);
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-reviews');
+    expect(find.text('Late now'), findsOneWidget);
+    await openTile(tester, 'review-21');
+    expect(find.textContaining('27 days late now'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // A server that does not send the record yet: the page still opens.
+    await openTile(tester, 'review-22');
+    expect(find.byKey(const Key('repayment-record')), findsNothing);
   });
 
   testWidgets('an accountant does not review loans', (tester) async {

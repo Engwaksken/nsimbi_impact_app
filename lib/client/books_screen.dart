@@ -333,7 +333,13 @@ class _BooksTabState extends State<BooksTab> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(ugx(e.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
-                    if (e.id != null) IconButton(tooltip: t('Delete'), icon: const Icon(Icons.delete_outline), onPressed: () => _delete(e)),
+                    if (e.id != null)
+                      RowMenu(
+                        key: Key('entry-menu-${e.id}'),
+                        actions: [
+                          RowAction(id: 'delete', label: t('Delete'), icon: Icons.delete_outline, danger: true, onTap: () => _delete(e)),
+                        ],
+                      ),
                   ],
                 ),
               ),

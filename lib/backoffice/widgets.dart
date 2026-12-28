@@ -4,6 +4,7 @@ import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../theme.dart';
 import '../ui/common.dart';
+import 'backoffice_api.dart';
 
 /// Loads a list from the server, with pull-to-refresh and the error in
 /// words. [build] gets a reload to call after an action.
@@ -100,13 +101,14 @@ Future<void> openBoAction(BuildContext context, Widget page, Future<void> Functi
 
 /// One row of a list: who, how much, and a line of detail.
 class BoTile extends StatelessWidget {
-  const BoTile({super.key, required this.title, required this.amount, required this.lines, required this.onTap, this.badge});
+  const BoTile({super.key, required this.title, required this.amount, required this.lines, required this.onTap, this.badge, this.repayment});
 
   final String title;
   final String amount;
   final List<String> lines;
   final VoidCallback onTap;
   final String? badge;
+  final RepaymentRecord? repayment;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -125,12 +127,15 @@ class BoTile extends StatelessWidget {
                   Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                   const SizedBox(height: 4),
                   for (final l in lines.where((l) => l.isNotEmpty)) Text(l, style: const TextStyle(color: Brand.muted)),
-                  if (badge != null) ...[
+                  if (badge != null || (repayment != null && !repayment!.isNew)) ...[
                     const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(color: Brand.warningTint, borderRadius: BorderRadius.circular(20)),
-                      child: Text(badge!, style: const TextStyle(color: Brand.warning, fontWeight: FontWeight.w600, fontSize: 12)),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (badge != null) _Pill(text: badge!, color: Brand.warning, tint: Brand.warningTint),
+                        if (repayment != null && !repayment!.isNew) RepaymentBadge(repayment!),
+                      ],
                     ),
                   ],
                 ],
@@ -141,6 +146,61 @@ class BoTile extends StatelessWidget {
             const Icon(Icons.chevron_right),
           ],
         ),
+      ),
+    ),
+  );
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text, required this.color, required this.tint});
+  final String text;
+  final Color color;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(20)),
+    child: Text(text, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12)),
+  );
+}
+
+/// "Late now", "Paid late before", "Pays on time"...
+class RepaymentBadge extends StatelessWidget {
+  const RepaymentBadge(this.record, {super.key});
+  final RepaymentRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (record.level) {
+      'late' => Brand.error,
+      'was_late' => Brand.warning,
+      'good' => Brand.greenDark,
+      _ => Brand.muted,
+    };
+    return _Pill(text: record.label, color: color, tint: color.withValues(alpha: .12));
+  }
+}
+
+/// The client's repayment record, for whoever decides on their loan.
+class RepaymentCard extends StatelessWidget {
+  const RepaymentCard(this.record, {super.key});
+  final RepaymentRecord record;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    key: const Key('repayment-record'),
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t('Repayment record'), style: const TextStyle(color: Brand.muted, fontSize: 13)),
+          const SizedBox(height: 6),
+          RepaymentBadge(record),
+          const SizedBox(height: 6),
+          Text(record.text, style: const TextStyle(fontSize: 16)),
+        ],
       ),
     ),
   );

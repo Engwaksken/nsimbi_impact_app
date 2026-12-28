@@ -34,6 +34,7 @@ class PendingLoansScreen extends StatelessWidget {
               : l.status == 'INFO_PROVIDED'
               ? t('Information sent')
               : null,
+          repayment: l.repayment,
           onTap: () => openBoAction(context, LoanReviewScreen(loan: l, officers: d.officers), reload),
         ),
     ],
@@ -169,6 +170,7 @@ class _LoanReviewScreenState extends State<LoanReviewScreen> {
           Text(l.borrower, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
           Text([clientTypeLabel(l.clientType), l.phone].where((s) => s.isNotEmpty).join(' · '), style: const TextStyle(color: Brand.muted)),
           const SizedBox(height: 12),
+          if (l.repayment != null) ...[RepaymentCard(l.repayment!), const SizedBox(height: 8)],
           BoFacts([
             (t('Amount asked for'), ugx(l.requestedAmount)),
             if (l.makesOffer) (t('Loan limit'), l.loanLimit > 0 ? ugx(l.loanLimit) : t('Not set')),

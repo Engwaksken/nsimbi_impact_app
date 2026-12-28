@@ -149,7 +149,15 @@ class _MyClientsScreenState extends State<MyClientsScreen> {
                 ),
               ),
             for (final client in _clients) ...[
-              _ClientCard(client: client, onTap: () => _open(client)),
+              _ClientCard(
+                client: client,
+                onTap: () => _open(client),
+                actions: [
+                  RowAction(id: 'view', label: t('View'), icon: Icons.visibility_outlined, onTap: () => _open(client)),
+                  if (client.phone.isNotEmpty) RowAction(id: 'call', label: t('Call'), icon: Icons.call, onTap: () => _call(client)),
+                  RowAction(id: 'log-trip', label: t('Log a trip to them'), icon: Icons.two_wheeler, onTap: () => _logTrip(client)),
+                ],
+              ),
               const SizedBox(height: 8),
             ],
             if (_loading) const Loading(),
@@ -160,8 +168,24 @@ class _MyClientsScreenState extends State<MyClientsScreen> {
     );
   }
 
+  /// Opens the phone's dialer, or copies the number where there is none (iOS
+  /// for now), closing [sheet] first so the message shows.
+  Future<void> _call(MyClient client, {BuildContext? sheet}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await ServicesScope.of(context).dialer.dial(client.phone)) return;
+    await Clipboard.setData(ClipboardData(text: client.phone));
+    if (sheet != null && sheet.mounted) Navigator.pop(sheet);
+    messenger.showSnackBar(SnackBar(content: Text(t('Number copied: {phone}', {'phone': client.phone}))));
+  }
+
+  void _logTrip(MyClient client) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => TripFormScreen(user: widget.user, subject: client.subject, place: client.place),
+    ),
+  );
+
   Future<void> _open(MyClient client) async {
-    final dialer = ServicesScope.of(context).dialer;
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -192,14 +216,7 @@ class _MyClientsScreenState extends State<MyClientsScreen> {
                   key: const Key('client-call'),
                   icon: const Icon(Icons.call),
                   label: Text(t('Call')),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    if (await dialer.dial(client.phone)) return;
-                    // No dialer (iOS for now): copy it, and close the sheet so the message shows.
-                    await Clipboard.setData(ClipboardData(text: client.phone));
-                    if (sheet.mounted) Navigator.pop(sheet);
-                    messenger.showSnackBar(SnackBar(content: Text(t('Number copied: {phone}', {'phone': client.phone}))));
-                  },
+                  onPressed: () => _call(client, sheet: sheet),
                 ),
               const SizedBox(height: 8),
               FilledButton.icon(
@@ -208,12 +225,7 @@ class _MyClientsScreenState extends State<MyClientsScreen> {
                 label: Text(t('Log a trip to them')),
                 onPressed: () {
                   Navigator.pop(sheet);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => TripFormScreen(user: widget.user, subject: client.subject, place: client.place),
-                    ),
-                  );
+                  _logTrip(client);
                 },
               ),
             ],
@@ -225,7 +237,8 @@ class _MyClientsScreenState extends State<MyClientsScreen> {
 }
 
 class _ClientCard extends StatelessWidget {
-  const _ClientCard({required this.client, required this.onTap});
+  const _ClientCard({required this.client, required this.onTap, required this.actions});
+  final List<RowAction> actions;
   final MyClient client;
   final VoidCallback onTap;
 
@@ -257,7 +270,7 @@ class _ClientCard extends StatelessWidget {
             ),
           ],
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: RowMenu(key: Key('client-menu-${client.type}-${client.id}'), actions: actions),
       ),
     );
   }

@@ -80,6 +80,22 @@ class BoChoice {
 
 int _money(dynamic v) => asDouble(v).round();
 
+/// How a client has repaid their loans before, in the server's words.
+class RepaymentRecord {
+  const RepaymentRecord({required this.level, required this.label, required this.text});
+
+  static RepaymentRecord? fromJson(dynamic v) => v is Map && asString(v['level']).isNotEmpty
+      ? RepaymentRecord(level: asString(v['level']), label: asString(v['label']), text: asString(v['text']))
+      : null;
+
+  /// 'late' (behind now or defaulted), 'was_late', 'good' or 'new' (nothing to judge yet).
+  final String level;
+  final String label;
+  final String text;
+
+  bool get isNew => level == 'new';
+}
+
 /// A loan request waiting for an admin's decision.
 class PendingLoan {
   PendingLoan.fromJson(Map<String, dynamic> j)
@@ -105,7 +121,8 @@ class PendingLoan {
       infoResponse = asString(j['info_response']),
       makesOffer = j['makes_offer'] == true,
       nin = asString(j['nin']),
-      ninVerified = j['nin_verified'] != false;
+      ninVerified = j['nin_verified'] != false,
+      repayment = RepaymentRecord.fromJson(j['repayment_record']);
 
   final int id;
   final String borrower;
@@ -134,6 +151,9 @@ class PendingLoan {
   final bool makesOffer;
   final String nin;
   final bool ninVerified;
+
+  /// Null when the server does not send it or could not work it out.
+  final RepaymentRecord? repayment;
 
   bool get infoRequested => infoStatus == 'requested';
 }

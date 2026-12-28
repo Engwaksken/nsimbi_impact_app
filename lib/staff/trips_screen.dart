@@ -282,6 +282,14 @@ class _PendingCard extends StatelessWidget {
                   ),
                 ),
                 Text(ugx(trip.amount), style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (rejected)
+                  RowMenu(
+                    key: const Key('trip-menu'),
+                    actions: [
+                      if (onFix != null) RowAction(id: 'fix', label: t('Fix'), icon: Icons.edit_outlined, onTap: onFix!),
+                      RowAction(id: 'remove', label: t('Remove'), icon: Icons.delete_outline, danger: true, onTap: onRemove),
+                    ],
+                  ),
               ],
             ),
             const SizedBox(height: 4),
@@ -292,18 +300,15 @@ class _PendingCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text([trip.error!, ...trip.fieldErrors.values].join(' '), style: TextStyle(color: rejected ? Brand.error : Brand.warning)),
             ],
-            if (rejected)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(onPressed: onRemove, child: Text(t('Remove'))),
-                  if (onFix != null)
-                    FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size(96, 40)),
-                      onPressed: onFix,
-                      child: Text(t('Fix')),
-                    ),
-                ],
+            // Nothing is saved until it is fixed, so Fix is not only in the menu.
+            if (rejected && onFix != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(96, 40)),
+                  onPressed: onFix,
+                  child: Text(t('Fix')),
+                ),
               ),
           ],
         ),

@@ -95,3 +95,42 @@ class Loading extends StatelessWidget {
     child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()),
   );
 }
+
+/// One action in a [RowMenu].
+class RowAction {
+  const RowAction({required this.id, required this.label, required this.icon, required this.onTap, this.danger = false});
+  final String id;
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  /// Shown in red: it removes something.
+  final bool danger;
+}
+
+/// The three dots at the end of a list row, holding the row's actions.
+class RowMenu extends StatelessWidget {
+  const RowMenu({super.key, required this.actions});
+  final List<RowAction> actions;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<RowAction>(
+    tooltip: t('Actions'),
+    icon: const Icon(Icons.more_vert),
+    onSelected: (a) => a.onTap(),
+    itemBuilder: (_) => [
+      for (final a in actions)
+        PopupMenuItem(
+          key: Key('action-${a.id}'),
+          value: a,
+          child: Row(
+            children: [
+              Icon(a.icon, size: 20, color: a.danger ? Brand.error : Brand.muted),
+              const SizedBox(width: 12),
+              Flexible(child: Text(a.label, style: a.danger ? const TextStyle(color: Brand.error) : null)),
+            ],
+          ),
+        ),
+    ],
+  );
+}

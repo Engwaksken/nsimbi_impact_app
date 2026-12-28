@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase: the app config is added on the build machine, and a service account
+# key (secret) must never be committed, whatever it is called.
+/android/app/google-services.json
+*firebase-adminsdk*.json

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:nsimbi_impact/auth/session_store.dart';
 import 'package:nsimbi_impact/client/photo_source.dart';
 import 'package:nsimbi_impact/client/speech.dart';
 import 'package:nsimbi_impact/l10n/l10n.dart';
+import 'package:nsimbi_impact/notifications/push_messaging.dart';
 import 'package:nsimbi_impact/services.dart';
 import 'package:nsimbi_impact/staff/phone_dialer.dart';
 import 'package:nsimbi_impact/staff/trip_queue.dart';
@@ -89,7 +91,7 @@ class TestRig {
   TestRig({StoredSession? session, VoiceGuide? voice}) {
     store.session = session;
     api = ApiClient(endpoint: Uri.parse('https://test.invalid/api.php'), post: backend.post);
-    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore), dialer: dialer, voice: voice);
+    services = Services(api: api, auth: AuthController(api: api, store: store), trips: TripQueue(queueStorage), photos: photos, speech: speech, language: LanguageController(languageStore), dialer: dialer, voice: voice, push: push);
   }
 
   final backend = FakeBackend();
@@ -99,6 +101,7 @@ class TestRig {
   final speech = FakeSpeech();
   final languageStore = MemoryLanguageStore();
   final dialer = FakeDialer();
+  final push = FakePush();
   late final ApiClient api;
   late final Services services;
 }
@@ -153,4 +156,26 @@ class FakeDialer implements PhoneDialer {
     dialled.add(number);
     return canDial;
   }
+}
+
+/// Stands in for Firebase. Off unless [on] is set.
+class FakePush implements PushMessaging {
+  bool on = false;
+  int asked = 0;
+  bool deleted = false;
+  final changes = StreamController<String>.broadcast();
+  final notes = StreamController<PushNote>.broadcast();
+
+  @override
+  Future<bool> start() async => on;
+  @override
+  Future<bool> askPermission() async => ++asked > 0;
+  @override
+  Future<String?> token() async => 'phone-code-1';
+  @override
+  Future<void> deleteToken() async => deleted = true;
+  @override
+  Stream<String> get tokenChanges => changes.stream;
+  @override
+  Stream<PushNote> get arrivals => notes.stream;
 }

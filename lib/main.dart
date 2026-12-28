@@ -10,6 +10,7 @@ import 'auth/first_run.dart';
 import 'auth/session_store.dart';
 import 'config.dart';
 import 'l10n/l10n.dart';
+import 'notifications/push_messaging.dart';
 import 'services.dart';
 import 'staff/trip_queue.dart';
 
@@ -23,6 +24,7 @@ Future<void> main() async {
     language: LanguageController(FileLanguageStore()),
     firstRun: FirstRunController(FileFirstRunStore()),
     voice: VoiceGuide(DeviceSpeaker(), FileSpeakerStore(), recordings, OnlineRecordings(AppConfig.voiceUri)),
+    push: FirebasePushMessaging(),
   );
   // Read the language first so the first screen already shows in it.
   await services.language.load();

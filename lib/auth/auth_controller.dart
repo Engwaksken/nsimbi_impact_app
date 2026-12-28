@@ -28,6 +28,9 @@ class AuthController extends ChangeNotifier {
   /// existing app; not when the app opens with a saved sign-in.
   bool welcomePending = false;
 
+  /// Runs before signing out, while the server still accepts the token.
+  Future<void> Function()? beforeSignOut;
+
   void welcomeDone() {
     welcomePending = false;
     notifyListeners();
@@ -88,7 +91,10 @@ class AuthController extends ChangeNotifier {
     _set(AuthStatus.signedIn);
   }
 
-  Future<void> signOut() => _endSession(null);
+  Future<void> signOut() async {
+    await beforeSignOut?.call();
+    await _endSession(null);
+  }
 
   /// Call when the server rejects the token (401) or the account (403).
   Future<void> sessionRejected(ApiException e) =>

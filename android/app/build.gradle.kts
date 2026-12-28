@@ -13,6 +13,10 @@ val keyProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+// Notifications need Firebase's google-services.json in this folder. Without
+// it the app builds and works, with notifications off.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 val hasUploadKey = keyProperties.getProperty("storeFile")?.let { file(it).exists() } == true
 
 android {

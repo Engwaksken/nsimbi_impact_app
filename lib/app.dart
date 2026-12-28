@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,7 @@ import 'auth/user.dart';
 import 'backoffice/backoffice_home.dart';
 import 'client/client_home.dart';
 import 'eso/eso_home.dart';
+import 'notifications/push_messaging.dart';
 import 'services.dart';
 import 'staff/staff_home.dart';
 import 'startup/startup_home.dart';
@@ -24,17 +27,39 @@ class NsimbiApp extends StatefulWidget {
 }
 
 class _NsimbiAppState extends State<NsimbiApp> {
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+  late final StreamSubscription<PushNote> _notes;
+
   @override
   void initState() {
     super.initState();
     widget.services.language.addListener(_languageChanged);
+    _notes = widget.services.push.arrivals.listen(_showNote);
   }
 
   @override
   void dispose() {
     widget.services.language.removeListener(_languageChanged);
+    _notes.cancel();
     super.dispose();
   }
+
+  /// Android only pops notifications up when the app is not open.
+  void _showNote(PushNote n) => _messenger.currentState?.showSnackBar(
+    SnackBar(
+      key: const Key('push-note'),
+      duration: const Duration(seconds: 10),
+      showCloseIcon: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(n.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(n.body),
+        ],
+      ),
+    ),
+  );
 
   /// Text comes from t(), so every screen is rebuilt to show the new language.
   /// Screens keep their state: typed text and open pages stay as they are.
@@ -54,6 +79,7 @@ class _NsimbiAppState extends State<NsimbiApp> {
       services: services,
       child: MaterialApp(
         title: 'Nsimbi Impact',
+        scaffoldMessengerKey: _messenger,
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         // Newer Android versions close the app on Back unless it says it handles

@@ -9,6 +9,8 @@ import 'client/client_api.dart';
 import 'client/photo_source.dart';
 import 'client/speech.dart';
 import 'l10n/l10n.dart';
+import 'notifications/push_controller.dart';
+import 'notifications/push_messaging.dart';
 import 'staff/outreach_api.dart';
 import 'staff/phone_dialer.dart';
 import 'staff/trip_queue.dart';
@@ -26,6 +28,7 @@ class Services {
     PhoneDialer? dialer,
     FirstRunController? firstRun,
     VoiceGuide? voice,
+    PushMessaging? push,
   }) : outreach = OutreachApi(api),
        language = language ?? LanguageController(),
        client = ClientApi(api),
@@ -36,7 +39,8 @@ class Services {
        speech = speech ?? DeviceSpeechInput(),
        dialer = dialer ?? DevicePhoneDialer(),
        firstRun = firstRun ?? (FirstRunController(MemoryFirstRunStore())..introSeen = true),
-       voice = voice ?? VoiceGuide(SilentSpeaker());
+       voice = voice ?? VoiceGuide(SilentSpeaker()),
+       push = PushController(api: api, auth: auth, messaging: push ?? NoPushMessaging());
 
   final ApiClient api;
   final AuthController auth;
@@ -52,6 +56,7 @@ class Services {
   final PhoneDialer dialer;
   final FirstRunController firstRun;
   final VoiceGuide voice;
+  final PushController push;
 }
 
 class ServicesScope extends InheritedWidget {

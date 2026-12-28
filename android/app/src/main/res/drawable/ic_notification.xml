@@ -1,0 +1,6 @@
+<!-- White shape on clear, as Android needs for the status bar: a banknote. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M2,6h20v12h-20zM12,9a3,3 0,1 0,0 6a3,3 0,1 0,0 -6zM4,8v2a2,2 0,0 0,2 -2zM20,8h-2a2,2 0,0 0,2 2zM4,16h2a2,2 0,0 0,-2 -2zM20,16v-2a2,2 0,0 0,-2 2z"/>
+</vector>

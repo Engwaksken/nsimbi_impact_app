@@ -10,6 +10,8 @@ import 'package:nsimbi_impact/auth/user.dart';
 import 'package:nsimbi_impact/l10n/l10n.dart';
 
 import 'fakes.dart';
+import 'client_features_test.dart' show tapHome;
+import 'staff_loans_test.dart' show openStaff, staffMember, tapApply;
 import 'backoffice_test.dart' show backOfficeData;
 import 'my_clients_test.dart' show rows;
 import 'register_test.dart' show fillStep1, fillStep2, openSignUp, tapButton;
@@ -225,6 +227,20 @@ void main() {
         await tapButton(tester, 'reg-next');
         expect(find.text(t('Step {n} of 3', {'n': 3})), findsOneWidget);
         await look('sign-up 3');
+      });
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    });
+
+    testWidgets('the staff loan form fits a small phone in ${language.name}', (tester) async {
+      final problems = await check(tester, (look) async {
+        final rig = await openStaff(tester, staffMember());
+        await tapHome(tester, 'action-apply');
+        await tapApply(tester, 'kind-business');
+        await look('staff loan');
+        await tapApply(tester, 'payout-bank');
+        await tapApply(tester, 'apply-send');
+        await look('staff loan errors');
+        expect(rig.backend.sent('request_loan'), isEmpty);
       });
       expect(problems, isEmpty, reason: problems.join('\n'));
     });

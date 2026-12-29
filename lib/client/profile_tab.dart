@@ -70,7 +70,8 @@ class ProfileTab extends StatelessWidget {
             leading: const BackButton(),
             title: Text(t('Profile')),
             actions: [
-              if (c != null)
+              // Staff details are kept by the office.
+              if (c != null && !isStaffBorrower(c))
                 TextButton.icon(
                   key: const Key('action-profile'),
                   style: TextButton.styleFrom(foregroundColor: Colors.white),
@@ -170,7 +171,7 @@ class ProfileTab extends StatelessWidget {
                     FieldRow(t('Gender'), asString(c['gender'])),
                     FieldRow(t('Date of birth'), asString(c['dob'])),
                     FieldRow('NIN', asString(c['nin'])),
-                    FieldRow(t('District'), asString(c['district'])),
+                    if (!isStaffBorrower(c)) FieldRow(t('District'), asString(c['district'])),
                     FieldRow(t('Location / village'), asString(c['location'])),
                   ]),
                   _section(
@@ -199,6 +200,7 @@ class ProfileTab extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (!isStaffBorrower(c))
                   _section(t('Next of Kin'), Icons.family_restroom, [
                     FieldRow(t('Name'), asString(c['nok_name'])),
                     FieldRow(t('Phone number'), asString(c['nok_tel'])),
@@ -221,9 +223,11 @@ class ProfileTab extends StatelessWidget {
                       ),
                   ]),
                   Text(
-                    t(
-                      'To change your name, NIN, business or bank details, contact your loan officer or the Nsimbi office.',
-                    ),
+                    isStaffBorrower(c)
+                        ? t('To change your details, contact the Nsimbi office.')
+                        : t(
+                            'To change your name, NIN, business or bank details, contact your loan officer or the Nsimbi office.',
+                          ),
                     style: const TextStyle(color: Brand.muted),
                   ),
                 ],

@@ -35,7 +35,7 @@ class EditableLoansScreen extends StatelessWidget {
           title: l.borrower,
           amount: ugx(l.amount),
           lines: [
-            [t('Loan #{id}', {'id': l.id}), clientTypeLabel(l.clientType)].where((s) => s.isNotEmpty).join(' · '),
+            [t('Loan #{id}', {'id': l.id}), clientTypeLabel(l.clientType, l.loanPurpose)].where((s) => s.isNotEmpty).join(' · '),
             [l.product, l.term].where((s) => s.isNotEmpty).join(' · '),
           ],
           badge: _statusLabel(l.status),
@@ -134,7 +134,7 @@ class _EditLoanScreenState extends State<EditLoanScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
           Text(l.borrower, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-          Text([clientTypeLabel(l.clientType), l.phone].where((s) => s.isNotEmpty).join(' · '), style: const TextStyle(color: Brand.muted)),
+          Text([clientTypeLabel(l.clientType, l.loanPurpose), l.phone].where((s) => s.isNotEmpty).join(' · '), style: const TextStyle(color: Brand.muted)),
           const SizedBox(height: 12),
           BoFacts([
             (t('Status'), _statusLabel(l.status)),

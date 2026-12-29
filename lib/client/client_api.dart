@@ -32,6 +32,7 @@ class ClientApi {
     required String expectedImpact,
     required String? hasOtherLoans,
     String otherLoansDetails = '',
+    Map<String, String> staffFields = const {},
   }) async {
     final res = await api.call('request_loan', {
       'product_id': productId,
@@ -39,6 +40,8 @@ class ClientApi {
       'loan_reason': loanReason.trim(),
       'expected_impact': expectedImpact.trim(),
       ...otherLoansPayload(hasOtherLoans, otherLoansDetails),
+      // Staff: the kind of loan, the business and where to send the money.
+      ...staffFields,
     });
     return asString(res['message']);
   }

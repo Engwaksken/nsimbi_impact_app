@@ -108,12 +108,106 @@ class LoanProduct {
 String _trim(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2).replaceAll(RegExp(r'0+$'), '');
 
 class LoanTerms {
-  const LoanTerms({required this.products, required this.feeNote});
+  const LoanTerms({required this.products, required this.feeNote, this.staff});
   final List<LoanProduct> products;
   final String feeNote;
 
-  factory LoanTerms.fromJson(Map<String, dynamic> d) =>
-      LoanTerms(products: [for (final p in asMapList(d['products'])) LoanProduct.fromJson(p)], feeNote: asString(d['fee_note']));
+  /// Only for staff members, who choose a salary loan or a business loan.
+  final StaffLoanTerms? staff;
+
+  factory LoanTerms.fromJson(Map<String, dynamic> d) => LoanTerms(
+    products: [for (final p in asMapList(d['products'])) LoanProduct.fromJson(p)],
+    feeNote: asString(d['fee_note']),
+    staff: d['staff'] is Map ? StaffLoanTerms.fromJson(asMap(d['staff'])) : null,
+  );
+}
+
+/// The two kinds of loan a staff member may have, one of each at a time.
+class LoanPurpose {
+  static const salary = 'salary';
+  static const business = 'business';
+
+  static String label(String purpose) => purpose == business ? t('Business loan') : t('Salary loan');
+
+  /// The kind of a loan from get_client or get_loans; '' for clients, whose
+  /// loans have no kind.
+  static String of(Map<String, dynamic> loan) => asString(loan['loan_kind']).isEmpty ? '' : label(asString(loan['loan_purpose']));
+}
+
+/// Whether this person may apply now. Staff may already have one loan, so the
+/// server says; for clients it follows from the loan they have.
+bool canApplyNow(Map<String, dynamic> client) =>
+    client['can_apply'] is bool ? client['can_apply'] == true : LoanStatus.canApply(asString(client['loan_status']));
+
+bool isStaffBorrower(Map<String, dynamic>? client) => asString(client?['account_type']) == 'staff';
+
+class StaffLoanKind {
+  StaffLoanKind.fromJson(Map<String, dynamic> j)
+    : purpose = asString(j['purpose']),
+      open = j['open'] == true,
+      limit = asDouble(j['limit']).round(),
+      products = [for (final p in asMapList(j['products'])) LoanProduct.fromJson(p)];
+
+  final String purpose;
+
+  /// False when they already have a loan or application of this kind.
+  final bool open;
+
+  /// 0 = not known yet (a business limit needs the sales of the business).
+  final int limit;
+  final List<LoanProduct> products;
+}
+
+/// get_loan_terms data.staff.
+class StaffLoanTerms {
+  StaffLoanTerms.fromJson(Map<String, dynamic> j)
+    : kinds = [for (final k in asMapList(j['kinds'])) StaffLoanKind.fromJson(k)],
+      business = {for (final f in staffBusinessFields) f: asString(asMap(j['business'])[f])},
+      businessTypes = _strings(j['business_types']),
+      businessPeriods = _strings(j['business_periods']),
+      businessSales = _strings(j['business_sales']),
+      phone = asString(j['phone']),
+      bankName = asString(j['bank_name']),
+      bankAccount = asString(j['bank_account']);
+
+  final List<StaffLoanKind> kinds;
+
+  /// What they gave last time, keyed by [staffBusinessFields].
+  final Map<String, String> business;
+  final List<String> businessTypes;
+  final List<String> businessPeriods;
+  final List<String> businessSales;
+  final String phone;
+  final String bankName;
+  final String bankAccount;
+}
+
+List<String> _strings(dynamic v) => [for (final e in (v is List ? v : const [])) asString(e)];
+
+/// The server's names for the business details (STAFF_BUSINESS_FIELDS).
+const staffBusinessFields = ['business_name', 'business_type', 'business_location', 'business_period', 'business_sales_last', 'business_sales_prev'];
+
+/// How the money is sent; the values request_loan takes.
+const payoutMobileMoney = 'Mobile Money';
+const payoutBank = 'Bank Transfer';
+
+/// The staff part of an application, keyed by the server's field names. The
+/// limit for a business loan is worked out by the server from the sales.
+Map<String, String> validateStaffLoan({required String purpose, required Map<String, String> fields, required String? method}) {
+  String v(String f) => fields[f]?.trim() ?? '';
+  return {
+    if (purpose == LoanPurpose.business) ...{
+      if (v('business_name').isEmpty) 'business_name': t('Enter the name of the business.'),
+      if (v('business_type').isEmpty) 'business_type': t('Choose the type of business.'),
+      if (v('business_location').isEmpty) 'business_location': t('Enter where the business is.'),
+      for (final f in const ['business_period', 'business_sales_last', 'business_sales_prev'])
+        if (v(f).isEmpty) f: t('Choose one from the list.'),
+    },
+    if (method == null) 'loan_method': t('Choose how you want to receive the money.'),
+    if (method == payoutMobileMoney && !looksLikePhone(v('phone'))) 'phone': t('Enter a valid phone number, e.g. 0772 123456.'),
+    if (method == payoutBank && v('bank_name').isEmpty) 'bank_name': t('Enter the name of your bank.'),
+    if (method == payoutBank && v('bank_account').isEmpty) 'bank_account': t('Enter your account number.'),
+  };
 }
 
 /// Checks a loan application before it is sent; the server checks again.

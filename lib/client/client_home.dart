@@ -282,10 +282,11 @@ class _HomeTabState extends State<HomeTab> {
     final offer = _offer(c);
     if (offer != null) {
       _open(OfferScreen(offer: offer));
-    } else if (LoanStatus.canApply(status)) {
+    } else if (canApplyNow(c)) {
       _open(const ApplyScreen());
     } else {
       final message = switch (status) {
+        _ when isStaffBorrower(c) => t('You already have a salary loan and a business loan. Clear one before you apply again.'),
         LoanStatus.outstanding || LoanStatus.overdue => t(
           'Please clear your active loan before applying again.',
         ),
@@ -396,6 +397,17 @@ class _HomeTabState extends State<HomeTab> {
                     const SizedBox(height: 12),
                     _speakButton(),
                     if (c != null) ..._repayment(c),
+                    // Staff may have a salary loan and a business loan; the card above shows one.
+                    if (asInt(c?['open_loans']) > 1) ...[
+                      const SizedBox(height: 16),
+                      MenuRow(
+                        key: const Key('action-open-loans'),
+                        icon: Icons.payments_outlined,
+                        title: t('You have {count} loans', {'count': asInt(c?['open_loans'])}),
+                        subtitle: t('See both and pay each one'),
+                        onTap: () => widget.onTab(1),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     MenuRow(
                       key: const Key('action-history'),
@@ -415,8 +427,11 @@ class _HomeTabState extends State<HomeTab> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(child: _creditTile(c)),
-                        const SizedBox(width: 12),
+                        // The credit score is for clients.
+                        if (!isStaffBorrower(c)) ...[
+                          Expanded(child: _creditTile(c)),
+                          const SizedBox(width: 12),
+                        ],
                         Expanded(child: _loanTile(c)),
                       ],
                     ),
@@ -476,6 +491,7 @@ class _HomeTabState extends State<HomeTab> {
               t('Ask for the amount you need'),
             ),
           };
+    final kind = c == null ? '' : LoanPurpose.of(c);
     return HeroCard(
       key: const Key('home-summary'),
       onTap: c == null ? null : () => _open(MyLoanScreen(client: c)),
@@ -486,7 +502,7 @@ class _HomeTabState extends State<HomeTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label,
+                  LoanStatus.canApply(status) || kind.isEmpty ? label : '$kind · $label',
                   key: const Key('loan-status'),
                   style: const TextStyle(color: Brand.muted, fontSize: 13),
                 ),

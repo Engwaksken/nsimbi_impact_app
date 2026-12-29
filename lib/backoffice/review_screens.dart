@@ -26,7 +26,7 @@ class PendingLoansScreen extends StatelessWidget {
           title: l.borrower,
           amount: ugx(l.requestedAmount),
           lines: [
-            [t('Loan #{id}', {'id': l.id}), clientTypeLabel(l.clientType), l.appliedOn].where((s) => s.isNotEmpty).join(' · '),
+            [t('Loan #{id}', {'id': l.id}), clientTypeLabel(l.clientType, l.loanPurpose), l.appliedOn].where((s) => s.isNotEmpty).join(' · '),
             [l.product, l.term].where((s) => s.isNotEmpty).join(' · '),
           ],
           badge: l.infoRequested
@@ -168,12 +168,20 @@ class _LoanReviewScreenState extends State<LoanReviewScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         children: [
           Text(l.borrower, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-          Text([clientTypeLabel(l.clientType), l.phone].where((s) => s.isNotEmpty).join(' · '), style: const TextStyle(color: Brand.muted)),
+          Text([clientTypeLabel(l.clientType, l.loanPurpose), l.phone].where((s) => s.isNotEmpty).join(' · '), style: const TextStyle(color: Brand.muted)),
           const SizedBox(height: 12),
+          if (l.otherOpenLoans.isNotEmpty) ...[
+            MessageBox(
+              key: const Key('other-open-loans'),
+              kind: MessageKind.warning,
+              text: '${t('Has another open loan')}: ${l.otherOpenLoans}',
+            ),
+            const SizedBox(height: 8),
+          ],
           if (l.repayment != null) ...[RepaymentCard(l.repayment!), const SizedBox(height: 8)],
           BoFacts([
             (t('Amount asked for'), ugx(l.requestedAmount)),
-            if (l.makesOffer) (t('Loan limit'), l.loanLimit > 0 ? ugx(l.loanLimit) : t('Not set')),
+            if (l.makesOffer || l.loanPurpose.isNotEmpty) (t('Loan limit'), l.loanLimit > 0 ? ugx(l.loanLimit) : t('Not set')),
             (t('Loan'), [l.product, l.term].where((s) => s.isNotEmpty).join(' · ')),
             (t('Applied'), l.appliedOn),
             (t('Reason for the loan'), l.reason),
@@ -189,6 +197,7 @@ class _LoanReviewScreenState extends State<LoanReviewScreen> {
             (t('Information asked for'), l.infoRequest),
             (t('Client\'s answer'), l.infoResponse),
           ]),
+          if (l.business.isNotEmpty) ...[const SectionTitle('Business'), BoFacts(l.business)],
           const SectionTitle('Your decision'),
           SegmentedButton<_Decision>(
             key: const Key('review-decision'),

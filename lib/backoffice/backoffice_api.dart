@@ -108,6 +108,12 @@ class PendingLoan {
       requestedAmount = _money(j['requested_amount']),
       systemAmount = _money(j['system_amount']),
       loanLimit = _money(j['loan_limit']),
+      loanPurpose = asString(j['loan_purpose']),
+      business = [
+        for (final f in (j['business'] is List ? j['business'] as List : const []))
+          if (f is Map) (asString(f['label']), asString(f['value'])),
+      ],
+      otherOpenLoans = asString(j['other_open_loans']),
       term = asString(j['term']),
       product = asString(j['product']),
       minAmount = _money(j['min_amount']),
@@ -133,6 +139,15 @@ class PendingLoan {
   final int requestedAmount;
   final int systemAmount;
   final int loanLimit;
+
+  /// Staff loans: 'salary' or 'business'; '' for everyone else.
+  final String loanPurpose;
+
+  /// The business behind a staff business loan (label, value).
+  final List<(String, String)> business;
+
+  /// Other open loans of the same person, also on another account; '' when none.
+  final String otherOpenLoans;
   final String term;
   final String product;
   final int minAmount;
@@ -194,6 +209,7 @@ class EditableLoan {
       clientType = asString(j['client_type']),
       phone = asString(j['phone']),
       status = asString(j['status']),
+      loanPurpose = asString(j['loan_purpose']),
       amount = _money(j['amount']),
       requestedAmount = _money(j['requested_amount']),
       term = asString(j['term']),
@@ -207,6 +223,7 @@ class EditableLoan {
   final int id;
   final String borrower;
   final String clientType;
+  final String loanPurpose;
   final String phone;
   final String status;
   final int amount;

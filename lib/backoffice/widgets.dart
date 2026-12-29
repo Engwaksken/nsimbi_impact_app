@@ -256,7 +256,10 @@ int? parseAmount(String s) {
   return digits.isEmpty ? null : int.tryParse(digits);
 }
 
-String clientTypeLabel(String type) => switch (type) {
+/// [purpose]: 'salary' or 'business' for a staff loan, when the server says.
+String clientTypeLabel(String type, [String purpose = '']) => switch (type) {
+  'member' when purpose == 'business' => t('Staff member - business'),
+  'member' when purpose == 'salary' => t('Staff member - salary'),
   'customer' => t('Client'),
   'member' => t('Staff member'),
   'startup' => t('Startup'),

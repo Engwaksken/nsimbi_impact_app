@@ -64,6 +64,14 @@ final spokenPrompts = <String, String>{
   ),
   'existing_loans_details': spoken('Tell us who you owe, how much is left and what you pay each month.'),
 
+  // Staff applications
+  'loan_kind': spoken('Choose a salary loan, or a business loan for your own business.'),
+  'sales_two_weeks': spoken('How much money did you make two weeks ago?'),
+  'loan_payout': spoken('How do you want to receive the money?'),
+  'payout_phone': spoken('Enter the Mobile Money number to send the money to.'),
+  'bank_name': spoken('Enter the name of your bank.'),
+  'bank_account': spoken('Enter your account number.'),
+
   // What each other screen is for, said as it opens
   'login': spoken('Sign in with your email, phone number or username, and your password. If you have no account, tap Sign Up.'),
   'change_password': spoken('Enter your current password, then type the new password two times.'),

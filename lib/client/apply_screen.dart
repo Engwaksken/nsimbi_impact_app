@@ -11,13 +11,14 @@ import '../ui/common.dart';
 import 'models.dart';
 import 'other_loans_field.dart';
 import 'pay_screen.dart' show DoneScreen;
+import 'staff_loan_fields.dart';
 
 /// Loan application: choose a loan product and the amount wanted. Staff
 /// review it and send an offer, which the client then accepts or declines.
+/// Staff members first choose a salary loan or a business loan, and there is
+/// no offer step: they are told once it is approved.
 class ApplyScreen extends StatefulWidget {
   const ApplyScreen({super.key});
-
-  /// Shown for guidance only; the server does not cap the request at it.
 
   @override
   State<ApplyScreen> createState() => _ApplyScreenState();
@@ -31,6 +32,9 @@ class _ApplyScreenState extends State<ApplyScreen> {
   String? _hasOtherLoans;
   LoanTerms? _terms;
   LoanProduct? _product;
+
+  /// Only for staff members.
+  StaffLoanForm? _staff;
   String? _loadError;
   String? _amountError;
   Map<String, String> _storyErrors = const {};
@@ -49,6 +53,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
     _reason.dispose();
     _impact.dispose();
     _otherLoans.dispose();
+    _staff?.dispose();
     super.dispose();
   }
 
@@ -59,18 +64,37 @@ class _ApplyScreenState extends State<ApplyScreen> {
       if (!mounted) return;
       setState(() {
         _terms = terms;
-        _product = terms.products.length == 1 ? terms.products.first : null;
+        _staff?.dispose();
+        _staff = terms.staff == null ? null : StaffLoanForm(terms.staff!);
+        _product = _products.length == 1 ? _products.first : null;
       });
     } catch (e) {
       if (mounted) setState(() => _loadError = describeError(context, e));
     }
   }
 
-  Future<void> _send() async {
+  /// For staff, the products of the kind they chose.
+  List<LoanProduct> get _products => _staff == null ? _terms?.products ?? const [] : _staff!.kind?.products ?? const [];
+
+  void _clearError(String field) => setState(() => _storyErrors = Map.of(_storyErrors)..remove(field));
+
+  /// The salary limit is fixed, so it is checked here too. The server works
+  /// the business limit out again from the sales sent.
+  String? _amountProblem() {
     final error = validateLoanAmount(_amount.text, _product);
+    final kind = _staff?.kind;
+    if (error == null && kind?.purpose == LoanPurpose.salary && parseShillings(_amount.text)! > kind!.limit) {
+      return t('The most you can request for a salary loan is {amount}.', {'amount': ugx(kind.limit)});
+    }
+    return error;
+  }
+
+  Future<void> _send() async {
+    final error = _amountProblem();
     final storyErrors = {
       ...validateLoanStory(_reason.text, _impact.text),
       ...validateOtherLoans(_hasOtherLoans, _otherLoans.text),
+      ...?_staff?.validate(),
     };
     setState(() {
       _amountError = _product == null ? null : error;
@@ -90,13 +114,16 @@ class _ApplyScreenState extends State<ApplyScreen> {
         expectedImpact: _impact.text,
         hasOtherLoans: _hasOtherLoans,
         otherLoansDetails: _otherLoans.text,
+        staffFields: _staff?.payload() ?? const {},
       );
       if (!mounted) return;
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<bool>(
           builder: (_) => DoneScreen(
             title: t('Application sent'),
-            message: message.isNotEmpty ? message : t('We will review it and send you an offer.'),
+            message: message.isNotEmpty
+                ? message
+                : (_staff == null ? t('We will review it and send you an offer.') : t('We will review it and let you know.')),
           ),
         ),
       );
@@ -117,6 +144,10 @@ class _ApplyScreenState extends State<ApplyScreen> {
   @override
   Widget build(BuildContext context) {
     final terms = _terms;
+    final staff = _staff;
+    final products = _products;
+    // Staff see the rest of the form once they have chosen the kind of loan.
+    final choosing = staff != null && staff.kind == null;
     return Scaffold(
       appBar: AppBar(title: Text(t('Apply for a loan')), actions: const [SpeakerButton(intro: 'apply')]),
       body: ListView(
@@ -129,9 +160,23 @@ class _ApplyScreenState extends State<ApplyScreen> {
               action: TextButton(onPressed: _load, child: Text(t('Retry'))),
             ),
           if (terms == null && _loadError == null) const Loading(),
-          if (terms != null && terms.products.isEmpty)
+          if (terms != null && staff != null) ...[
+            StaffLoanKindField(
+              form: staff,
+              enabled: !_sending,
+              onChanged: (kind) => setState(() {
+                staff.kind = kind;
+                _product = kind.products.length == 1 ? kind.products.first : null;
+                _amountError = null;
+                _formError = null;
+                _storyErrors = const {};
+              }),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (terms != null && !choosing && products.isEmpty)
             MessageBox(kind: MessageKind.info, text: t('No loans are open for applications right now. Please try again later.')),
-          if (terms != null && terms.products.isNotEmpty) ...[
+          if (terms != null && !choosing && products.isNotEmpty) ...[
             if (_formError != null) ...[MessageBox(text: _formError!), const SizedBox(height: 12)],
             Text(t('Which loan?'), style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
@@ -140,14 +185,14 @@ class _ApplyScreenState extends State<ApplyScreen> {
               onChanged: (id) {
                 if (_sending || id == null) return;
                 setState(() {
-                  _product = terms.products.firstWhere((p) => p.id == id);
+                  _product = products.firstWhere((p) => p.id == id);
                   _amountError = null;
                   _formError = null;
                 });
               },
               child: Column(
                 children: [
-                  for (final p in terms.products)
+                  for (final p in products)
                     Card(
                       margin: const EdgeInsets.only(bottom: 10),
                       child: RadioListTile<int>(
@@ -202,7 +247,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
                   hintText: t('e.g. Buy more stock for my shop'),
                   errorText: _storyErrors['loan_reason'],
                 ),
-                onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('loan_reason')),
+                onChanged: (_) => _clearError('loan_reason'),
               ),
             ),
             const SizedBox(height: 8),
@@ -222,7 +267,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
                   helperMaxLines: 2,
                   errorText: _storyErrors['expected_impact'],
                 ),
-                onChanged: (_) => setState(() => _storyErrors = Map.of(_storyErrors)..remove('expected_impact')),
+                onChanged: (_) => _clearError('expected_impact'),
               ),
             ),
             const SizedBox(height: 8),
@@ -239,13 +284,28 @@ class _ApplyScreenState extends State<ApplyScreen> {
                   ..remove('existing_loans_details');
               }),
             ),
+            if (staff != null) ...[
+              if (staff.isBusiness) StaffBusinessSection(form: staff, enabled: !_sending, errors: _storyErrors, onChanged: _clearError),
+              StaffPayoutSection(
+                form: staff,
+                enabled: !_sending,
+                errors: _storyErrors,
+                onMethod: (m) {
+                  staff.method = m;
+                  _clearError('loan_method');
+                },
+                onChanged: _clearError,
+              ),
+            ],
             const SizedBox(height: 16),
             MessageBox(
               kind: MessageKind.info,
               text: [
-                t(
-                  'Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.',
-                ),
+                staff == null
+                    ? t(
+                        'Staff will review your application and send you an offer with the exact amount, interest and repayments. You can accept or decline it.',
+                      )
+                    : t('The Nsimbi office will review your application. You will be told when it is approved.'),
                 if (terms.feeNote.isNotEmpty) terms.feeNote,
               ].join('\n\n'),
             ),
@@ -259,7 +319,9 @@ class _ApplyScreenState extends State<ApplyScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              t('You can have one application or loan at a time.'),
+              staff == null
+                  ? t('You can have one application or loan at a time.')
+                  : t('You can have one salary loan and one business loan at a time.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: Brand.muted),
             ),

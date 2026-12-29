@@ -24,6 +24,9 @@ class LoanRow {
   int get balance => asInt(j['loan_balance']);
   int get interest => asInt(j['interest']);
   double get interestRate => asDouble(j['interest_rate']);
+
+  /// "Salary loan" or "Business loan" for staff; '' for clients.
+  String get kind => LoanPurpose.of(j);
   int get surcharge => asInt(j['sur_charge']);
 
   /// Principal, interest and surcharge.
@@ -119,7 +122,7 @@ class LoansTab extends StatelessWidget {
                 if (data.loading && c == null) const Loading(),
                 if (c != null && loans.isEmpty)
                   _Empty(
-                    onApply: LoanStatus.canApply(asString(c['loan_status']))
+                    onApply: canApplyNow(c)
                         ? () => open(
                             const ApplyScreen(),
                           )
@@ -311,6 +314,7 @@ class _LoanCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (l.kind.isNotEmpty) Text(l.kind, style: const TextStyle(fontWeight: FontWeight.w700, color: Brand.blue)),
                         Text(
                           t('LOAN AMOUNT'),
                           style: const TextStyle(
@@ -529,7 +533,7 @@ class LoanDetailsScreen extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    t('Loan #{id}', {'id': '${l.id}'}),
+                    [t('Loan #{id}', {'id': '${l.id}'}), l.kind].where((s) => s.isNotEmpty).join(' · '),
                     style: const TextStyle(fontSize: 13, color: Brand.muted),
                   ),
                   const SizedBox(height: 14),
@@ -872,6 +876,8 @@ class MyLoanScreen extends StatelessWidget {
               ),
             ),
           ],
+          // Staff limits come from the salary or the business, not from these tips.
+          if (!isStaffBorrower(c)) ...[
           const SizedBox(height: 16),
           Card(
             color: Brand.greenTint,
@@ -922,7 +928,8 @@ class MyLoanScreen extends StatelessWidget {
             t('Increase your business income and keep good records in Books'),
           ),
           tip(3, t('Keep your profile information up to date')),
-          if (LoanStatus.canApply(status)) ...[
+          ],
+          if (canApplyNow(c)) ...[
             const SizedBox(height: 12),
             FilledButton(
               key: const Key('my-loan-apply'),

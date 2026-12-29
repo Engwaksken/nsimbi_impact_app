@@ -123,6 +123,10 @@ styles are in `lib/theme.dart`, taken from the old app's `styles.xml`.
 - **Loans:** totals (all, cleared, outstanding), a card per loan with status,
   progress and Pay Now on the owing loan, and a details screen. A pending
   application shows "Pending approval", not a balance.
+- **Staff members (role 4):** apply for a salary loan or a business loan, one of
+  each at a time, with the website's rules and limits. The business details and
+  where to send the money are part of the form, and there is no offer step.
+  With both loans open, home leads to Loans, where each is paid.
 - **My loan:** loan status, outstanding amount, loan limit, repayment dates
   and how to get a bigger loan.
 - **Help:** Nsimbi's phone numbers open the dialler (copied when the phone

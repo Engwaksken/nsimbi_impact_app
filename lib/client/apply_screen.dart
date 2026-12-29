@@ -78,8 +78,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
 
   void _clearError(String field) => setState(() => _storyErrors = Map.of(_storyErrors)..remove(field));
 
-  /// The salary limit is fixed, so it is checked here too. The server works
-  /// the business limit out again from the sales sent.
+  /// The salary limit is for salary loans only. A business loan is limited by
+  /// its loan product, which validateLoanAmount checks.
   String? _amountProblem() {
     final error = validateLoanAmount(_amount.text, _product);
     final kind = _staff?.kind;

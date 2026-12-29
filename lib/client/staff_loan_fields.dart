@@ -65,9 +65,7 @@ class StaffLoanKindField extends StatelessWidget {
   String _hint(StaffLoanKind k) {
     if (!k.open) return t('You already have one. Clear it before you apply again.');
     if (k.purpose == LoanPurpose.business) {
-      return k.limit > 0
-          ? t('For your own business. Up to about {amount}, from the sales you gave last time.', {'amount': ugx(k.limit)})
-          : t('For your own business. How much you can borrow depends on its sales.');
+      return t('For your own business. How much you can borrow depends on the loan you choose.');
     }
     return k.limit > 0
         ? t('Repaid from your salary. Up to {amount}.', {'amount': ugx(k.limit)})
@@ -180,7 +178,7 @@ class _StaffField extends StatelessWidget {
   }
 }
 
-/// The business behind a business loan. The limit comes from its sales.
+/// The business behind a business loan. Its sales help reviewers; the limit is the loan product's.
 class StaffBusinessSection extends StatelessWidget {
   const StaffBusinessSection({super.key, required this.form, required this.enabled, required this.errors, required this.onChanged});
   final StaffLoanForm form;
@@ -212,7 +210,7 @@ class StaffBusinessSection extends StatelessWidget {
         field('business_sales_last', t('Sales last week (UGX)'), 'amount_last', terms.businessSales),
         field('business_sales_prev', t('Sales two weeks ago (UGX)'), 'sales_two_weeks', terms.businessSales),
         Text(
-          t('How much you can borrow is worked out from these sales when you send the application.'),
+          t('These sales help us review your application. The loan you choose sets how much you can borrow.'),
           style: const TextStyle(color: Brand.muted, fontSize: 13),
         ),
       ],

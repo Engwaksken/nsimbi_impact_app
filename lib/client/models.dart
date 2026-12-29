@@ -153,7 +153,7 @@ class StaffLoanKind {
   /// False when they already have a loan or application of this kind.
   final bool open;
 
-  /// 0 = not known yet (a business limit needs the sales of the business).
+  /// The salary limit. Always 0 for a business loan: its product sets the limit.
   final int limit;
   final List<LoanProduct> products;
 }
@@ -192,7 +192,7 @@ const payoutMobileMoney = 'Mobile Money';
 const payoutBank = 'Bank Transfer';
 
 /// The staff part of an application, keyed by the server's field names. The
-/// limit for a business loan is worked out by the server from the sales.
+/// limit for a business loan is its product's maximum.
 Map<String, String> validateStaffLoan({required String purpose, required Map<String, String> fields, required String? method}) {
   String v(String f) => fields[f]?.trim() ?? '';
   return {

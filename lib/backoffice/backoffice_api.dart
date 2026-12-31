@@ -14,6 +14,7 @@ class BoCaps {
     this.disburse = false,
     this.paymentSlips = false,
     this.checkPayouts = false,
+    this.correctPayouts = false,
   });
 
   factory BoCaps.fromJson(Map<String, dynamic> j) => BoCaps(
@@ -23,6 +24,7 @@ class BoCaps {
     disburse: j['disburse'] == true,
     paymentSlips: j['payment_slips'] == true,
     checkPayouts: j['check_payouts'] == true,
+    correctPayouts: j['correct_payouts'] == true,
   );
 
   final bool reviewLoans;
@@ -32,7 +34,10 @@ class BoCaps {
   final bool paymentSlips;
   final bool checkPayouts;
 
-  bool get any => reviewLoans || editLoans || reviewTopups || disburse || paymentSlips || checkPayouts;
+  /// Correcting the date of a recorded payout. False on an older server.
+  final bool correctPayouts;
+
+  bool get any => reviewLoans || editLoans || reviewTopups || disburse || paymentSlips || checkPayouts || correctPayouts;
 }
 
 class BoSummary {
@@ -416,6 +421,33 @@ class PayoutChecks {
   final bool takesEarlyDate;
 }
 
+/// A loan or top-up whose payout is recorded, to correct its date.
+class PaidOut {
+  PaidOut.fromJson(Map<String, dynamic> j, {required this.topup})
+    : id = asInt(j['id']),
+      loanId = asInt(j['loan_id']),
+      borrower = asString(j['borrower']),
+      clientType = asString(j['client_type']),
+      amount = _money(j['amount']),
+      paidOn = asString(j['paid_on']),
+      requestedOn = asString(j['requested_on']),
+      dueOn = asString(j['due_on']),
+      canMoveDue = j['can_move_due'] == true;
+
+  final bool topup;
+  final int id;
+  final int loanId;
+  final String borrower;
+  final String clientType;
+  final int amount;
+  final String paidOn;
+  final String requestedOn;
+  final String dueOn;
+
+  /// Admins may move a running loan's due date with it.
+  final bool canMoveDue;
+}
+
 /// The back-office actions of api.php (backoffice_api.php on the server).
 /// Every action returns the server's message on success.
 class BackOfficeApi {
@@ -567,6 +599,32 @@ class BackOfficeApi {
         'notes': notes.trim(),
         if (enteredLate) 'entered_late': true,
       });
+
+  /// The latest paid-out loans, then top-ups. [q]: loan number, name, business, email or phone.
+  Future<List<PaidOut>> paidOut(String q) async {
+    final d = await _data('bo_paid_out', {'q': q.trim()});
+    return [
+      for (final m in asMapList(d['loans'])) PaidOut.fromJson(m, topup: false),
+      for (final m in asMapList(d['topups'])) PaidOut.fromJson(m, topup: true),
+    ];
+  }
+
+  /// [date] is YYYY-MM-DD.
+  Future<String> correctPayoutDate(
+    PaidOut p, {
+    required String date,
+    required String reason,
+    required bool enteredLate,
+    required bool moveDue,
+  }) => _send('bo_correct_payout_date', {
+    'kind': p.topup ? 'topup' : 'loan',
+    'id': p.id,
+    'date': date,
+    'was': p.paidOn,
+    'reason': reason.trim(),
+    'entered_late': enteredLate,
+    if (moveDue) 'move_due': true,
+  });
 
   Future<String> movePayoutBack(int loanId, String reason) =>
       _send('bo_answer_payout', {'loan_id': loanId, 'decision': 'move_back', 'reason': reason.trim()});

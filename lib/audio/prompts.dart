@@ -88,6 +88,8 @@ final spokenPrompts = <String, String>{
   'bo_slip': spoken('Look at the slip. Approve the amount it shows, or reject it with a reason.'),
   'bo_checks': spoken('Nobody recorded sending the money for these loans. Tap one to answer.'),
   'bo_check': spoken('Say whether the money was sent. If it was, enter the date and how it was sent.'),
+  'bo_dates': spoken('Find the loan or top-up, then tap it to correct the date it was paid out.'),
+  'bo_date': spoken('Choose the correct date and give the reason, then save.'),
   'back_office': spoken('Your work is done on the Nsimbi website. This app is for officers, clients, startups and ESOs.'),
   'pay_amount': spoken('Enter the amount you paid.'),
   'pay_reference': spoken('Enter the transaction ID from the payment message or bank slip. This is optional.'),

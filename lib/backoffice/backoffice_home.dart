@@ -8,6 +8,7 @@ import '../ui/account_actions.dart';
 import '../ui/common.dart';
 import 'backoffice_api.dart';
 import 'edit_screens.dart';
+import 'payout_date_screens.dart';
 import 'payout_screens.dart';
 import 'review_screens.dart';
 import 'slip_screens.dart';
@@ -157,13 +158,22 @@ class BackOfficeTiles extends StatelessWidget {
             count: summary.payoutsToCheck,
             onTap: () => _open(context, const PayoutChecksScreen()),
           ),
+        if (c.correctPayouts)
+          _JobTile(
+            key: const Key('bo-dates'),
+            icon: Icons.edit_calendar,
+            title: t('Correct payout dates'),
+            count: 0,
+            note: t('Loans and top-ups already paid out'),
+            onTap: () => _open(context, const PaidOutScreen()),
+          ),
       ],
     );
   }
 }
 
 class _JobTile extends StatelessWidget {
-  const _JobTile({super.key, required this.icon, required this.title, required this.count, required this.onTap, this.waiting = true});
+  const _JobTile({super.key, required this.icon, required this.title, required this.count, required this.onTap, this.waiting = true, this.note});
   final IconData icon;
   final String title;
   final int count;
@@ -171,6 +181,9 @@ class _JobTile extends StatelessWidget {
 
   /// False when [count] is what may be opened, not work waiting (no badge).
   final bool waiting;
+
+  /// Shown instead of the count, for a job where nothing waits.
+  final String? note;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -183,7 +196,9 @@ class _JobTile extends StatelessWidget {
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17)),
       subtitle: Text(
-        !waiting
+        note != null
+            ? note!
+            : !waiting
             ? (count == 1 ? t('1 loan not yet paid out') : t('{count} loans not yet paid out', {'count': count}))
             : count == 0
             ? t('Nothing waiting')

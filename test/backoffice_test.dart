@@ -179,6 +179,7 @@ void main() {
     for (final k in ['bo-reviews', 'bo-disburse', 'bo-slips', 'bo-checks']) {
       expect(find.byKey(Key(k)), findsOneWidget);
     }
+    expect(find.byKey(const Key('bo-dates')), findsNothing, reason: 'this server cannot correct dates');
     expect(find.text('2 waiting'), findsOneWidget);
     expect(find.text('1 waiting'), findsNWidgets(2)); // top-ups and payouts
     expect(find.text('Nothing waiting'), findsOneWidget);
@@ -461,6 +462,60 @@ void main() {
     final body = rig.backend.sent('bo_disburse').single.body;
     expect(body, containsPair('paid_on', '${month.year}-${two(month.month)}-05'));
     expect(body, containsPair('entered_late', true));
+  });
+
+  testWidgets('a wrong payout date is found and corrected, with a reason', (tester) async {
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(1, 1, 'back_office');
+      summary(b, {...caps(), 'correct_payouts': true});
+      b.handlers['bo_paid_out'] = (_) => FakeBackend.ok({
+        'loans': [
+          {'id': 54, 'loan_id': 54, 'borrower': 'Moses Member', 'client_type': 'member', 'amount': 100000, 'paid_on': '2026-03-20',
+           'requested_on': '2026-03-10', 'due_on': '2026-06-20', 'can_move_due': true},
+        ],
+        'topups': [
+          {'id': 7, 'loan_id': 54, 'borrower': 'Moses Member', 'client_type': 'member', 'amount': 50000, 'paid_on': '2026-04-20',
+           'requested_on': '2026-04-10', 'due_on': '2026-06-20', 'can_move_due': false},
+        ],
+      });
+      b.handlers['bo_correct_payout_date'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Loan #54: payout date saved.', 'data': {}});
+    });
+    await signIn(tester);
+    await tester.scrollUntilVisible(find.byKey(const Key('bo-dates')), 200);
+    await tester.pumpAndSettle();
+    await openTile(tester, 'bo-dates');
+    await tester.enterText(find.byKey(const Key('paid-search')), 'moses');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(rig.backend.sent('bo_paid_out').last.body, containsPair('q', 'moses'));
+
+    await openTile(tester, 'paid-topup-7');
+    expect(find.byKey(const Key('correct-move-due')), findsNothing, reason: 'a top-up does not set the due date');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await openTile(tester, 'paid-loan-54');
+    await tapVisible(tester, 'correct-send');
+    expect(find.text('Choose the correct date.'), findsOneWidget);
+    await tapVisible(tester, 'correct-date');
+    await tester.tap(find.text('12'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, 'correct-send');
+    expect(find.text('Give the reason for the change.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('correct-reason')), 'Bank statement');
+    await tapVisible(tester, 'correct-send');
+    expect(find.textContaining('The balance and due date stay the same.'), findsOneWidget);
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_correct_payout_date').single.body;
+    expect(body, containsPair('kind', 'loan'));
+    expect(body, containsPair('id', 54));
+    expect(body, containsPair('date', '2026-03-12'));
+    expect(body, containsPair('was', '2026-03-20'));
+    expect(body, containsPair('entered_late', false));
+    expect(body.containsKey('move_due'), isFalse);
+    expect(find.text('Loan #54: payout date saved.'), findsOneWidget);
   });
 
   testWidgets('a slip is approved at the amount it shows, or rejected with a reason', (tester) async {

@@ -239,7 +239,11 @@ class _CorrectPayoutDateScreenState extends State<CorrectPayoutDateScreen> {
             controller: _reason,
             maxLines: 2,
             maxLength: 500,
-            decoration: InputDecoration(labelText: t('Reason'), helperText: t('Kept in the loan\'s history. The client is not told.')),
+            decoration: InputDecoration(
+              labelText: t('Reason'),
+              helperText: t('Kept in the loan\'s history. The client is not told.'),
+              helperMaxLines: 2,
+            ),
           ),
           if (_error != null) ...[const SizedBox(height: 12), MessageBox(text: _error!)],
           const SizedBox(height: 16),

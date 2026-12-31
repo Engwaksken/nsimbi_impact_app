@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nsimbi_impact/staff/models.dart' show shortDate;
 
 import 'fakes.dart';
 import 'role_ui_test.dart' show startApp, signIn;
@@ -401,7 +402,65 @@ void main() {
     expect(body, containsPair('id', 22));
     expect(body, containsPair('method', 'mobile_money'));
     expect(body, containsPair('reference', 'MM-1'));
+    // This server does not take a date: none is asked for or sent.
+    expect(find.byKey(const Key('disburse-date')), findsNothing);
+    expect(body.containsKey('paid_on'), isFalse);
     expect(find.text('Loan #22 paid out. Reference: MM-1.'), findsOneWidget);
+  });
+
+  testWidgets('a payout can be dated before the request once entered late is ticked', (tester) async {
+    // Requested on the 10th of last month, paid out on the 5th.
+    final now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    final month = DateTime(now.year, now.month - 1);
+    final asked = '${month.year}-${two(month.month)}-10';
+    final rig = await startApp(tester, setup: (b) {
+      b.loginAs(2, 6, 'back_office');
+      summary(b, caps(review: false));
+      b.handlers['bo_disbursements'] = (_) => FakeBackend.ok({
+        'loans': [
+          {'id': 22, 'borrower': 'Moses Member', 'client_type': 'member', 'phone': '', 'amount': 300000, 'processing_fee': 0,
+           'net_payout': 300000, 'term': '3 months', 'pay_to': '', 'applied_on': asked},
+        ],
+        'topups': [],
+        'methods': [
+          {'code': 'cash', 'label': 'Cash'},
+        ],
+        'paid_on': true,
+      });
+      b.handlers['bo_disburse'] = (_) => FakeBackend.json(200, {'status': 'success', 'message': 'Loan #22 paid out.', 'data': {}});
+    });
+    await signIn(tester);
+    await openTile(tester, 'bo-disburse');
+    await openTile(tester, 'payout-22');
+
+    Future<void> pickFifth() async {
+      await tapVisible(tester, 'disburse-date');
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Today'), findsOneWidget);
+    await pickFifth(); // before the request: the 5th cannot be tapped, so today is kept
+    expect(find.text(shortDate(now)), findsOneWidget);
+    await tapVisible(tester, 'entered-late');
+    await pickFifth();
+    expect(find.text('Today'), findsNothing);
+    await tapVisible(tester, 'entered-late'); // unticked: the early date is dropped
+    expect(find.text('Today'), findsOneWidget);
+    await tapVisible(tester, 'entered-late');
+    await pickFifth();
+    await tapVisible(tester, 'method-cash');
+    await tapVisible(tester, 'disburse-send');
+    expect(find.textContaining('Their repayment period starts on that date.'), findsOneWidget);
+    await confirmDialog(tester);
+    final body = rig.backend.sent('bo_disburse').single.body;
+    expect(body, containsPair('paid_on', '${month.year}-${two(month.month)}-05'));
+    expect(body, containsPair('entered_late', true));
   });
 
   testWidgets('a slip is approved at the amount it shows, or rejected with a reason', (tester) async {

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../audio/speaker_button.dart';
 import '../l10n/l10n.dart';
 import '../services.dart';
-import '../staff/models.dart' show formatDate, shortDate, ugx;
+import '../staff/models.dart' show formatDate, parseDate, shortDate, ugx;
 import '../theme.dart';
 import '../ui/common.dart';
 import 'backoffice_api.dart';
@@ -42,9 +42,12 @@ class DisbursementsScreen extends StatelessWidget {
                 (t('Loan'), '${ugx(l.amount)} · ${l.term}'),
                 (t('Processing fee'), l.processingFee > 0 ? ugx(l.processingFee) : ''),
                 (t('Phone'), l.phone),
+                (t('Applied'), l.appliedOn),
                 (t('Pay to'), l.payTo),
               ],
               amount: l.netPayout,
+              requestedOn: l.appliedOn,
+              takesDate: d.takesDate,
             ),
             reload,
           ),
@@ -68,11 +71,87 @@ class DisbursementsScreen extends StatelessWidget {
                 (t('Added to loan'), '#${tp.loanId}'),
                 (t('Balance now'), ugx(tp.currentBalance)),
                 (t('Phone'), tp.phone),
+                (t('Requested'), tp.requestedOn),
               ],
               amount: tp.amount,
+              requestedOn: tp.requestedOn,
+              takesDate: d.takesDate,
             ),
             reload,
           ),
+        ),
+    ],
+  );
+}
+
+/// The day the money was sent. Days before the request can be picked only after
+/// ticking that the loan or top-up was entered late ([late] null hides the tick).
+class PaidOnField extends StatelessWidget {
+  const PaidOnField({
+    super.key,
+    required this.buttonKey,
+    required this.empty,
+    required this.date,
+    required this.requestedOn,
+    required this.late,
+    required this.topup,
+    required this.onChanged,
+  });
+
+  final Key buttonKey;
+
+  /// Shown while no date is picked.
+  final String empty;
+  final DateTime? date;
+  final String requestedOn;
+  final bool? late;
+  final bool topup;
+
+  /// Null while sending.
+  final void Function(DateTime? date, bool late)? onChanged;
+
+  DateTime _first(DateTime now, bool late) {
+    if (late) return DateTime(2000);
+    final asked = parseDate(requestedOn) ?? DateTime(now.year - 3);
+    return asked.isAfter(now) ? now : asked;
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      firstDate: _first(now, late ?? false),
+      lastDate: now,
+      initialDate: date ?? now,
+    );
+    if (d != null) onChanged?.call(d, late ?? false);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      OutlinedButton.icon(
+        key: buttonKey,
+        onPressed: onChanged == null ? null : () => _pick(context),
+        icon: const Icon(Icons.event),
+        label: Text(date == null ? empty : shortDate(date!)),
+      ),
+      if (late != null)
+        CheckboxListTile(
+          key: const Key('entered-late'),
+          value: late,
+          contentPadding: EdgeInsets.zero,
+          title: Text(topup ? t('The top-up was entered here after it was paid out') : t('The loan was entered here after it was paid out')),
+          subtitle: Text(t('Tick this to pick a date before the request.')),
+          onChanged: onChanged == null
+              ? null
+              : (v) {
+                  final on = v ?? false;
+                  // Unticked: a date before the request is no longer allowed.
+                  final tooEarly = !on && date != null && date!.isBefore(_first(DateTime.now(), false));
+                  onChanged!(tooEarly ? null : date, on);
+                },
         ),
     ],
   );
@@ -88,6 +167,8 @@ class DisburseScreen extends StatefulWidget {
     required this.methods,
     required this.facts,
     required this.amount,
+    required this.requestedOn,
+    required this.takesDate,
   });
 
   final int id;
@@ -96,6 +177,8 @@ class DisburseScreen extends StatefulWidget {
   final List<BoChoice> methods;
   final List<(String, String)> facts;
   final int amount;
+  final String requestedOn;
+  final bool takesDate;
 
   @override
   State<DisburseScreen> createState() => _DisburseScreenState();
@@ -103,6 +186,10 @@ class DisburseScreen extends StatefulWidget {
 
 class _DisburseScreenState extends State<DisburseScreen> {
   String? _method;
+
+  /// Null for today.
+  DateTime? _paidOn;
+  bool _late = false;
   final _reference = TextEditingController();
   final _notes = TextEditingController();
   bool _sending = false;
@@ -121,12 +208,24 @@ class _DisburseScreenState extends State<DisburseScreen> {
       return;
     }
     final api = ServicesScope.of(context).backOffice;
+    final about = {'amount': ugx(widget.amount), 'name': widget.borrower};
+    // Today is sent as no date, so the server records the time as well.
+    final paidOn = _paidOn == null || formatDate(_paidOn!) == formatDate(DateTime.now()) ? null : _paidOn;
+    final String message;
+    if (paidOn == null) {
+      message = widget.topup
+          ? t('{amount} was sent to {name}. It is added to their loan.', about)
+          : t('{amount} was sent to {name}. Their repayment period starts today.', about);
+    } else {
+      about['date'] = shortDate(paidOn);
+      message = widget.topup
+          ? t('{amount} was sent to {name} on {date}. It is added to their loan.', about)
+          : t('{amount} was sent to {name} on {date}. Their repayment period starts on that date.', about);
+    }
     final ok = await boConfirm(
       context,
       title: t('Record this payout?'),
-      message: widget.topup
-          ? t('{amount} was sent to {name}. It is added to their loan.', {'amount': ugx(widget.amount), 'name': widget.borrower})
-          : t('{amount} was sent to {name}. Their repayment period starts today.', {'amount': ugx(widget.amount), 'name': widget.borrower}),
+      message: message,
       action: t('Yes, it was sent'),
     );
     if (!ok || !mounted) return;
@@ -135,7 +234,15 @@ class _DisburseScreenState extends State<DisburseScreen> {
       _error = null;
     });
     try {
-      final message = await api.disburse(id: widget.id, topup: widget.topup, method: _method!, reference: _reference.text, notes: _notes.text);
+      final message = await api.disburse(
+        id: widget.id,
+        topup: widget.topup,
+        method: _method!,
+        reference: _reference.text,
+        notes: _notes.text,
+        paidOn: paidOn == null ? null : formatDate(paidOn),
+        enteredLate: _late,
+      );
       if (mounted) Navigator.pop(context, message);
     } catch (e) {
       if (mounted) setState(() => _error = describeError(context, e));
@@ -157,6 +264,21 @@ class _DisburseScreenState extends State<DisburseScreen> {
         Text(widget.borrower, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 12),
         BoFacts(widget.facts),
+        if (widget.takesDate) ...[
+          const SectionTitle('Date paid out'),
+          PaidOnField(
+            buttonKey: const Key('disburse-date'),
+            empty: t('Today'),
+            date: _paidOn,
+            requestedOn: widget.requestedOn,
+            late: _late,
+            topup: widget.topup,
+            onChanged: _sending ? null : (d, late) => setState(() {
+              _paidOn = d;
+              _late = late;
+            }),
+          ),
+        ],
         const SectionTitle('How was it sent?'),
         BoMethodChips(
           methods: [for (final m in widget.methods) (m.code, m.label)],
@@ -214,16 +336,17 @@ class PayoutChecksScreen extends StatelessWidget {
             l.approvedOn.isNotEmpty ? t('Approved {date}', {'date': l.approvedOn}) : '',
           ],
           badge: l.hasPayment ? t('Has repayments') : null,
-          onTap: () => openBoAction(context, PayoutCheckScreen(loan: l, methods: d.methods), reload),
+          onTap: () => openBoAction(context, PayoutCheckScreen(loan: l, methods: d.methods, takesEarlyDate: d.takesEarlyDate), reload),
         ),
     ],
   );
 }
 
 class PayoutCheckScreen extends StatefulWidget {
-  const PayoutCheckScreen({super.key, required this.loan, required this.methods});
+  const PayoutCheckScreen({super.key, required this.loan, required this.methods, required this.takesEarlyDate});
   final UnrecordedPayout loan;
   final List<BoChoice> methods;
+  final bool takesEarlyDate;
 
   @override
   State<PayoutCheckScreen> createState() => _PayoutCheckScreenState();
@@ -232,6 +355,7 @@ class PayoutCheckScreen extends StatefulWidget {
 class _PayoutCheckScreenState extends State<PayoutCheckScreen> {
   bool _sent = true;
   DateTime? _date;
+  bool _late = false;
   String? _method;
   final _reference = TextEditingController();
   final _notes = TextEditingController();
@@ -245,18 +369,6 @@ class _PayoutCheckScreenState extends State<PayoutCheckScreen> {
     _notes.dispose();
     _reason.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final first = DateTime.tryParse(widget.loan.appliedOn) ?? DateTime(now.year - 3);
-    final d = await showDatePicker(
-      context: context,
-      firstDate: first.isAfter(now) ? now : first,
-      lastDate: now,
-      initialDate: _date ?? now,
-    );
-    if (d != null) setState(() => _date = d);
   }
 
   Future<void> _send() async {
@@ -285,7 +397,14 @@ class _PayoutCheckScreenState extends State<PayoutCheckScreen> {
     });
     try {
       final message = _sent
-          ? await api.confirmPayout(l.id, date: formatDate(_date!), method: _method!, reference: _reference.text, notes: _notes.text)
+          ? await api.confirmPayout(
+              l.id,
+              date: formatDate(_date!),
+              method: _method!,
+              reference: _reference.text,
+              notes: _notes.text,
+              enteredLate: _late,
+            )
           : await api.movePayoutBack(l.id, _reason.text);
       if (mounted) Navigator.pop(context, message);
     } catch (e) {
@@ -333,11 +452,17 @@ class _PayoutCheckScreenState extends State<PayoutCheckScreen> {
           ],
           const SizedBox(height: 16),
           if (_sent) ...[
-            OutlinedButton.icon(
-              key: const Key('check-date'),
-              onPressed: _sending ? null : _pickDate,
-              icon: const Icon(Icons.event),
-              label: Text(_date == null ? t('Date it was sent') : shortDate(_date!)),
+            PaidOnField(
+              buttonKey: const Key('check-date'),
+              empty: t('Date it was sent'),
+              date: _date,
+              requestedOn: l.appliedOn,
+              late: widget.takesEarlyDate ? _late : null,
+              topup: false,
+              onChanged: _sending ? null : (d, late) => setState(() {
+                _date = d;
+                _late = late;
+              }),
             ),
             const SizedBox(height: 12),
             BoMethodChips(

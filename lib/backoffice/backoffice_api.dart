@@ -294,6 +294,7 @@ class LoanPayout {
       processingFee = _money(j['processing_fee']),
       netPayout = _money(j['net_payout']),
       term = asString(j['term']),
+      appliedOn = asString(j['applied_on']),
       payTo = asString(j['pay_to']);
 
   final int id;
@@ -304,6 +305,7 @@ class LoanPayout {
   final int processingFee;
   final int netPayout;
   final String term;
+  final String appliedOn;
   final String payTo;
 }
 
@@ -317,6 +319,7 @@ class TopupPayout {
       phone = asString(j['phone']),
       amount = _money(j['amount']),
       months = asInt(j['months']),
+      requestedOn = asString(j['requested_on']),
       currentBalance = _money(j['current_balance']);
 
   final int id;
@@ -326,14 +329,19 @@ class TopupPayout {
   final String phone;
   final int amount;
   final int months;
+  final String requestedOn;
   final int currentBalance;
 }
 
 class Disbursements {
-  const Disbursements(this.loans, this.topups, this.methods);
+  const Disbursements(this.loans, this.topups, this.methods, {this.takesDate = false});
   final List<LoanPayout> loans;
   final List<TopupPayout> topups;
   final List<BoChoice> methods;
+
+  /// The server saves the date paid out. An older one would ignore it and
+  /// record today, so the date is not asked for then.
+  final bool takesDate;
 }
 
 /// A repayment a client sent with a slip, waiting for review.
@@ -400,9 +408,12 @@ class UnrecordedPayout {
 }
 
 class PayoutChecks {
-  const PayoutChecks(this.loans, this.methods);
+  const PayoutChecks(this.loans, this.methods, {this.takesEarlyDate = false});
   final List<UnrecordedPayout> loans;
   final List<BoChoice> methods;
+
+  /// The server accepts a date before the loan was entered.
+  final bool takesEarlyDate;
 }
 
 /// The back-office actions of api.php (backoffice_api.php on the server).
@@ -488,17 +499,30 @@ class BackOfficeApi {
       [for (final m in asMapList(d['loans'])) LoanPayout.fromJson(m)],
       [for (final m in asMapList(d['topups'])) TopupPayout.fromJson(m)],
       BoChoice.list(d['methods']),
+      takesDate: d['paid_on'] == true,
     );
   }
 
   /// Records that the money was sent. [topup] for a top-up, else a loan.
-  Future<String> disburse({required int id, required bool topup, required String method, String reference = '', String notes = ''}) =>
+  /// [paidOn] is YYYY-MM-DD, null for today; [enteredLate] allows a date
+  /// before the request.
+  Future<String> disburse({
+    required int id,
+    required bool topup,
+    required String method,
+    String reference = '',
+    String notes = '',
+    String? paidOn,
+    bool enteredLate = false,
+  }) =>
       _send('bo_disburse', {
         'kind': topup ? 'topup' : 'loan',
         'id': id,
         'method': method,
         'reference': reference.trim(),
         'notes': notes.trim(),
+        'paid_on': ?paidOn,
+        if (paidOn != null) 'entered_late': enteredLate,
       });
 
   Future<List<PaymentSlip>> paymentSlips() async =>
@@ -518,11 +542,22 @@ class BackOfficeApi {
 
   Future<PayoutChecks> payoutChecks() async {
     final d = await _data('bo_payouts');
-    return PayoutChecks([for (final m in asMapList(d['loans'])) UnrecordedPayout.fromJson(m)], BoChoice.list(d['methods']));
+    return PayoutChecks(
+      [for (final m in asMapList(d['loans'])) UnrecordedPayout.fromJson(m)],
+      BoChoice.list(d['methods']),
+      takesEarlyDate: d['entered_late'] == true,
+    );
   }
 
-  /// [date] is YYYY-MM-DD.
-  Future<String> confirmPayout(int loanId, {required String date, required String method, String reference = '', String notes = ''}) =>
+  /// [date] is YYYY-MM-DD; [enteredLate] allows one before the request.
+  Future<String> confirmPayout(
+    int loanId, {
+    required String date,
+    required String method,
+    String reference = '',
+    String notes = '',
+    bool enteredLate = false,
+  }) =>
       _send('bo_answer_payout', {
         'loan_id': loanId,
         'decision': 'confirm',
@@ -530,6 +565,7 @@ class BackOfficeApi {
         'method': method,
         'reference': reference.trim(),
         'notes': notes.trim(),
+        if (enteredLate) 'entered_late': true,
       });
 
   Future<String> movePayoutBack(int loanId, String reason) =>
